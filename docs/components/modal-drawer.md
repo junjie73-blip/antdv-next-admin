@@ -241,7 +241,7 @@ export { useDrawer as useDrawerInner } from './useDrawer';
 
 ## 在线示例：`/components/modal-drawer`
 
-打开方式：`pnpm dev:web` + `pnpm --filter @antdv/backend-mock dev`，访问 `http://localhost:6080/#/components/modal-drawer`（hash 路由），或左侧栏「组件示例 → 弹窗与抽屉」（菜单项 `apps/backend-mock/server/api/menus.get.ts:264-269`，`name: 'DemoModalDrawer'`）。页面共 5 个小节，源码 `apps/web/src/views/components/modal-drawer/index.vue`（760 行）+ 私有子组件 `components/InnerForm.vue`（124 行）；本节所有数据都是本地 `ref`，没有后端请求。
+打开方式：`pnpm dev:web`，访问 `http://localhost:6080/#/components/modal-drawer`（hash 路由，接口同端口提供），或左侧栏「组件示例 → 弹窗与抽屉」（菜单项 `apps/web/server/api/menus.get.ts:264-269`，`name: 'DemoModalDrawer'`）。页面共 5 个小节，源码 `apps/web/src/views/components/modal-drawer/index.vue`（760 行）+ 私有子组件 `components/InnerForm.vue`（124 行）；本节所有数据都是本地 `ref`，没有后端请求。
 
 ### 1. 基础弹窗（`index.vue:285-381`，逻辑 `:37-99`）
 

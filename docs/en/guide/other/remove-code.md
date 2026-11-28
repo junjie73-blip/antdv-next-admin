@@ -4,7 +4,7 @@ Adopting this template as a business system usually starts with deletion: the de
 
 ## The rule: the menu _is_ the permission
 
-Neither the sidebar nor the access set comes from the route table. Both come from `GET /api/menus`, whose seed data is a plain array in `apps/backend-mock/server/api/menus.get.ts`:
+Neither the sidebar nor the access set comes from the route table. Both come from `GET /api/menus`, whose seed data is a plain array in `apps/web/server/api/menus.get.ts`:
 
 - `packages/stores/src/route.ts` flattens the whole tree (including `hidden` nodes) into `allowedNames` / `allowedPaths`, then `syncRouteRegistry()` diffs it against the route-table snapshot and **calls `removeRoute` for every conventional route the menu does not list**;
 - navigation itself is decided by `packages/router/src/guards/dynamic-route.ts:85-86`: a failed `canAccess` goes to `/error/403`, and that path is injected by the app (`apps/web/src/router/guards/index.ts:63`);
@@ -23,22 +23,22 @@ The two half-deletions fail differently and both fail badly: **delete the page b
 | Step | What you touch | What you get if you skip it |
 | --- | --- | --- |
 | 1 | `apps/web/src/views/**` — the page plus its private `components/`, `composables/`, `__tests__/` | the conventional route still registers |
-| 2 | the node in `apps/backend-mock/server/api/menus.get.ts` (and collapse the parent if it is left with one child) | dead sidebar link → 404 |
+| 2 | the node in `apps/web/server/api/menus.get.ts` (and collapse the parent if it is left with one child) | dead sidebar link → 404 |
 | 3 | the `menu.<Name>` line in `src/locales/lang/zh-CN.ts` **and** `en-US.ts` | the English UI falls back to the Chinese `menuName` (`packages/layouts/src/hooks/use-menu-tree.ts:25` runs `localizeMenus`; the fallback lives at `packages/utils/src/menu.ts:474`) |
 | 4 | `apps/web/types/router.d.ts` — generated, not hand-edited: the top of the file says `@ts-nocheck` and `DO NOT MODIFY` | the type system keeps offering a route name that no longer exists |
 | 5 | `types/components.d.ts`, `types/auto-imports.d.ts` — generated in the same pass | the editor autocompletes components that are gone |
 | 6 | hardcoded paths and constants in `apps/web/e2e/**` | either e2e goes red, or worse it stays green while testing nothing |
-| 7 | `apps/web/src/api/<area>.ts` and the mock side `apps/backend-mock/server/api/<area>/**` | an orphan module stays reachable through `~/api` |
+| 7 | `apps/web/src/api/<area>.ts` and the backend side `apps/web/server/api/<area>/**` | an orphan module stays reachable through `~/api` |
 | 8 | `apps/web/package.json`, plus the matching `catalog:` line in `pnpm-workspace.yaml` if you want it truly gone | the dependency keeps installing and keeps landing in the lockfile |
 
 Steps 4 and 5 need no manual edit: run `pnpm dev` or `pnpm build` once and let the plugin rewrite them (`VueRouter({ dts: './types/router.d.ts' })`, see `internal/vite-config/src/plugins/vue.ts:20`). `VITE_WRITE_DTS=false` skips the write when you only want a site-wide sweep — but it will not clear the stale entries either.
 
 ## Case A: one demo page
 
-Cron expression is the worked example. This returns the complete list of places to cut: `grep -rn "components/cron\|DemoCron" apps/web/src apps/web/types apps/web/e2e apps/backend-mock`.
+Cron expression is the worked example. This returns the complete list of places to cut: `grep -rn "components/cron\|DemoCron" apps/web/src apps/web/types apps/web/e2e apps/web/server`.
 
 - `apps/web/src/views/components/cron/` — the page itself
-- `apps/backend-mock/server/api/menus.get.ts:306-310` — the `DemoCron` node (`:308`)
+- `apps/web/server/api/menus.get.ts:306-310` — the `DemoCron` node (`:308`)
 - `menu.DemoCron` in both locale files
 - `apps/web/types/router.d.ts:69-71` and `:458-460` — the route-table snapshot plus the file mapping, both inside that `DO NOT MODIFY` file
 
@@ -48,13 +48,13 @@ The overview page builds its card wall from `routeStore.menus` (`views/component
 
 | Area | Files | Extra things it holds |
 | --- | --- | --- |
-| Big screen `views/screen/**` | `monitor/` + `components/` + `composables/` + `__tests__/` (3 unit specs) | `api/screen.ts`, the mock handler `server/api/screen/monitor.get.ts`, the `ScreenMonitor` menu node — note it hangs under **Dashboard**, not under its own directory — and 4 e2e specs (`dashboard-merge` / `ops-sweep` / `screen-fit` / `screen-resize`) plus `e2e/utils/app.ts`, which hardcodes `/screen/monitor` |
-| System management `views/system/**` | 13 page directories | `api/system.ts`, the mock side `server/api/system/**` (11 domains), the `SystemManage` subtree, `apps/web/src/stores/modules/dict.ts` (the dictionary store is fed by the system API, so dictionary rendering in `v-*` loses its data too), and 17 e2e files referencing `/system/` |
+| Big screen `views/screen/**` | `monitor/` + `components/` + `composables/` + `__tests__/` (3 unit specs) | `api/screen.ts`, the backend handler `server/api/screen/monitor.get.ts`, the `ScreenMonitor` menu node — note it hangs under **Dashboard**, not under its own directory — and 4 e2e specs (`dashboard-merge` / `ops-sweep` / `screen-fit` / `screen-resize`) plus `e2e/utils/app.ts`, which hardcodes `/screen/monitor` |
+| System management `views/system/**` | 13 page directories | `api/system.ts`, the backend side `server/api/system/**` (11 domains), the `SystemManage` subtree, `apps/web/src/stores/modules/dict.ts` (the dictionary store is fed by the system API, so dictionary rendering in `v-*` loses its data too), and 17 e2e files referencing `/system/` |
 | Dashboard `views/dashboard/**` | `analysis/` + `__tests__/` | **change `HOME_PATH` first** (`src/config/constants.ts:14` = `/dashboard/analysis`): login redirect and the directory-node fallback both aim at it, so deleting the page first drops you into 404. `packages/stores/__tests__/route-menu.test.ts` and `views/dashboard/__tests__/analysis-merge.spec.ts` also use that path as an anchor |
 
 ::: danger
 
-A static contract ties pages to the menu seed on purpose `apps/web/src/views/dashboard/__tests__/analysis-merge.spec.ts` reads `apps/backend-mock/server/api/menus.get.ts` as text, lifts every `path: '/...'` into a set, and asserts that each quick action on the analysis page targets one of them. Its comments state the policy plainly: "the menu seed is both the route table and the permission source", "deleting a page means deleting the seed entry with it". Fastest place in the repo for a half-deletion to turn red — which is the point.
+A static contract ties pages to the menu seed on purpose `apps/web/src/views/dashboard/__tests__/analysis-merge.spec.ts` reads `apps/web/server/api/menus.get.ts` as text, lifts every `path: '/...'` into a set, and asserts that each quick action on the analysis page targets one of them. Its comments state the policy plainly: "the menu seed is both the route table and the permission source", "deleting a page means deleting the seed entry with it". Fastest place in the repo for a half-deletion to turn red — which is the point.
 
 :::
 
@@ -65,7 +65,7 @@ Short answer: none of the 21 packages under `packages/` can be deleted by removi
 | Package | Files in `apps/web/src` | Imported by | What removal actually costs |
 | --- | --- | --- | --- |
 | `@antdv/shared` | 81 | almost everything except `design` / `directives` / `router`: `icons` / `hooks` / `preferences` / `types`, the six other ui-kit packages, `layouts` / `request` / `stores` / `utils` (`cn()` is the repository's only class-merge entry) | roughly a rewrite of the app |
-| `@antdv/types` | 12 | `preferences` / `layout-ui` / `menu-ui` / `tabs-ui` / `layouts` / `stores` / `utils` + `apps/backend-mock` (`server/api/menus.get.ts:1` etc.) | type surface spread over every layer |
+| `@antdv/types` | 12 | `preferences` / `layout-ui` / `menu-ui` / `tabs-ui` / `layouts` / `stores` / `utils` + `apps/web/server` (`server/api/menus.get.ts:1` etc.) | type surface spread over every layer |
 | `@antdv/shadcn-ui` | 55 | the implementation base of `icons` / `common-ui` / `form-ui` / `layout-ui` / `menu-ui` / `popup-ui` / `table-ui` / `tabs-ui` / `layouts` | that whole group collapses with it, i.e. there is no UI layer left |
 | `@antdv/common-ui` | 63 | **not "app only"**: `form-ui` / `layout-ui` / `menu-ui` / `table-ui` / `tabs-ui` / `layouts` all import it; it depends on `icons` / `shadcn-ui` / `shared` (loading and scrollbar now live inside it) | the shared display components (Card, Tag, Steps, Upload, Transfer, skeletons) all go; `@antdv/design`'s `index.css:39-48` carries ten `@source` lines, and the matching one must be deleted in the same change |
 | `@antdv/popup-ui` | 44 | `hooks` / `common-ui` / `table-ui` / `layouts` / `request`; the app's `BasicModal` / `BasicDrawer` / `useModal` / `useDrawer` / `confirm` / `message` **all come from this package** (`apps/web/src/components/` is now empty — nothing but the packaged `Basic*` family is left to import) | modals, drawers, imperative confirms and the global toast break together, see [Modal and drawer](/en/components/modal-drawer) |
@@ -115,8 +115,8 @@ Who catches what: `src/views/__tests__/page-root-padding.spec.ts` checks root-co
 ## Honest limits
 
 - The menu is **a static seed plus per-browser localStorage overrides**, with no write API. Any "menu deleted" action is a source edit, and browsers that already flipped the switch keep their override locally.
-- `internal/*` and `scripts/*` are not optional trim: `@antdv/vite-config` assembles conventional routing, the layouts plugin, auto-imports for framework APIs plus both generated `.d.ts` files, the iconify offline sets, the Nitro mock proxy and the chunking strategy — and it imports `@antdv/node-utils` itself. Editing it is editing the build.
+- `internal/*` and `scripts/*` are not optional trim: `@antdv/vite-config` assembles conventional routing, the layouts plugin, auto-imports for framework APIs plus both generated `.d.ts` files, the iconify offline sets, the hono-dev-server backend plugin and the chunking strategy — and it imports `@antdv/node-utils` itself. Editing it is editing the build.
 - i18n is wired into the menu and the shell, but **only by injection — there is one real call site in the whole repository**: the three ui-kit packages (`layout-ui` / `menu-ui` / `tabs-ui`) never import vue-i18n; they receive `t` and `translateMenu` from `configureUiKitRuntimes()` (`apps/web/src/plugins/ui-runtime.ts:13-25`, whose comment explains why they must not touch `~/stores`), and the single `useI18n()` call lives at `packages/core/hooks/src/use-locale.ts:65`. The header language switch is `packages/layouts/src/widgets/language-toggle/index.vue`, with its candidate table injected by `apps/web/src/plugins/layouts-host.ts:35-38`. Business-page copy is still hardcoded Chinese. Before deleting a locale pack, check `src/locales/__tests__/locale.spec.ts` and `packages/layouts/src/hooks/use-menu-tree.ts`.
 - `docs/` sits level with `apps/` in `pnpm-workspace.yaml`: delete it and half the language switcher goes with it.
 
-Related: [Routes and menu](/en/guide/essentials/route), [Mock server (Nitro)](/en/guide/essentials/mock), [Testing strategy](/en/guide/project/testing), [Keeping the template up to date](/en/guide/other/project-update).
+Related: [Routes and menu](/en/guide/essentials/route), [Backend service (Hono)](/en/guide/essentials/backend), [Testing strategy](/en/guide/project/testing), [Keeping the template up to date](/en/guide/other/project-update).

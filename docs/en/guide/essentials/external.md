@@ -254,7 +254,7 @@ No micro-frontend SDK is installed `@micro-zoe/micro-app`, `wujie` and `qiankun`
 
 ## 6. External modules nobody uses anymore
 
-This section is an inventory only — nothing is changed. Criteria: the package name is searched as a string in `apps/web/src`, `packages/**`, `internal/**` and `apps/backend-mock` (`*.ts` / `*.vue` / `*.mts`, `dist` excluded). Zero hits means "no direct import".
+This section is an inventory only — nothing is changed. Criteria: the package name is searched as a string in `apps/web/src`, `packages/**`, `internal/**` and `apps/web/server` (`*.ts` / `*.vue` / `*.mts`, `dist` excluded). Zero hits means "no direct import".
 
 | Dependency | Declared at (`apps/web/package.json`) | Status |
 | --- | --- | --- |

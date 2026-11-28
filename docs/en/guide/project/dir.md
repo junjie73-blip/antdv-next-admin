@@ -3,7 +3,7 @@
 ## The three layers
 
 ```
-apps/       Deployable things: web (the admin app), backend-mock (Nitro), docs (this site)
+apps/       Deployable things: web (the admin app, including its Hono backend in server/), docs (this site)
 packages/   Runtime sub-packages: they get bundled into the browser build output
 internal/   Build-time tooling: runs in Node only, never enters the build output
 ```
@@ -16,7 +16,7 @@ The old `@antdv/ui` was taken apart completely: the icons went to `packages/core
 
 | Package | Responsibility | Boundary (no imports inside the package) |
 | --- | --- | --- |
-| `@antdv/types` (`core/base/typings`) | Shared type contracts: layout settings, menu, tab pages, Mock envelope | Types only, no runtime code |
+| `@antdv/types` (`core/base/typings`) | Shared type contracts: layout settings, menu, tab pages, unified response envelope | Types only, no runtime code |
 | `@antdv/shared` (`core/base/shared`) | Four directories plus one entry: `cache` (including SM4 encryption), `color` (colour conversions), `constants` (cross-layer literals: CSS variable names in `css-vars.ts`, DOM classes, the default primary colour), `utils` (one file per tool — `cn`, dates, download, Excel, masking, XSS, event bus…), and `store.ts`, which only re-exports `@tanstack/vue-store` | store / api |
 | `@antdv/design` (`core/base/design`) | Two second-level directories: `token/` (a `default` and a `dark` set of shadcn variables plus the `@theme inline` mapping) and `css/` (base layer, NProgress, accessibility, permission fallback, scrollbar fallback), assembled by the Tailwind v4 entry `src/index.css` | variables and CSS only, no component logic |
 | `@antdv/icons` (`core/base/icons`) | Icons only: the Iconify wrapper, the SVG-sprite icon, the icon picker (shadcn implementation); the five `@iconify-json/*` collections are declared in this package's `dependencies` | pinia / vue-router / business stores / app config / antdv-next |
@@ -84,7 +84,7 @@ Three fields in `.changeset/config.json` decide the actual behavior:
 
 - `changelog: "@changesets/changelog-git"` — generated CHANGELOG entries carry the short commit SHA and need no credentials (`changelog-github` would query the GitHub API per commit and aborts the whole `version` run without `GITHUB_TOKEN`). The 34 per-package `CHANGELOG.md` files were created by the first `pnpm version`, on 2026-10-23; the file at the repository root is still a leftover `standard-version` relic that changesets never touches;
 - `fixed: [["@antdv/*", "@antdv/*"]]` — **`@antdv/*` bumps in lockstep**: one `pnpm version` run moves the whole set to a single number, computed as the **highest version currently in the group** plus the largest bump level of the round. That is deliberate — the internal packages reference each other, and scattered versions would turn "which versions can be installed together and still run" into a puzzle. The cost showed up before the first release: the packages had been hand-numbered during the rework and sat on five numbers (`0.0.0` / `0.1.0` / `0.4.0` / `0.5.0` / `5.8.0`, the last one inherited from the upstream template by `scripts/`'s `turbo-run` / `vsh`), so running it as-is would have landed the whole set on `5.9.0`. Every member was reset to `0.0.0` first, and 0.1.0 is the first unified number. **New packages are born at `0.0.0`** — the highest number in the group decides the landing point for all of them;
-- `privatePackages: { version: true, tag: true }` — all **34 workspace members** are `private: true` (including `@antdv/web`, `@antdv/backend-mock` and `@antdv/docs`), and this switch makes them take part in version bumps and tagging even though nothing is published to npm;
+- `privatePackages: { version: true, tag: true }` — all **34 workspace members** are `private: true` (including `@antdv/web` and `@antdv/docs`), and this switch makes them take part in version bumps and tagging even though nothing is published to npm;
 - `baseBranch: "main"`, `updateInternalDependencies: "patch"`, `linked: []`, `ignore: []`.
 
 The previous `standard-version` setup was removed as part of the monorepo rework — a single repo-wide version number isn't enough for multiple packages.
@@ -93,7 +93,7 @@ The previous `standard-version` setup was removed as part of the monorepo rework
 
 | Package | What it does |
 | --- | --- |
-| `@antdv/vite-config` | `defineApplicationConfig()`: plugin assembly, aliases, chunking strategy, env parsing, dev proxy (including forwarding to the Nitro Mock), `__APP_INFO__` |
+| `@antdv/vite-config` | `defineApplicationConfig()`: plugin assembly, aliases, chunking strategy, env parsing, dev server with the Hono dev server plugin serving `/api/**` and `/_ws` on the same port, `__APP_INFO__` |
 | `@antdv/node-utils` | Node-side fs / path / git / hash / workspace parsing plus terminal logging |
 | `@antdv/tsconfig` | Shared TS config that sub-packages `extends` |
 | `@antdv/eslint-config`, `oxlint-config`, `oxfmt-config`, `stylelint-config`, `commitlint-config` | Conventions as packages; the root config only assembles them |

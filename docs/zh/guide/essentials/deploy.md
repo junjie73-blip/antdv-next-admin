@@ -1,9 +1,9 @@
 # CI 与部署
 
-两条互不相干的发布链路：管理后台走 Vercel 的 Git 集成，文档站走 GitHub Actions 部署到 GitHub Pages；CI 只做门禁，两边互不重叠：
+两条互不相干的发布链路：管理后台先构建前端静态产物、再构建并启动内置 Hono Node 服务（同源提供页面与 `/api/**`、`/_ws`），文档站走 GitHub Actions 部署到 GitHub Pages；CI 只做门禁，两边互不重叠：
 
 ```
-GitHub 仓库 ──► Vercel 项目：管理后台        Root Directory = apps/web
+GitHub 仓库 ──► 管理后台：pnpm build:web → pnpm server:build → pnpm server:start
             ├─► GitHub Actions（.github/workflows/ci.yml）：lint / 单测 / 三引擎 e2e
             └─► GitHub Actions（.github/workflows/docs.yml）：文档构建 → GitHub Pages
 ```
@@ -13,7 +13,7 @@ GitHub 仓库 ──► Vercel 项目：管理后台        Root Directory = app
 - **发布解耦**：改一版后台不应该把文档一起重新发布，反之亦然。
 - **构建成本**：文档只需 `pnpm install --filter @antdv/docs...`，不用把 echarts、tiptap、video.js 这些重依赖装一遍。
 - **门禁也解耦**：`docs.yml` 只守文档自己的死链检查，不跑 lint / type-check / e2e；一次改错文档不该把应用的门禁拖红，反过来应用的存量类型错误也不该挡住文档上线。
-- **访问边界**：文档站是纯静态、公开可读；管理后台可能要挂保护、要接真实后端的域名与转发规则。
+- **访问边界**：文档站是纯静态、公开可读；管理后台由 Node 服务同源提供页面与接口，部署在能运行 Node 服务的平台上，不需要另配后端域名与转发规则。
 
 ::: tip
 
@@ -21,9 +21,23 @@ GitHub 仓库 ──► Vercel 项目：管理后台        Root Directory = app
 
 :::
 
+## 管理后台：构建与启动后端服务
+
+前端静态产物只是第一步。当前架构下 `/api/**` 与 `/_ws` 由内置 Hono 服务提供，**不能用纯静态托管替代**：
+
+```bash
+pnpm build:web     # vite build，前端静态产物在 apps/web/dist
+pnpm server:build  # esbuild 打包 → .hono/server.mjs，并把 dist 复制进 public
+pnpm server:start  # node .hono/server.mjs，同源提供静态页面 + /api/** + /_ws
+```
+
+- SQLite 数据文件默认落在 `apps/web/.data/`，生产环境用 `DB_FILE` 指定绝对路径（例如 `DB_FILE=/var/lib/app/data.db pnpm server:start`）。
+- 运行环境由 `APP_ENV`（优先）/ `NODE_ENV` 判定；生产环境不自动播种业务数据。
+- dev 不需要这套流程：`pnpm dev:web` 时 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供接口。详见[后端服务（Hono）](/zh/guide/essentials/backend)。
+
 ## 管理后台（Vercel）
 
-Vercel 控制台里 New Project → 导仓库 → **Root Directory 填 `apps/web`**，其余按下表（`apps/web/vercel.json` 已经写好，控制台设置会覆盖它，两边保持一致即可）：
+若只把前端部署到 Vercel，控制台里 New Project → 导仓库 → **Root Directory 填 `apps/web`**，其余按下表（`apps/web/vercel.json` 已经写好，控制台设置会覆盖它，两边保持一致即可）。注意这样只覆盖前端静态产物，接口与 WebSocket 仍须由上面的 Node 服务同源提供（例如自建 Node 托管 + nginx 反代），不能把 `dist` 当成完整产物：
 
 | 项 | 值 |
 | --- | --- |
@@ -51,7 +65,7 @@ Vercel 控制台里 New Project → 导仓库 → **Root Directory 填 `apps/web
 
 ::: warning
 
-环境变量在 Vercel 上配，不要提交 `VITE_APP_BASE_API` 指向真实后端、`VITE_MOCK=false`、`VITE_WS_URL` 填生产 WebSocket 地址、 `VITE_CACHE_ENCRYPT_KEY` 换成你自己的 32 字符随机密钥（SM4）。Project Settings → Environment Variables 里配，值不进仓库。根目录那份 `nginx.conf` 是自建部署的老路径（`try_files` + `/api/v1` 反代），Vercel 上用不到，两条路选一条，别同时留着两套前缀。
+环境变量在 Vercel 上配，不要提交 `VITE_APP_BASE_API=/api`（与前端同源的后端服务前缀）、`VITE_WS_URL` 填生产 WebSocket 地址、`VITE_CACHE_ENCRYPT_KEY` 换成你自己的 32 字符随机密钥（SM4）。后端服务的 `DB_FILE`、`APP_ENV` / `NODE_ENV` 在 Node 服务运行环境里配，不进 `VITE_*`。Project Settings → Environment Variables 里配，值不进仓库。根目录那份 `nginx.conf` 是自建部署的老路径（`try_files` + `/api/v1` 反代），Vercel 上用不到，两条路选一条，别同时留着两套前缀。
 
 :::
 
@@ -119,7 +133,7 @@ pnpm docs:preview    # 预览 dist
 
 ### type-check 为什么先设成非阻断
 
-`pnpm check:type` 当前有 **253 条存量错误**，集中在 `src/api/mock.ts`、`views/security/dashboard/**`、`views/form/validation` 等，本批次新增文件零错误。把已知存量直接变成必过门禁，结果是每条 PR 都红 —— 那等于没有门禁。所以：
+`pnpm check:type` 当前有 **253 条存量错误**，集中在 `views/security/dashboard/**`、`views/form/validation` 等，本批次新增文件零错误。把已知存量直接变成必过门禁，结果是每条 PR 都红 —— 那等于没有门禁。所以：
 
 1. 现在：`continue-on-error: true`，让类型错误在 CI 日志里可见（报告不拦截）；
 2. 收敛：按目录批量清（先从本批次碰过的文件与新代码开始，新代码不许新增错误）；
@@ -138,7 +152,7 @@ Vercel 每次部署都有 Deployments 列表，出问题直接在该项目里 Pr
 管理后台：
 
 1. `/`（不带 hash）能打开，资源 200，无控制台报错；
-2. 登录接口打的是 `VITE_APP_BASE_API` 指向的真实后端，而不是 `/api`（那是 mock 的前缀）；
+2. 登录接口打的是与页面同源的 `/api`（即 `VITE_APP_BASE_API` 的前缀），由启动的 Node 后端服务应答；
 3. 深链刷新（`/#/system/user`）不 404，未匹配路径落到 `index.html`。
 
 文档站：

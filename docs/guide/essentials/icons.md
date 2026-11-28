@@ -4,7 +4,7 @@
 
 | 通道 | 依赖 | 写法 | 现状 |
 | --- | --- | --- | --- |
-| Iconify 离线集合 | `@iconify/vue` `^5.0.3` + 五套 `@iconify-json/*` | `<Icon icon="carbon:search" />` | 主力，共 535 处引用：`carbon:` 430 处、`ant-design:` 98 处、`lucide:` 7 处。口径与对账测试一致 —— 只数带引号的整串字面量，扫描 `apps/backend-mock/server`、`apps/web/src`、`packages` 下的 `.ts/.tsx/.vue`，`lucide` 几乎都在 `IconPicker` 与 `@iconify` 自己的加载器里 |
+| Iconify 离线集合 | `@iconify/vue` `^5.0.3` + 五套 `@iconify-json/*` | `<Icon icon="carbon:search" />` | 主力，共 535 处引用：`carbon:` 430 处、`ant-design:` 98 处、`lucide:` 7 处。口径与对账测试一致 —— 只数带引号的整串字面量，扫描 `apps/web/server`、`apps/web/src`、`packages` 下的 `.ts/.tsx/.vue`，`lucide` 几乎都在 `IconPicker` 与 `@iconify` 自己的加载器里 |
 | 本地 SVG 雪碧图 | `vite-plugin-svg-icons` `^2.0.1`，渲染用 `@antdv/icons` 的 `SvgIcon` | `<SvgIcon name="logo" />` | `apps/web/src/assets/icons` 目前放着 `github / google / qq / wechat` 四个（登录页的 social 按钮用它们，见[登录与鉴权](/guide/in-depth/login)） |
 
 版本都来自 `pnpm-workspace.yaml` 的 catalog，别按子包 package.json 查。
@@ -64,7 +64,7 @@ iconifyOffline({
 
 | 设计 | 实现 | 为什么 |
 | --- | --- | --- |
-| 扫描范围含 mock | `SCAN_ROOTS = ['apps/backend-mock/server', 'apps/web/src', 'packages']`（`:45`） | 菜单图标是后端下发的，写错最多的是 `server/api/menus.get.ts`（58 处 `carbon:`）；只扫前端等于漏掉最大一处 |
+| 扫描范围含后端服务 | `SCAN_ROOTS = ['apps/web/server', 'apps/web/src', 'packages']`（`:45`） | 菜单图标是后端下发的，写错最多的是 `server/api/menus.get.ts`（58 处 `carbon:`）；只扫前端等于漏掉最大一处 |
 | 只认整串字面量 | `LITERAL` 正则（`:52-53`），且要求引号包裹 | 注释散文里出现 `carbon:` 不算 |
 | 跳过 `*.test.ts` | `walk()` 里的 `!entry.name.endsWith('.test.ts')`（`:74`） | 测试里的样例名不该被当真引用 |
 | 扫到 0 处引用视为失败 | `expect(checked).toBeGreaterThan(100)`（`:122`） | 路径或后缀写错时不能"绿灯通过" |
@@ -84,7 +84,7 @@ iconifyOffline({
 
 运行时消费的图标名有两处来源，都不在组件里写死：
 
-- **菜单数据**：`GET /menus` 每条的 `icon` 字段（mock 种子在 `apps/backend-mock/server/api/menus.get.ts`），归一化后进 `MenuConfig.icon`。侧栏/图标栏消费点 `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` 带兜底 `menu.icon || 'carbon:category'`。
+- **菜单数据**：`GET /menus` 每条的 `icon` 字段（后端种子在 `apps/web/server/api/menus.get.ts`），归一化后进 `MenuConfig.icon`。侧栏/图标栏消费点 `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` 带兜底 `menu.icon || 'carbon:category'`。
 - **路由 `meta.icon`**：约定路由或静态路由上写的字段，类型见 `packages/core/base/typings/src/app-router.ts`；标签页与面包屑也读它（`packages/layouts/src/breadcrumb.ts`）。
 
 面包屑对空值的处理：`toText()`（`packages/layouts/src/breadcrumb.ts:49-51`）把"不是非空字符串"统一折成 `undefined`，视图侧再靠 `v-if="showIcon && entry.icon"` 决定渲不渲 `<Icon>`（`packages/layouts/src/widgets/breadcrumb.vue:111-113`）——空串不再往 `<Icon :icon>` 里塞，也就不会有"图标位占了一格但什么都不画"的对不齐问题。

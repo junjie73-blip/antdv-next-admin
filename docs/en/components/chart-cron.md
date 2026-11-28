@@ -1,6 +1,6 @@
 # Chart and Cron
 
-This page documents two demo routes: `/components/chart` (menu "图表" / Chart, `apps/backend-mock/server/api/menus.get.ts:305-310`) and `/components/cron` (menu "Cron 表达式" / Cron Expression, `menus.get.ts:299-304`).
+This page documents two demo routes: `/components/chart` (menu "图表" / Chart, `apps/web/server/api/menus.get.ts:305-310`) and `/components/cron` (menu "Cron 表达式" / Cron Expression, `menus.get.ts:299-304`).
 
 ## Chart: `/components/chart`
 

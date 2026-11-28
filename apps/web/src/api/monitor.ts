@@ -2,7 +2,7 @@ import { get, put } from './request';
 
 /**
  * 系统管理补集的接口：服务监控、两类日志、系统配置、通用记录详情。
- * 路径与 `apps/web/backend-mock/server/api/system/**` 一一对应，静态对账用例会逐条校验。
+ * 路径与 `apps/web/server/api/system/**` 一一对应，静态对账用例会逐条校验。
  */
 
 export interface MonitorMetric {
@@ -127,7 +127,7 @@ export function getClientLogList(params?: Record<string, unknown>) {
       warn: number;
     };
     total: number;
-  }>('/system/client-log/list', params);
+  }>('/system/client-log', params);
 }
 
 /** 验证码日志列表 */
@@ -136,13 +136,13 @@ export function getCaptchaLogList(params?: Record<string, unknown>) {
     list: CaptchaLogRecord[];
     stats: { failed: number; passed: number; total: number };
     total: number;
-  }>('/system/captcha-log/list', params);
+  }>('/system/captcha-log', params);
 }
 
 /** 系统配置的面板定义与当前值 */
 export function getSystemConfig() {
   return get<{ panels: ConfigPanel[]; values: ConfigValues }>(
-    '/system/config/list',
+    '/system/config',
   );
 }
 

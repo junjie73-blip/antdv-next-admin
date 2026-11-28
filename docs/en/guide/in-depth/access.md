@@ -10,7 +10,7 @@
 
 ::: tip
 
-Fallback pages don't belong in tab pages `/error/403` and `/error/404` are not menu items at all — the backend menu seed (`apps/backend-mock/server/api/menus.get.ts`) has no `/error` entry, and the three error pages are just conventional-route files (`apps/web/src/views/error/403.vue`, etc.). They reach anonymous users through the explicit paths in `WHITE_LIST` (`apps/web/src/config/constants.ts:9-11`), escape menu pruning via the built-in path list (`packages/utils/src/menu.ts:96-103`), and are skipped by the tab-registration logic because they're "neither in the menu nor carrying a `meta.title`" (`packages/layouts/src/hooks/use-tabs.ts:101-102`) — opening an error page once leaves no "404" behind in the tab bar. The site-wide sweep decides "landed on a fallback page" from the address (`toHaveURL(/#\/error\/404/)`) — not from which tab is active.
+Fallback pages don't belong in tab pages `/error/403` and `/error/404` are not menu items at all — the backend menu seed (`apps/web/server/api/menus.get.ts`) has no `/error` entry, and the three error pages are just conventional-route files (`apps/web/src/views/error/403.vue`, etc.). They reach anonymous users through the explicit paths in `WHITE_LIST` (`apps/web/src/config/constants.ts:9-11`), escape menu pruning via the built-in path list (`packages/utils/src/menu.ts:96-103`), and are skipped by the tab-registration logic because they're "neither in the menu nor carrying a `meta.title`" (`packages/layouts/src/hooks/use-tabs.ts:101-102`) — opening an error page once leaves no "404" behind in the tab bar. The site-wide sweep decides "landed on a fallback page" from the address (`toHaveURL(/#\/error\/404/)`) — not from which tab is active.
 
 :::
 

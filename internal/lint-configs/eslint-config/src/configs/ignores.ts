@@ -9,8 +9,7 @@ export async function ignores(): Promise<Linter.Config[]> {
         '**/dist-*',
         '**/*-dist',
         '**/.husky',
-        '**/.nitro',
-        '**/.output',
+        '**/.hono',
         '**/Dockerfile',
         '**/package-lock.json',
         '**/yarn.lock',
@@ -30,7 +29,6 @@ export async function ignores(): Promise<Linter.Config[]> {
         '**/.changeset',
         '**/.idea',
         '**/.cache',
-        '**/.output',
         '**/.vite-inspect',
 
         '**/CHANGELOG*.md',

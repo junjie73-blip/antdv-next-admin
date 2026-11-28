@@ -9,7 +9,7 @@
 | 改了子包源码，页面没反应 | 应用消费的是子包 `dist`，不是源码 | `pnpm --filter <pkg> build`，然后**重启** dev（只重启不构建 = 还是旧的） |
 | `pnpm install` 被拦 | 根 `preinstall` 挂了 `only-allow pnpm` | `corepack prepare pnpm@10.12.4 --activate`；npm/yarn 装出来的 workspace 是假的 |
 | dev 改一个二级页面，顶栏侧栏全没了 | 自动路由 HMR 重铺**裸路由**，布局父记录丢了 | 已修（`apps/web/src/router/index.ts:46-73` 接管 `handleHotUpdate`）；若复现，先确认没绕过 `buildAppRoutes` |
-| 三个端口撞车 | 文档站 5200 / 应用 6080 / mock 5320 | mock 端口写死且两边各持一份，改它要同时改 `VITE_MOCK_SERVER` 与插件探测，见[Mock 服务（Nitro）](/guide/essentials/mock) |
+| 端口撞车 | 文档站 5200 / 应用 6080 | 后端已并入 web：dev 由 Hono dev server 插件与前端同端口（6080）提供接口，prod 由 Node 服务同源提供，没有独立端口，见[后端服务（Hono）](/guide/essentials/backend) |
 | `pnpm check:cspell` 报错找不到命令 | 本工作区没装 cspell | 已知缺口，CI 也不跑它；不要为它加依赖 |
 
 ## 路由与菜单
@@ -74,7 +74,6 @@
 | `VITE_NAMESPACE` | 无任何代码路径读它，前缀实际来自 `VITE_APP_TITLE` |
 | vue-i18n | **已接线，不是死代码**：全仓 `useI18n()` 的真实调用只有一处 —— `packages/core/hooks/src/use-locale.ts:65`（`layout-ui/src/layout.ts` 里那句只是注释）。菜单标题由 `localizeMenus` 翻译（`packages/layouts/src/hooks/use-menu-tree.ts:25`），译文查找函数 `translateMenu` 由宿主注入（`apps/web/src/plugins/ui-runtime.ts:20-21`），包内不 import vue-i18n。顶栏语言切换在 `packages/layouts/src/widgets/language-toggle/index.vue`，写入走 `appStore.updateSetting({ locale })`（`:38`），应用侧同一个入口是 `useLocale.ts:70` 的 `setLocale`。仍然没接上的是业务页面：`src/views/**` 一个 `useI18n` 都没有，文案硬编码中文，`.vue` 里也没有 `$t()` |
 | `apps/web/src/assets/icons/` | 4 枚宿主自带 SVG（github / wechat / qq / google），`vite-plugin-svg-icons` 打成 `#icon-<文件名>` 雪碧图，注册在 `apps/web/src/main.ts:38`，消费点 `apps/web/src/config/auth-social.ts:17-25`。**不是空目录** |
-| `views/tool/mock/**` | 只剩私有模块，没有 `index.vue`，mock-center 面板只能走 HTTP 接口 |
 | stylelint | 规则包 `@antdv/stylelint-config` 与 `apps/web` 的 stylelint 依赖都在，但**仓库里没有任何 `.stylelintrc*` / `stylelint.config.*`，也没有 stylelint 脚本**；`lefthook.yml` 整个文件从第 1 行起就被注释掉，所以 pre-commit 一个任务都不跑 |
 | `docs/` 与 `apps/web/public/pwa-icons/` 的 logo | **拷贝**关系，不是引用；换 logo 要两边一起改 |
 

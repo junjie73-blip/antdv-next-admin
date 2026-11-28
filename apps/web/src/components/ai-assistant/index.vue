@@ -48,7 +48,7 @@ const open = ref(false);
 const commandOpen = ref(false);
 const draft = ref('');
 
-/** 附件：本地 File 直接给通用预览组件用，同时登记到 mock 文件库便于审计 */
+/** 附件：本地 File 直接给通用预览组件用，同时登记到文件库便于审计 */
 interface Attachment {
   file: File;
   name: string;

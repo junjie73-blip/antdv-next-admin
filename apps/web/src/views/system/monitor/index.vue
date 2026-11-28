@@ -19,7 +19,7 @@ import StatusPill from '../components/StatusPill.vue';
  * 系统监控（服务资源 / 进程 / 中间件）。
  *
  * 对齐参考实现的「系统监控」：头部健康徽标与自动刷新、四张概览卡、资源条、
- * 进程表、数据库 / 缓存 / 队列三块。数据来自 backend-mock 的快照接口，
+ * 进程表、数据库 / 缓存 / 队列三块。数据来自 后端服务 的快照接口，
  * 30 秒自动轮询在 onUnmounted 对称清理，不留定时器。
  */
 defineOptions({ name: 'SystemMonitor' });

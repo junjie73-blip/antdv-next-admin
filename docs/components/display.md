@@ -12,7 +12,7 @@
 
 ## 这六页现在为什么都是二级菜单
 
-`apps/backend-mock/server/api/menus.get.ts:166-181` 是一段解释层级规则的注释，配下面的表用：
+`apps/web/server/api/menus.get.ts:166-181` 是一段解释层级规则的注释，配下面的表用：
 
 | 规则 | 出处 |
 | --- | --- |
@@ -162,7 +162,7 @@ KPI 卡、看板上的数字滚动。核心是**用 `requestAnimationFrame` 驱�
 
 ::: warning
 
-这一节没有组件可写 全仓库**没有 `RelativeTime` 这个组件**（应用侧 `apps/web/src/components/` 已整目录迁空），也搜不到它的导入或使用。菜单名叫「相对时间」（`apps/backend-mock/server/api/menus.get.ts:276-281`），但示例页做的是**时间轴 + 绝对时间**：
+这一节没有组件可写 全仓库**没有 `RelativeTime` 这个组件**（应用侧 `apps/web/src/components/` 已整目录迁空），也搜不到它的导入或使用。菜单名叫「相对时间」（`apps/web/server/api/menus.get.ts:276-281`），但示例页做的是**时间轴 + 绝对时间**：
 
 - 第一张卡「基础用法」把 `item.time` 这些 **ISO 字符串原样打印**（`apps/web/src/views/components/relative-time/index.vue:96-108`，数据 `:11-57`）。
 - 第二张卡「自定义颜色和位置」是硬编码日期文本（`:111-135`）。

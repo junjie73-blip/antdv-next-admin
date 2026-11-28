@@ -6,7 +6,7 @@
 
 | 能力 | 落地形态 | 关键文件 |
 | --- | --- | --- |
-| 供应商配置管理 | 列表/筛选/分页/增删改，`key` 入参在服务端立即脱敏，只存末 4 位掩码与状态 | `apps/web/backend-mock/server/utils/db/ai.ts`、`server/api/ai/provider/**`、本目录 `provider/index.vue` |
+| 供应商配置管理 | 列表/筛选/分页/增删改，`key` 入参在服务端立即脱敏，只存末 4 位掩码与状态 | `apps/web/server/utils/db/ai.ts`、`server/api/ai/provider/**`、本目录 `provider/index.vue` |
 | 模型配置管理 | 校验 `providerId` 必须存在，`providerName` 由 db 关联回填；支持按供应商筛选 | `server/api/ai/model/**`、本目录 `model-list/index.vue` |
 | 知识库配置管理 | 文档数/分片数/向量数/可见范围/启停的元数据 CRUD | `server/api/ai/knowledge/**`、本目录 `knowledge/index.vue` |
 | 编排应用元数据 | 流程定义（名称/节点数/版本/草稿→发布）CRUD，不碰引擎内核 | `server/api/ai/flow/**` |
@@ -21,7 +21,7 @@
 
 | 缺口 | 优先级 | 为什么没做 | 接哪里 |
 | --- | --- | --- | --- |
-| 真实模型 SDK / 网关转发 | P0 | 项目无任何模型 SDK 依赖，后端是 backend-mock，无外部 key | `server/api/ai/chat.post.ts` 顶部注释标出的唯一替换点：`buildReply(...)` → `provider.invoke(...)`。凭据放服务端 fetcher，前端零接触 |
+| 真实模型 SDK / 网关转发 | P0 | 项目无任何模型 SDK 依赖，后端是 Hono 服务，无外部 key | `server/api/ai/chat.post.ts` 顶部注释标出的唯一替换点：`buildReply(...)` → `provider.invoke(...)`。凭据放服务端 fetcher，前端零接触 |
 | RAG / 向量检索 | P0 | 无 embedding、无向量库，`memory.ts` 明确不做向量召回 | 新增服务端检索适配器，`knowledge` 页当前只管元数据；`chat.post.ts` 的 `resolveSourceNotes()` 是检索结果注入的挂接点 |
 | 密钥托管服务 | P0 | 当前只存掩码，没有真实 KMS | 新增服务端密钥仓库；`db/ai.ts` 的 `maskApiKey()` 已是写入前的脱敏边界，真实密钥应替换这一层的入参来源 |
 | 租户 / 配额 / 计费 / 审计 / PII | P0 | 需要持久化与权限体系打通，超出 mock 边界 | 在 `db/ai.ts` 增加租户维度与审计表，列表 handler 注入租户过滤；与现有 `v-permission` 对接 |

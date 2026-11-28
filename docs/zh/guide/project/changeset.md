@@ -7,7 +7,7 @@
 | 键 | 值 | 对本仓库的意义 |
 | --- | --- | --- |
 | `changelog` | `@changesets/changelog-git` | 生成的 CHANGELOG 条目带 commit 短 SHA，不需要任何凭据（`changelog-github` 会去 GitHub API 查 PR 编号，缺 `GITHUB_TOKEN` 时整条 `version` 抛错退出） |
-| `fixed` | `[["@antdv/*", "@antdv/*"]]` | **锁步版本**：任何一个包 minor bump，`@antdv/*` 全家（含 `@antdv/web`、`@antdv/backend-mock`）一起升到同一版本，落点是**组内当前最高号**叠加本轮最大 bump 级别。这正是 monorepo 的正确口径 —— workspace 内部依赖全用 `workspace:*`，跨包类型互引（如 `@antdv/types`）版本不一致会直接对不上 |
+| `fixed` | `[["@antdv/*", "@antdv/*"]]` | **锁步版本**：任何一个包 minor bump，`@antdv/*` 全家（含 `@antdv/web`）一起升到同一版本，落点是**组内当前最高号**叠加本轮最大 bump 级别。这正是 monorepo 的正确口径 —— workspace 内部依赖全用 `workspace:*`，跨包类型互引（如 `@antdv/types`）版本不一致会直接对不上 |
 | `privatePackages` | `{ version: true, tag: true }` | `@antdv/web` 等 `private: true` 的包照样递增版本并打 tag，不发 npm |
 | `baseBranch` | `main` | changeset 以 main 为基线判断哪些包变了 |
 | `updateInternalDependencies` | `patch` | 内部依赖范围跟随 patch 级更新 |

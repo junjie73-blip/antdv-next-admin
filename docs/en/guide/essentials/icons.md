@@ -4,7 +4,7 @@ Two icon channels coexist here, each with its own use case and its own failure m
 
 | Channel | Dependency | How you write it | State in this repo |
 | --- | --- | --- | --- |
-| Offline Iconify sets | `@iconify/vue` `^5.0.3` + five `@iconify-json/*` sets | `<Icon icon="carbon:search" />` | the workhorse — 535 literals in total: 430 `carbon:`, 98 `ant-design:`, 7 `lucide:`. The counting method matches the audit test — whole quoted literals only, scanned over `.ts/.tsx/.vue` under `apps/backend-mock/server`, `apps/web/src` and `packages`; almost all `lucide:` hits sit in `IconPicker` and `@iconify`'s own loaders |
+| Offline Iconify sets | `@iconify/vue` `^5.0.3` + five `@iconify-json/*` sets | `<Icon icon="carbon:search" />` | the workhorse — 535 literals in total: 430 `carbon:`, 98 `ant-design:`, 7 `lucide:`. The counting method matches the audit test — whole quoted literals only, scanned over `.ts/.tsx/.vue` under `apps/web/server`, `apps/web/src` and `packages`; almost all `lucide:` hits sit in `IconPicker` and `@iconify`'s own loaders |
 | Local SVG sprite | `vite-plugin-svg-icons` `^2.0.1`, rendered through `SvgIcon` from `@antdv/icons` | `<SvgIcon name="logo" />` | wired up: `apps/web/src/assets/icons` holds `github / google / qq / wechat` (the login page's social buttons use them — see [Login and auth](/en/guide/in-depth/login)) |
 
 Versions come from the catalog in `pnpm-workspace.yaml`; don't read a sub-package manifest to find one.
@@ -64,7 +64,7 @@ A set outside that list fails silently A typo like `<Icon icon="carbon:card" />`
 
 | Design decision | Implementation | Rationale |
 | --- | --- | --- |
-| the mock server is in scope | `SCAN_ROOTS = ['apps/backend-mock/server', 'apps/web/src', 'packages']` (`:45`) | menu icons come from the backend; the biggest cluster of typos lives in `server/api/menus.get.ts` (58 `carbon:` references). Scanning only the frontend would miss it |
+| the backend is in scope | `SCAN_ROOTS = ['apps/web/server', 'apps/web/src', 'packages']` (`:45`) | menu icons come from the backend; the biggest cluster of typos lives in `server/api/menus.get.ts` (58 `carbon:` references). Scanning only the frontend would miss it |
 | only whole quoted literals | the `LITERAL` regex (`:52-53`), which requires surrounding quotes | `carbon:` mentioned in prose or comments does not count |
 | `*.test.ts` files are skipped | `!entry.name.endsWith('.test.ts')` inside `walk()` (`:74`) | sample names inside tests are not real references |
 | zero hits fails the build | `expect(checked).toBeGreaterThan(100)` (`:122`) | a wrong path or extension must not "pass" by finding nothing |
@@ -84,7 +84,7 @@ Class-based icon names do not work in this repository `apps/web/src/views/system
 
 Two runtime sources, neither hardcoded inside a component:
 
-- **Menu data**: the `icon` field of each entry returned by `GET /menus` (mock seed in `apps/backend-mock/server/api/menus.get.ts`), normalized into `MenuConfig.icon`. The rail consumes it with a fallback — `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` uses `menu.icon || 'carbon:category'`.
+- **Menu data**: the `icon` field of each entry returned by `GET /menus` (built-in seed in `apps/web/server/api/menus.get.ts`), normalized into `MenuConfig.icon`. The rail consumes it with a fallback — `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` uses `menu.icon || 'carbon:category'`.
 - **Route `meta.icon`**: written on conventional or static routes, typed in `packages/core/base/typings/src/app-router.ts`; tabs and the breadcrumb read it too (`packages/layouts/src/breadcrumb.ts`).
 
 The breadcrumb's handling of the empty value is worth copying: `toText()` (`packages/layouts/src/breadcrumb.ts:49-51`) folds "not a non-empty string" into `undefined`, and the view then decides whether to render `<Icon>` at all via `v-if="showIcon && entry.icon"` (`packages/layouts/src/widgets/breadcrumb.vue:111-113`) — an empty string never reaches `<Icon :icon>`, so there is no "icon slot occupies a cell but draws nothing" misalignment.

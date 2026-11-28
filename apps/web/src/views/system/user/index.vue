@@ -92,7 +92,7 @@ const statusOptions = computed(() =>
 );
 
 // 从 API 获取部门和角色选项
-const mockDeptTree = ref<DeptNode[]>([]);
+const deptTree = ref<DeptNode[]>([]);
 const allDeptNodes = ref<{ id: number; name: string }[]>([]);
 const roleOptions = ref<{ label: string; value: number }[]>([]);
 
@@ -102,14 +102,14 @@ onMounted(async () => {
       getDeptTree(),
       getUserOptions(),
     ]);
-    // 兼容 mock 返回完整响应或已解包的数据
+    // 兼容完整响应或已解包的数据
     const deptData = Array.isArray(deptRes)
       ? deptRes
       : (deptRes?.data ?? deptRes ?? []);
     const optData = Array.isArray(optionRes)
       ? optionRes
       : (optionRes?.data ?? optionRes ?? []);
-    mockDeptTree.value = deptData;
+    deptTree.value = deptData;
     // 扁平化部门树用于查找名称
     function flatten(nodes: DeptNode[]): { id: number; name: string }[] {
       const result: { id: number; name: string }[] = [];
@@ -119,7 +119,7 @@ onMounted(async () => {
       }
       return result;
     }
-    allDeptNodes.value = flatten(mockDeptTree.value);
+    allDeptNodes.value = flatten(deptTree.value);
     roleOptions.value = optData.map((item: any) => ({
       label: item.label,
       value: item.value,
@@ -222,7 +222,7 @@ const modalFormSchemas: FormSchema[] = [
     label: '部门',
     component: 'TreeSelect',
     componentProps: () => ({
-      treeData: mockDeptTree.value,
+      treeData: deptTree.value,
       fieldNames: { children: 'children', label: 'name', value: 'id' },
       placeholder: '请选择部门',
       treeDefaultExpandAll: true,
@@ -494,7 +494,7 @@ const columns: BasicColumn[] = [
     <div :class="leftPanelClassName">
       <Card :class="treeCardClassName" title="部门列表">
         <Tree
-          :tree-data="mockDeptTree"
+          :tree-data="deptTree"
           :field-names="{ children: 'children', title: 'name', key: 'id' }"
           :expanded-keys="treeExpandedKeys"
           :default-selected-keys="

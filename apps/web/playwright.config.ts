@@ -7,10 +7,10 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * 和上游模板的三处关键差异，都是"这套用例在本项目里真的能跑起来"的必要条件：
  * 1. **端口来自 vite 配置，不是默认的 5173/4173**。`apps/web/.env.development` 里
- *    `VITE_PORT=6080`，而 dev server 还会在进程内拉起 Nitro mock（5320），
- *    所以只起一个 `pnpm dev` 就前后端齐活，不必单独准备后端。
- * 2. **不区分 dev/preview**。preview 端口与 dev 不一致，且 mock 只挂在 dev 上，
- *    CI 也用 dev，省掉一半环境差异；已有服务在跑就直接复用（reuseExistingServer）。
+ *    `VITE_PORT=6080`，`hono-dev-server` 插件在 vite dev 内同源挂载 /api/** 与 /health
+ *    （WebSocket 由独立 `pnpm server` 提供），所以只起一个 `pnpm dev` 就能跑前后端。
+ * 2. **不区分 dev/preview**。CI 也用 dev，省掉环境差异；已有服务在跑就直接复用
+ *    （reuseExistingServer）。
  * 3. **默认 headless**。`E2E_HEADED=1` 才弹窗，方便本地调试而不打断自动化流程。
  *
  * baseURL 是唯一的外部地址来源，用例里一律写相对路径（`/#/login`），
@@ -23,7 +23,7 @@ const PORT = Number(new URL(BASE_URL).port || 80);
  * 并发上限。
  *
  * 默认值（CPU 核数/2）× 3 个引擎会把本机打满：被占满的不只是浏览器，还有那个
- * 同时扛着 Vite 按需编译和进程内 Nitro mock 的单 dev server 进程，
+ * 同时扛着 Vite 按需编译和Hono dev server 的单 dev server 进程，
  * 结果是一堆"纯超时"的假红 —— 同一个引擎用 `--workers=1` 单跑就又全绿了。
  * 本地压到 3（约一个引擎一个 worker），要更快/更慢用 `E2E_WORKERS` 覆盖；CI 沿用串行。
  */

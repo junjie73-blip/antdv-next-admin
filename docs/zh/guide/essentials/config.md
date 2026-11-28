@@ -14,8 +14,8 @@
 
 Vite 的合并顺序是 `.env` → `.env.[mode]` → `.env.local` → `.env.[mode].local`（后者覆盖前者， `.local` 不进版本库）。仓库里目前只有前三类中的两个基础文件加模式文件：
 
-- `apps/web/.env`：`VITE_NAMESPACE`、`VITE_APP_TITLE`、`VITE_MOCK=false`、`VITE_MICRO_APP=false`、`VITE_WS_URL=`
-- `apps/web/.env.development`：`VITE_PORT=6080`、`VITE_INJECT_APP_LOADING`、`VITE_DEVTOOLS`、 `VITE_MOCK=true`、`VITE_APP_BASE_API=/api`、`VITE_MOCK_SERVER=http://localhost:5320`
+- `apps/web/.env`：`VITE_NAMESPACE`、`VITE_APP_TITLE`、`VITE_MICRO_APP=false`、`VITE_WS_URL=`
+- `apps/web/.env.development`：`VITE_PORT=6080`、`VITE_INJECT_APP_LOADING`、`VITE_DEVTOOLS`、`VITE_APP_BASE_API=/api`
 - `apps/web/.env.production`：`VITE_ARCHIVER`、`VITE_COMPRESS=gzip`、`VITE_PWA`、`VITE_VISUALIZER`、 `VITE_PORT= 9080`、`VITE_CACHE_ENCRYPT_KEY`
 
 类型这件事**两边正好相反**，这是本仓库踩过的坑：
@@ -36,7 +36,8 @@ Vite 的合并顺序是 `.env` → `.env.[mode]` → `.env.local` → `.env.[mod
 | `VITE_WS_URL` | `apps/web/src/utils/ws.ts` | 空 = 不连接（重连是无限的，没后端时只会刷屏） |
 | `VITE_MICRO_APP` | `apps/web/src/config/micro-app.ts` | 微前端总开关，用 `isEnvEnabled` 判定 |
 | `VITE_CACHE_ENCRYPT_KEY` | `apps/web/src/bootstrap/env.ts` → `configureSharedEnv` | 缓存加密密钥，长度要求见[缓存](/zh/guide/essentials/cache) |
-| `VITE_MOCK` | 只在 Node 侧读（代理与插件），浏览器代码不判它 | dev 打开时 `/api` 转发到 Nitro；生产侧语义正在调整，见[数据 Mock](/zh/guide/essentials/mock) |
+
+后端服务不再通过浏览器变量开关：dev 由官方 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供 `/api/**` 与 `/_ws`，prod 由 `pnpm server:build` + `pnpm server:start` 启动的 Node 服务同源提供。配置在 `apps/web/server/app.ts`，源码在 `apps/web/server/`，SQLite 数据落在 `apps/web/.data/`（可用 `DB_FILE` 覆盖），环境用 `APP_ENV`（优先）/ `NODE_ENV` 判定。详见[后端服务](/zh/guide/essentials/backend)。
 
 构建侧（只在 `internal/vite-config` 里读，浏览器拿不到）：
 
@@ -55,8 +56,7 @@ Vite 的合并顺序是 `.env` → `.env.[mode]` → `.env.local` → `.env.[mod
 | `VITE_APP_LOADING_DEV` / `_BUILD` / `_DURATION` / `_PATH` | 前两个在未关注入时默认开 | 分别控制 dev/build 注入、淡出时长、自定义遮罩 HTML | `:175-189` |
 | `VITE_WRITE_DTS` | 开 | 关掉可跳过自动导入声明文件回写（映射盘上的稳定性开关） | `:62-67` |
 | `VITE_DEV_POLLING` | 关 | `server.watch.usePolling`；映射盘上的结论写在[本地开发](/zh/guide/essentials/development) | `config/application.ts:119-123` |
-| `VITE_MOCK_SERVER` / `VITE_MOCK_PORT` | `http://localhost:5320` / `5320` | dev 代理目标与内嵌 Nitro 端口，必须同源推导 | `utils/proxy.ts:40-90` |
-| `VITE_PROXY` | 无 | 额外代理表 `[prefix, target][]`，Mock 代理优先级更高 | `config/application.ts:106` |
+| `VITE_PROXY` | 无 | 额外代理表 `[prefix, target][]` | `config/application.ts:106` |
 | `VITE_APP_BASE_URL` | 无 | 注入 `index.html` 的 `canonical` / `og:url` | `plugins/index.ts:90-97` |
 
 ::: warning 三个"看着有、其实没人读"的变量

@@ -257,7 +257,7 @@ async function loadDictTypes() {
 /**
  * 字典项只从这一个入口取数，并同步给导出用的 `dictItems` 快照。
  *
- * 原来 `mockItemApi()` 只是读 `dictItems.value`：右侧表格 `v-else` 首次挂载时
+ * `queryItemApi()` 读取 `dictItems.value`：右侧表格 `v-else` 首次挂载时
  * `loadDictItems()` 还没回来，表格拿到空数组就再也不会自己刷新（切换类型、
  * 增删改字典项也都没调 `itemTableMethods.reload()`）→ 截图里的「共 0 条」。
  * 现在表格的 api 直接负责取数，`immediate` 首屏就能拿到当前选中类型的数据。
@@ -282,7 +282,7 @@ async function fetchDictItems(typeId?: number): Promise<DictItemRecord[]> {
  * 字典项接口本身返回全量，表格又配了 :api（不做客户端切片），
  * 所以这一层必须自己按 pageNum/pageSize 切，否则「10 条/页」会显示整组字典项。
  */
-async function mockItemApi(params: Record<string, any> = {}) {
+async function queryItemApi(params: Record<string, any> = {}) {
   const all = await fetchDictItems(selectedType.value?.id);
   const page = Number(params.pageNum ?? params.page ?? 1) || 1;
   const pageSize = Number(params.pageSize ?? 10) || 10;
@@ -622,7 +622,7 @@ loadDictTypes();
           <BasicTable
             v-else
             :columns="itemColumns"
-            :api="mockItemApi"
+            :api="queryItemApi"
             :immediate="true"
             :use-search-form="false"
             :pagination="{

@@ -5,7 +5,7 @@ HTTP 层是**自研的 fetch 封装**，独立成 `@antdv/request`（`packages/r
 ```
 views / stores ──► api/*.ts ──► api/request.ts(get/post/put/del)
                                    └─► @antdv/request（fetcher + executor）
-                                          └─► baseUrl 由应用入口注入（dev: /api → Nitro 5320）
+                                          └─► baseUrl 由应用入口注入（dev: /api → 同端口后端服务；prod: 同源 Node 服务）
 ```
 
 ## 包不认应用：configureRequest 注入点
@@ -29,12 +29,10 @@ views / stores ──► api/*.ts ──► api/request.ts(get/post/put/del)
 
 | 变量 | dev | prod | 作用 | 事实来源 |
 | --- | --- | --- | --- | --- |
-| `VITE_APP_BASE_API` | `/api` | 真实后端地址 | 注入给 `createFetcher` 的 `baseUrl`，缺省 `''` | `apps/web/.env.development:18`、`apps/web/src/plugins/request-runtime.ts:16`、`fetcher.ts:162` |
-| `VITE_MOCK` | `true` | `false` | 是否让 dev server 把 `/api` 代理给 Nitro | `.env.development:19`、`internal/vite-config/src/utils/proxy.ts:40-57` |
-| `VITE_MOCK_SERVER` | `http://localhost:5320` | — | 代理目标，与 mock 进程端口是同一个值 | `.env.development:20` |
+| `VITE_APP_BASE_API` | `/api` | 同源 `/api` | 注入给 `createFetcher` 的 `baseUrl`，缺省 `''` | `apps/web/.env.development:18`、`apps/web/src/plugins/request-runtime.ts:16`、`fetcher.ts:162` |
 | `VITE_WS_URL` | 空 | 空 | 通知中心 WebSocket；留空即**不连** | `apps/web/src/utils/ws.ts:105-112` |
 
-超时默认 `30_000` ms（`fetcher.ts:163`，单次调用可在 `executor.ts:177` 覆盖）。
+dev 时 `/api/**` 由 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供，prod 时由 `pnpm server:build` + `pnpm server:start` 启动的 Node 服务同源提供；两者都不需要代理开关。超时默认 `30_000` ms（`fetcher.ts:163`，单次调用可在 `executor.ts:177` 覆盖）。
 
 ## 出站：beforeFetch 干了四件事
 
@@ -78,7 +76,7 @@ interface RL<T> {
 
 ## api 模块怎么写
 
-`apps/web/src/api/` 一个域一个文件：`index.ts`(auth)、`menu.ts`、`system.ts`、`security.ts`、 `screen.ts`、`mock.ts`。命名成动词短语（`getXxxList` / `addXxx` / `updateUser` / `deleteUser`），返回值靠泛型参数描述信封里的 `data`：
+`apps/web/src/api/` 一个域一个文件：`index.ts`(auth)、`menu.ts`、`system.ts`、`security.ts`、 `screen.ts`、`demo.ts`。命名成动词短语（`getXxxList` / `addXxx` / `updateUser` / `deleteUser`），返回值靠泛型参数描述信封里的 `data`：
 
 ```ts
 // apps/web/src/api/system.ts:1-33
@@ -86,7 +84,7 @@ import { del, get, post, put } from './request';
 
 /** 用户列表分页 */
 export function getUserList(params?: Record<string, unknown>) {
-  return get<{ list: any[]; total: number }>('/system/user/list', params);
+  return get<{ list: any[]; total: number }>('/system/user', params);
 }
 
 /** 编辑用户 */
@@ -103,12 +101,12 @@ export function updateUser(id: number, data: Record<string, unknown>) {
 
 封装函数返回的是 `res.data`，也就是**整个信封**（`request.ts:26`），所以调用方拿到的 `R<T>` 还要自己取 `.data`；这一层刻意不做二次解包，方便二进制与空 data 的场景。
 
-## Mock 侧的对应关系
+## 后端服务的对应关系
 
-`apps/backend-mock/server/api/**` 的文件路径就是路由：`system/user/list.get.ts` → `GET /api/system/user/list`。每个 handler 用 `defineMockRoute({ method, path, handler })` 包一层，响应统一走 `success/bizError/httpError`（`server/utils/response.ts:10-34`）。详见[Mock 服务（Nitro）](/zh/guide/essentials/mock)。
+`apps/web/server/api/**` 的每个 handler 用 `defineRoute({ method, path, handler })` 声明 `method` 与 `path`（URL 的唯一真源），响应统一走 `success/bizError/httpError`（`server/utils/response.ts:10-34`）；新增文件后运行 `node server/generate-routes.mjs` 更新注册清单。详见[后端服务（Hono）](/zh/guide/essentials/backend)。
 
-- 联调时**改 mock 去对齐后端**，不要在前端写兼容两种字段口径的分支。
-- mock 账号 `admin` / `admin123`，返回 mock token 与 roles（`server/api/auth/login.post.ts:9-29`）。
+- 前后端字段口径以接口为准，不要在前端写兼容两种字段口径的分支。
+- 演示账号 `admin` / `admin123`，返回 `token_` 前缀的 token 与 roles（`server/api/auth/login.post.ts`）。
 
 ## WebSocket
 

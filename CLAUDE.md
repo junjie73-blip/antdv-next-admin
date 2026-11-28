@@ -14,8 +14,7 @@
 
 ```
 apps/
-├── web/            # 前端应用 @antdv/web
-└── backend-mock/   # Nitro Mock 服务（SQLite）
+├── web/            # 前端应用 @antdv/web + Hono 后端服务（server/，SQLite）
 docs/               # VitePress 文档站 @antdv/docs（根目录，独立部署，不参与应用构建）
 packages/
 ├── core/
@@ -35,7 +34,7 @@ test/               # 跨包共享测试工具
 
 ### 基础层
 
-- **@antdv/types** —— 共享类型契约（布局设置、菜单、标签页、Mock 信封）。禁止：运行时逻辑；import 任何包；业务实体字段。
+- **@antdv/types** —— 共享类型契约（布局设置、菜单、标签页、统一响应信封）。禁止：运行时逻辑；import 任何包；业务实体字段。
 - **@antdv/shared** —— 浏览器侧通用能力（缓存、色值、常量、`cn` / 日期 / 下载 / Excel / 脱敏 / XSS / 事件、vue-store 出口）。禁止：依赖 `ui-kit` / `stores` / `router` / `request`；出现 Vue 组件或 `defineStore`。
 - **@antdv/utils** —— 框架无关纯函数（菜单树 / key 体系、主题模式解析）。禁止：vue / pinia / vue-router / DOM API；重复实现 `shared` 已有能力。
 - **@antdv/enums** —— 跨层枚举（缓存 Key、字典 TypeCode 等字面量集合）。禁止：import vue / pinia / 应用配置；本地化文案。
@@ -70,7 +69,7 @@ test/               # 跨包共享测试工具
 ### 应用与工具
 
 - **@antdv/web** —— 前端应用（`views/` 页面、`api/` 接口、`plugins/` 宿主接线、`router/` 路由表）。`~` → `src`，`#` → `types`。禁止：`views/` 里直接 `new WebSocket` 或直接 `http.get`；`packages/*` 反向 import `~/`。
-- **web 内置 Mock 服务**（`apps/web/backend-mock`）—— Nitro Mock 服务（业务接口 + 控制面），dev 由 `nitro/vite` 同端口接管。禁止：内存存储与 faker；production 播种或开放重置类运维接口。
+- **web 内置后端服务**（`apps/web/server`）—— Hono v4 真实后端接口服务（SQLite 持久化 + 统一契约 + 审计 + 13 个中间件），`server/api/**` 文件即路由、由 `generate-routes.mjs` 生成显式注册清单；dev 由 `hono-dev-server` 插件在 vite 内同源挂载，生产 `pnpm server:build`（esbuild）产出 `.hono/server.mjs` 同源服务页面/接口/WebSocket。内置数据唯一真源是 `server/db/seed-data.sql`（`pnpm db:seed` 导出）。禁止：内存存储与 faker、运行时生成种子数据。
 - **@antdv/docs** —— VitePress 文档站（根目录 `docs/`）。禁止：参与应用构建、被 `apps/*` 或 `packages/*` import。
 - **internal/** —— `vite-config`（共享 Vite 配置，偏离用 `overrides` 深合并）、`tsconfig`、`node-utils`、五套 lint 预设（**改规则改这里，不要本地覆盖**）。
 - **scripts/** —— `vsh`（lint / check-circular / check-dep / publint）、`turbo-run`（交互式跑 turbo 任务）。
@@ -102,12 +101,12 @@ pnpm check:dep                       # 依赖方向（子包不许反向引用�
 pnpm check:builds                    # 子包统一构建标准
 pnpm changeset                       # 版本变更说明
 pnpm commit                          # 交互式提交（cz-git，Angular 规范）
-pnpm mock:seed | mock:reset | mock:db:info   # SQLite 运维（生产需追加 -- --force）
+pnpm server | server:build | server:start       # 后端服务：开发 / 构建 / 生产启动
 ```
 
 ## 交付要求
 
 - 改动完成后单测、类型检查、e2e 全绿再汇报；改了包边界或构建配置还要跑 `pnpm check`。
-- `apps/web/backend-mock` 全部走 SQLite，无内存存储与 faker；dev/prod 由 `MOCK_ENV` / `NODE_ENV` 区分。
+- `apps/web/server` 全部走 SQLite，无内存存储与 faker；dev/prod 由 `APP_ENV` / `NODE_ENV` 区分。
 - 状态 / 数据模型变更须同步更新后端数据与测试。
 - 只改完成当前任务所必需的文件。

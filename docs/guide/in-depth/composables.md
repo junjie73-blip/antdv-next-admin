@@ -263,7 +263,7 @@ const {
 三条判定口径都在 `use-permission.ts:75-100`：
 
 1. **未登录一律 false**：每个方法先过 `checkAuth()`（`:75`），不看权限表。
-2. **`'*'` 是全通哨兵**：`WILDCARD = '*'`（`:66`），用户权限里出现它就万事通过（mock 的 `admin` 账号就是 `permissions: ['*']`，超管不必逐条列举）。
+2. **`'*'` 是全通哨兵**：`WILDCARD = '*'`（`:66`），用户权限里出现它就万事通过（后端服务的 `admin` 账号就是 `permissions: ['*']`，超管不必逐条列举）。
 3. **权限表为空时看 `strict`**：`strict: true`（默认）判否，`strict: false` 判是（`:95`）—— 后者只适合本地兜底，别拿去当"宽松模式"上线。
 
 组件层的消费点是表格，但**不是组件自己 import `usePermission`**：`TableAction.vue:93-97` 走 `tableRuntime.checkAuth` / `checkAnyAuth`，由 `apps/web/src/plugins/table-runtime.ts:16-22` 用 `configureTable()` 把 `usePermission()` 接进去（`:13-14` 现取现算，因为权限要等 pinia 装好）。页面不必再写 `v-if` 包按钮。
@@ -307,7 +307,7 @@ const actions = (record: Recordable): ActionItem[] => [
 ```ts
 import { http } from '~/composables';
 
-const list = await http.Get<R<TaskRecord[]>>('/demo/task/list', { pageNum: 1 });
+const list = await http.Get<R<TaskRecord[]>>('/demo/task', { pageNum: 1 });
 await http.Post('/demo/task', values);
 await http.Delete('/demo/task/1', undefined, { body: { force: true } }); // DELETE 可带体
 ```
@@ -366,7 +366,7 @@ await http.Delete('/demo/task/1', undefined, { body: { force: true } }); // DELE
 
 ::: warning
 
-两个必须知道的现状 1）**全仓没有业务调用点** —— `useRequest` 只被 `packages/request/__tests__/structure.spec.ts:36,77` 断言"它还在导出清单里"。声明式取数走的是 `@tanstack/vue-query`（`apps/web/src/api/query.ts:1,9,33` 把增强后的 fetch 接进 `useQuery`），别新页面里两套混用。2）**`data` 是完整响应体，不是负载** —— `afterFetch` 把解析后的 `payload` 原样返回，`executor` 把整个信封交给上层，所以 `useRequest().data.value` 是 `{ code, data, message }`。要用它直接绑 `:options` 之前先确认接口到底带不带信封，本项目 mock 一律带。
+两个必须知道的现状 1）**全仓没有业务调用点** —— `useRequest` 只被 `packages/request/__tests__/structure.spec.ts:36,77` 断言"它还在导出清单里"。声明式取数走的是 `@tanstack/vue-query`（`apps/web/src/api/query.ts:1,9,33` 把增强后的 fetch 接进 `useQuery`），别新页面里两套混用。2）**`data` 是完整响应体，不是负载** —— `afterFetch` 把解析后的 `payload` 原样返回，`executor` 把整个信封交给上层，所以 `useRequest().data.value` 是 `{ code, data, message }`。要用它直接绑 `:options` 之前先确认接口到底带不带信封，本项目接口一律带。
 
 :::
 
@@ -394,8 +394,8 @@ await http.Delete('/demo/task/1', undefined, { body: { force: true } }); // DELE
 
 | Hook | 状态 | 说明 |
 | --- | --- | --- |
-| `useNotice()`（`useNotice.ts:62`，全文 196 行） | 无调用方，且 `import … from '~/api/notice'`（`:5-10`）指向**不存在的模块** —— `apps/web/src/api/` 下只有 `demo/menu/mock/query/request/screen/security/system` | 设计：模块级单例状态（`list` / `unreadCount` / `loading` 在函数外声明）、首次调用才挂 WS 监听并拉未读数、推送去重 + 只留 20 条、撤回时未读则减一、`read`/`readAll` 乐观更新并在失败时回滚。接上通知接口后即可用；顶栏铃铛已经随小部件搬进 `packages/layouts/src/widgets/notification/`，推送通道由 `apps/web/src/plugins/layouts-host.ts:9` 注入。 |
-| `usePasswordPolicy()`（`usePasswordPolicy.ts:24`，全文 79 行） | 无调用方，且依赖不存在的 `~/api/auth`（`:1,5`）；仓库里**根本没有密码策略接口** —— `apps/web/src/api/` 下只有 `demo/menu/mock/query/request/screen/security/system`，`security.ts:6-51` 是安全评分 / 事件 / 告警，没有任何 policy 导出 | 设计：模块级 `cachedPolicy` 全生命周期只拉一次，`onMounted(load)` —— **必须在组件 setup 里调**；`policyText` 给表单 `helpMessage`，`validate(value)` 返回 `{ ok, message }`；拉取失败退回默认策略（6-64 位、四个 `require*` 全 false）并 `console.warn`。要接它得先有后端端点，不是改 import 路径就行。 |
+| `useNotice()`（`useNotice.ts:62`，全文 196 行） | 无调用方，且 `import … from '~/api/notice'`（`:5-10`）指向**不存在的模块** —— `apps/web/src/api/` 下只有 `ai/approval/demo/enterprise/menu/monitor/query/request/screen/security/system` | 设计：模块级单例状态（`list` / `unreadCount` / `loading` 在函数外声明）、首次调用才挂 WS 监听并拉未读数、推送去重 + 只留 20 条、撤回时未读则减一、`read`/`readAll` 乐观更新并在失败时回滚。接上通知接口后即可用；顶栏铃铛已经随小部件搬进 `packages/layouts/src/widgets/notification/`，推送通道由 `apps/web/src/plugins/layouts-host.ts:9` 注入。 |
+| `usePasswordPolicy()`（`usePasswordPolicy.ts:24`，全文 79 行） | 无调用方，且依赖不存在的 `~/api/auth`（`:1,5`）；仓库里**根本没有密码策略接口** —— `apps/web/src/api/` 下只有 `ai/approval/demo/enterprise/menu/monitor/query/request/screen/security/system`，`security.ts:6-51` 是安全评分 / 事件 / 告警，没有任何 policy 导出 | 设计：模块级 `cachedPolicy` 全生命周期只拉一次，`onMounted(load)` —— **必须在组件 setup 里调**；`policyText` 给表单 `helpMessage`，`validate(value)` 返回 `{ ok, message }`；拉取失败退回默认策略（6-64 位、四个 `require*` 全 false）并 `console.warn`。要接它得先有后端端点，不是改 import 路径就行。 |
 
 WebSocket 这一侧的口径是：业务代码订**应用级单例** `useWebSocket()`（`apps/web/src/utils/ws.ts:340`，返回 `{ notice, status, onNotice, onRevoke, onForceLogout, … }`，订阅函数**返回解订函数**（`:360` 起），配套 `onUnmounted(off)`），而不是直接用 `@antdv/request/websocket` 那个底层实现（`ws.ts:5` 正是这么 import 的）—— `CODE_STANDARD.md` 第 6 节写的名字 `useWs()` 已经不存在了，以 `~/utils/ws` 的导出为准。它内部才用包里的 `useWebSocket`，并按 token 变化重建连接（`:346`）。`VITE_WS_URL` 未配时不会真连，但订阅照挂不炸（`:104-105` 与 `:312` 的注释）。
 

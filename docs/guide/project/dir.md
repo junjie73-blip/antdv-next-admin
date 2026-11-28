@@ -3,7 +3,7 @@
 ## 三层结构
 
 ```
-apps/       可部署的东西：web（管理后台）、backend-mock（Nitro）
+apps/       可部署的东西：web（管理后台 + 内置 Hono 后端服务，源码在 server/）
 packages/   运行时子包：会被打进浏览器产物
 internal/   构建期工具：只在 Node 里跑，不进产物
 ```
@@ -18,7 +18,7 @@ internal/   构建期工具：只在 Node 里跑，不进产物
 
 | 包 | 职责 | 边界（包内不许 import） |
 | --- | --- | --- |
-| `@antdv/types`（`core/base/typings`） | 共享类型契约：布局设置、菜单、标签页、Mock 信封 | 纯类型，无运行时代码 |
+| `@antdv/types`（`core/base/typings`） | 共享类型契约：布局设置、菜单、标签页、统一响应信封 | 纯类型，无运行时代码 |
 | `@antdv/shared`（`core/base/shared`） | 四个目录 + 一个出口：`cache` 缓存（含 SM4 加密）、`color` 色值换算、`constants` 跨层字面量（CSS 变量名 `css-vars.ts` / DOM class / 默认主色）、`utils` 一个文件一件工具（`cn`、日期、下载、Excel、脱敏、XSS、事件总线……），`store.ts` 只转发 `@tanstack/vue-store` | store / api |
 | `@antdv/design`（`core/base/design`） | 两个二级目录：`token/`（default / dark 两套 shadcn 变量 + `@theme inline` 映射）与 `css/`（基础层、NProgress、无障碍、权限降级、滚动条兜底），由 Tailwind v4 入口 `src/index.css` 引齐 | 只写变量与 CSS，不含组件逻辑，也**不代管任何子包的内容登记** —— 各包的 `@source` 随包走（`<pkg>/src/index.css` + `exports['./style.css']`），由 `apps/web/src/styles/index.css` 装配进唯一的 Tailwind root |
 | `@antdv/icons`（`core/base/icons`） | 只管图标：Iconify 包装、SVG 雪碧图图标、图标选择器（shadcn 实现），5 个 `@iconify-json/*` 集合声明在本包 `dependencies` | pinia / vue-router / 业务 store / 应用配置 / antdv-next |
@@ -86,7 +86,7 @@ pnpm release            # build + changeset publish（全套包 private，当前
 
 - `changelog: "@changesets/changelog-git"` —— 生成 CHANGELOG 时每条带 commit 短 SHA，不需要任何凭据。各包的 `CHANGELOG.md` 已经在 2026-10-23 的首次 `pnpm version` 里生成（34 份）；仓库根那个 `CHANGELOG.md` 仍是改造前 `standard-version` 留下的旧文件，changesets 不碰它。
 - `fixed: [["@antdv/*", "@antdv/*"]]` —— **`@antdv/*` 锁步升版**：一次 `pnpm version` 里整套被抬到同一个号，落点取组内当前最高号叠加本轮最大 bump 级别。这是刻意的：内部包互相引用，版本分散会让"装哪几个版本能一起跑"变成谜题。首轮（0.1.0）之前各包是手工写死的、摊在五个号上（`0.0.0` / `0.1.0` / `0.4.0` / `0.5.0` / `5.8.0`），照原样跑会把整套推到 `5.9.0`，所以发版前先把全部成员归零到 `0.0.0`；现在 34 个包同号 `0.1.0`。**新建包一律从 `0.0.0` 出厂**，否则你写的号会替整套决定落点。
-- `privatePackages: { version: true, tag: true }` —— 34 个 workspace 成员**全部** `private: true`（含 `@antdv/web` / `@antdv/backend-mock` / `@antdv/docs`），这个开关让它们也一起升版打 tag，虽然不会发布到 npm。
+- `privatePackages: { version: true, tag: true }` —— 34 个 workspace 成员**全部** `private: true`（含 `@antdv/web` / `@antdv/docs`），这个开关让它们也一起升版打 tag，虽然不会发布到 npm。
 - `baseBranch: "main"`、`updateInternalDependencies: "patch"`、`linked: []`、`ignore: []`。
 
 以前那套 `standard-version` 已随 monorepo 改造移除 —— 单个仓库版本号对多包不够用。
@@ -95,7 +95,7 @@ pnpm release            # build + changeset publish（全套包 private，当前
 
 | 包 | 作用 |
 | --- | --- |
-| `@antdv/vite-config` | `defineApplicationConfig()`：插件装配、别名、分包策略、env 解析、dev proxy（含 Nitro Mock 转发）、`__APP_INFO__` |
+| `@antdv/vite-config` | `defineApplicationConfig()`：插件装配、别名、分包策略、env 解析、dev proxy、后端接口的 hono-dev-server 同端口集成、`__APP_INFO__` |
 | `@antdv/node-utils` | Node 侧 fs / path / git / hash / workspace 解析与终端日志 |
 | `@antdv/tsconfig` | 共享 TS 配置，子包 `extends` |
 | `@antdv/eslint-config`、`oxlint-config`、`oxfmt-config`、`stylelint-config`、`commitlint-config` | 规范即包，根配置只做组装 |

@@ -8,7 +8,7 @@
 
 | 层 | 能力 | 实现位置 |
 | --- | --- | --- |
-| 接入层 | CSRF 双提交令牌、统一错误信封、CORS 白名单、生产环境危险操作拦截 | `packages/core/base/shared/src/utils/csrf.ts`、`packages/request/src/fetcher.ts`、`apps/backend-mock/nitro.config.ts`、`server/middleware/prod-guard.ts` |
+| 接入层 | CSRF 双提交令牌、统一错误信封、CORS 白名单、全链路请求号透传 | `packages/core/base/shared/src/utils/csrf.ts`、`packages/request/src/fetcher.ts`、`apps/web/server/app.ts`、`apps/web/server/middleware/` |
 | 身份与权限 | 菜单即权限、账号白名单裁剪、按钮级 `v-permission`、角色菜单授权持久化 | `server/utils/accounts.ts`、`packages/stores/src/route.ts`、`packages/directives/src/permission/`、`views/system/role/index.vue` |
 | 数据层 | SQLite 持久化、软删除、生产不播种、敏感字段服务端脱敏 | `server/utils/db/sqlite/`、`server/utils/security/masking.ts` |
 | 审计层 | 全链路五元组审计、AI 调用台账、链路 ID 透传、前端不再伪造告警 | `server/utils/runtime.ts`、`server/utils/db/security-advanced.ts`、`views/security/**` |
@@ -39,7 +39,7 @@
 
 ### 审计与销毁
 
-- 每条经 `defineMockRoute` 的请求都生成 `actor / action / target / ip / result / traceId` 五元组记录；审计台账自身读取不产生递归记录。
+- 每条经 `defineRoute` 的请求都生成 `actor / action / target / ip / result / traceId` 五元组记录；审计台账自身读取不产生递归记录。
 - 业务删除使用软删除；审计台账设计为只增不改，满足追责要求。
 
 ## 3. 权限与审计
@@ -76,17 +76,15 @@ AI 调用链：`AiAssistant / AiChat → POST /ai/chat → AI 安全网关 → M
 ## 6. 验证方式
 
 ```bash
-pnpm --filter @antdv/backend-mock type-check
-pnpm --filter @antdv/backend-mock test:unit   # 含 security-advanced.test.ts
-pnpm --filter @antdv/web type-check
-pnpm --filter @antdv/web test:unit
+pnpm --filter @antdv/web type-check            # 含 apps/web/server/tsconfig.json
+pnpm --filter @antdv/web test:unit             # 含 security 相关用例
 ```
 
 安全专项单测覆盖：按类型脱敏、凭据无条件打码、结构化载荷递归脱敏、提示词注入识别、PII 脱敏判定、输出脚本拦截、策略演练接口、注入请求阻断并落审计、普通对话脱敏回显、审计统计、评分维度、策略保存即时生效。
 
 ## 7. 扩展点
 
-- **接真实模型**：替换 `apps/backend-mock/server/api/ai/chat.post.ts` 中 `buildReply(...)` 一行，安全网关与审计无需改动。
+- **接真实模型**：替换 `apps/web/server/api/ai/chat.post.ts` 中 `buildReply(...)` 一行，安全网关与审计无需改动。
 - **接真实审计**：保留 `recordAudit()` / `recordAiCall()` 签名，把实现换成消息队列或日志服务。
 - **新增脱敏类型**：扩展 `MaskType`、`TYPE_PATTERNS`，在策略页增加选项即可。
 - **新增 AI 风险规则**：在 `PROMPT_INJECTION` / `OUTPUT_RISK` 增加检测项，并配置对应策略键。

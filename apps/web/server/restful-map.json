@@ -1,0 +1,1185 @@
+[
+  {
+    "file": "api/ai/agent/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/agent/:id",
+    "newPath": "/ai/agent/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/agent/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/agent",
+    "newPath": "/ai/agent",
+    "changed": false
+  },
+  {
+    "file": "api/ai/agent/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/agent",
+    "newPath": "/ai/agent",
+    "changed": false
+  },
+  {
+    "file": "api/ai/chat.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/chat",
+    "newPath": "/ai/chat",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/context/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/control-plane/context/:id",
+    "newPath": "/ai/control-plane/context/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/context/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/control-plane/context",
+    "newPath": "/ai/control-plane/context",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/context/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/control-plane/context",
+    "newPath": "/ai/control-plane/context",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/prompt/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/control-plane/prompt/:id",
+    "newPath": "/ai/control-plane/prompt/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/prompt/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/control-plane/prompt",
+    "newPath": "/ai/control-plane/prompt",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/prompt/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/control-plane/prompt",
+    "newPath": "/ai/control-plane/prompt",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/provider/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/control-plane/provider/:id",
+    "newPath": "/ai/control-plane/provider/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/provider/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/control-plane/provider",
+    "newPath": "/ai/control-plane/provider",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/provider/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/control-plane/provider",
+    "newPath": "/ai/control-plane/provider",
+    "changed": false
+  },
+  {
+    "file": "api/ai/control-plane/trace/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/control-plane/trace",
+    "newPath": "/ai/control-plane/trace",
+    "changed": false
+  },
+  {
+    "file": "api/ai/flow/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/flow/:id",
+    "newPath": "/ai/flow/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/flow/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/flow",
+    "newPath": "/ai/flow",
+    "changed": false
+  },
+  {
+    "file": "api/ai/flow/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/flow",
+    "newPath": "/ai/flow",
+    "changed": false
+  },
+  {
+    "file": "api/ai/knowledge/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/knowledge/:id",
+    "newPath": "/ai/knowledge/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/knowledge/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/knowledge",
+    "newPath": "/ai/knowledge",
+    "changed": false
+  },
+  {
+    "file": "api/ai/knowledge/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/knowledge",
+    "newPath": "/ai/knowledge",
+    "changed": false
+  },
+  {
+    "file": "api/ai/model/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/model/:id",
+    "newPath": "/ai/model/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/model/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/model",
+    "newPath": "/ai/model",
+    "changed": false
+  },
+  {
+    "file": "api/ai/model/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/model",
+    "newPath": "/ai/model",
+    "changed": false
+  },
+  {
+    "file": "api/ai/overview.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/overview",
+    "newPath": "/ai/overview",
+    "changed": false
+  },
+  {
+    "file": "api/ai/provider/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/ai/provider/:id",
+    "newPath": "/ai/provider/:id",
+    "changed": false
+  },
+  {
+    "file": "api/ai/provider/list.get.ts",
+    "method": "GET",
+    "oldPath": "/ai/provider",
+    "newPath": "/ai/provider",
+    "changed": false
+  },
+  {
+    "file": "api/ai/provider/save.post.ts",
+    "method": "POST",
+    "oldPath": "/ai/provider",
+    "newPath": "/ai/provider",
+    "changed": false
+  },
+  {
+    "file": "api/approval/done/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/done",
+    "newPath": "/approval/done",
+    "changed": false
+  },
+  {
+    "file": "api/approval/group/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/approval/group/:id",
+    "newPath": "/approval/group/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/group/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/group",
+    "newPath": "/approval/group",
+    "changed": false
+  },
+  {
+    "file": "api/approval/group/save.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/group",
+    "newPath": "/approval/group",
+    "changed": false
+  },
+  {
+    "file": "api/approval/level/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/approval/level/:id",
+    "newPath": "/approval/level/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/level/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/level",
+    "newPath": "/approval/level",
+    "changed": false
+  },
+  {
+    "file": "api/approval/level/save.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/level",
+    "newPath": "/approval/level",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/approval/mine/:id",
+    "newPath": "/approval/mine/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/[id].get.ts",
+    "method": "GET",
+    "oldPath": "/approval/mine/:id",
+    "newPath": "/approval/mine/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/action.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/mine/action",
+    "newPath": "/approval/mine/action",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/extend.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/mine/extend",
+    "newPath": "/approval/mine/extend",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/mine",
+    "newPath": "/approval/mine",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/resubmit.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/mine/resubmit",
+    "newPath": "/approval/mine/resubmit",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/save.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/mine",
+    "newPath": "/approval/mine",
+    "changed": false
+  },
+  {
+    "file": "api/approval/mine/withdraw.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/mine/withdraw",
+    "newPath": "/approval/mine/withdraw",
+    "changed": false
+  },
+  {
+    "file": "api/approval/monitor/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/monitor",
+    "newPath": "/approval/monitor",
+    "changed": false
+  },
+  {
+    "file": "api/approval/monitor/summary.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/monitor/summary",
+    "newPath": "/approval/monitor/summary",
+    "changed": false
+  },
+  {
+    "file": "api/approval/template/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/approval/template/:id",
+    "newPath": "/approval/template/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/template/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/approval/template/:id",
+    "newPath": "/approval/template/:id",
+    "changed": false
+  },
+  {
+    "file": "api/approval/template/index.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/template",
+    "newPath": "/approval/template",
+    "changed": false
+  },
+  {
+    "file": "api/approval/template/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/template",
+    "newPath": "/approval/template",
+    "changed": false
+  },
+  {
+    "file": "api/approval/template/options.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/template/options",
+    "newPath": "/approval/template/options",
+    "changed": false
+  },
+  {
+    "file": "api/approval/timeout/scan.post.ts",
+    "method": "POST",
+    "oldPath": "/approval/timeout/scan",
+    "newPath": "/approval/timeout/scan",
+    "changed": false
+  },
+  {
+    "file": "api/approval/todo/list.get.ts",
+    "method": "GET",
+    "oldPath": "/approval/todo",
+    "newPath": "/approval/todo",
+    "changed": false
+  },
+  {
+    "file": "api/auth/login.post.ts",
+    "method": "POST",
+    "oldPath": "/auth/login",
+    "newPath": "/auth/login",
+    "changed": false
+  },
+  {
+    "file": "api/auth/logout.post.ts",
+    "method": "POST",
+    "oldPath": "/auth/logout",
+    "newPath": "/auth/logout",
+    "changed": false
+  },
+  {
+    "file": "api/auth/user-info.get.ts",
+    "method": "GET",
+    "oldPath": "/auth/user-info",
+    "newPath": "/auth/user-info",
+    "changed": false
+  },
+  {
+    "file": "api/dashboard/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/dashboard/stats",
+    "newPath": "/dashboard/stats",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/demo/task/:id",
+    "newPath": "/demo/task/:id",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/[id].get.ts",
+    "method": "GET",
+    "oldPath": "/demo/task/:id",
+    "newPath": "/demo/task/:id",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/demo/task/:id",
+    "newPath": "/demo/task/:id",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/index.post.ts",
+    "method": "POST",
+    "oldPath": "/demo/task",
+    "newPath": "/demo/task",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/list.get.ts",
+    "method": "GET",
+    "oldPath": "/demo/task",
+    "newPath": "/demo/task",
+    "changed": false
+  },
+  {
+    "file": "api/demo/task/options.get.ts",
+    "method": "GET",
+    "oldPath": "/demo/task/options",
+    "newPath": "/demo/task/options",
+    "changed": false
+  },
+  {
+    "file": "api/enterprise/report/datasets.get.ts",
+    "method": "GET",
+    "oldPath": "/enterprise/report/datasets",
+    "newPath": "/enterprise/report/datasets",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id]/disable.post.ts",
+    "method": "POST",
+    "oldPath": "/job/:id/disable",
+    "newPath": "/job/:id/disable",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id]/enable.post.ts",
+    "method": "POST",
+    "oldPath": "/job/:id/enable",
+    "newPath": "/job/:id/enable",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id]/run.post.ts",
+    "method": "POST",
+    "oldPath": "/job/:id/run",
+    "newPath": "/job/:id/run",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id]/runs.get.ts",
+    "method": "GET",
+    "oldPath": "/job/:id/runs",
+    "newPath": "/job/:id/runs",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/job/:id",
+    "newPath": "/job/:id",
+    "changed": false
+  },
+  {
+    "file": "api/job/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/job/:id",
+    "newPath": "/job/:id",
+    "changed": false
+  },
+  {
+    "file": "api/job/handlers.get.ts",
+    "method": "GET",
+    "oldPath": "/job/handlers",
+    "newPath": "/job/handlers",
+    "changed": false
+  },
+  {
+    "file": "api/job/index.get.ts",
+    "method": "GET",
+    "oldPath": "/job",
+    "newPath": "/job",
+    "changed": false
+  },
+  {
+    "file": "api/job/index.post.ts",
+    "method": "POST",
+    "oldPath": "/job",
+    "newPath": "/job",
+    "changed": false
+  },
+  {
+    "file": "api/job/metrics.get.ts",
+    "method": "GET",
+    "oldPath": "/job/metrics",
+    "newPath": "/job/metrics",
+    "changed": false
+  },
+  {
+    "file": "api/job/runs.get.ts",
+    "method": "GET",
+    "oldPath": "/job/runs",
+    "newPath": "/job/runs",
+    "changed": false
+  },
+  {
+    "file": "api/menus.get.ts",
+    "method": "GET",
+    "oldPath": "/dashboard",
+    "newPath": "/dashboard",
+    "changed": false
+  },
+  {
+    "file": "api/screen/monitor.get.ts",
+    "method": "GET",
+    "oldPath": "/screen/monitor",
+    "newPath": "/screen/monitor",
+    "changed": false
+  },
+  {
+    "file": "api/security/ai-calls/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/ai-calls",
+    "newPath": "/security/ai-calls",
+    "changed": false
+  },
+  {
+    "file": "api/security/ai-policy/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/security/ai-policy/:id",
+    "newPath": "/security/ai-policy/:id",
+    "changed": false
+  },
+  {
+    "file": "api/security/ai-policy/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/ai-policy",
+    "newPath": "/security/ai-policy",
+    "changed": false
+  },
+  {
+    "file": "api/security/ai-policy/save.post.ts",
+    "method": "POST",
+    "oldPath": "/security/ai-policy",
+    "newPath": "/security/ai-policy",
+    "changed": false
+  },
+  {
+    "file": "api/security/alerts/[alertId]/handle.post.ts",
+    "method": "POST",
+    "oldPath": "/security/alerts/:alertId/handle",
+    "newPath": "/security/alerts/:alertId/handle",
+    "changed": false
+  },
+  {
+    "file": "api/security/alerts/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/alerts",
+    "newPath": "/security/alerts",
+    "changed": false
+  },
+  {
+    "file": "api/security/audit/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/audit",
+    "newPath": "/security/audit",
+    "changed": false
+  },
+  {
+    "file": "api/security/audit/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/security/audit/stats",
+    "newPath": "/security/audit/stats",
+    "changed": false
+  },
+  {
+    "file": "api/security/events/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/events",
+    "newPath": "/security/events",
+    "changed": false
+  },
+  {
+    "file": "api/security/guard/preview.post.ts",
+    "method": "POST",
+    "oldPath": "/security/guard/preview",
+    "newPath": "/security/guard/preview",
+    "changed": false
+  },
+  {
+    "file": "api/security/mask-policy/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/security/mask-policy/:id",
+    "newPath": "/security/mask-policy/:id",
+    "changed": false
+  },
+  {
+    "file": "api/security/mask-policy/list.get.ts",
+    "method": "GET",
+    "oldPath": "/security/mask-policy",
+    "newPath": "/security/mask-policy",
+    "changed": false
+  },
+  {
+    "file": "api/security/mask-policy/save.post.ts",
+    "method": "POST",
+    "oldPath": "/security/mask-policy",
+    "newPath": "/security/mask-policy",
+    "changed": false
+  },
+  {
+    "file": "api/security/score.get.ts",
+    "method": "GET",
+    "oldPath": "/security/score",
+    "newPath": "/security/score",
+    "changed": false
+  },
+  {
+    "file": "api/security/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/security/stats",
+    "newPath": "/security/stats",
+    "changed": false
+  },
+  {
+    "file": "api/system/captcha-log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/captcha-log",
+    "newPath": "/system/captcha-log",
+    "changed": false
+  },
+  {
+    "file": "api/system/client-log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/client-log",
+    "newPath": "/system/client-log",
+    "changed": false
+  },
+  {
+    "file": "api/system/config/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/config",
+    "newPath": "/system/config",
+    "changed": false
+  },
+  {
+    "file": "api/system/config/reset.put.ts",
+    "method": "PUT",
+    "oldPath": "/system/config/reset",
+    "newPath": "/system/config/reset",
+    "changed": false
+  },
+  {
+    "file": "api/system/config/save.put.ts",
+    "method": "PUT",
+    "oldPath": "/system/config/save",
+    "newPath": "/system/config/save",
+    "changed": false
+  },
+  {
+    "file": "api/system/dept/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/dept/:id",
+    "newPath": "/system/dept/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dept/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/dept/:id",
+    "newPath": "/system/dept/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dept/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/dept",
+    "newPath": "/system/dept",
+    "changed": false
+  },
+  {
+    "file": "api/system/dept/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/dept",
+    "newPath": "/system/dept",
+    "changed": false
+  },
+  {
+    "file": "api/system/dept/tree.get.ts",
+    "method": "GET",
+    "oldPath": "/system/dept/tree",
+    "newPath": "/system/dept/tree",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/dict/:id",
+    "newPath": "/system/dict/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/dict/:id",
+    "newPath": "/system/dict/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/dict",
+    "newPath": "/system/dict",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/item/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/dict/item/:id",
+    "newPath": "/system/dict/item/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/item/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/dict/item/:id",
+    "newPath": "/system/dict/item/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/item.post.ts",
+    "method": "POST",
+    "oldPath": "/system/dict/item",
+    "newPath": "/system/dict/item",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/items/[typeId].get.ts",
+    "method": "GET",
+    "oldPath": "/system/dict/items/:typeId",
+    "newPath": "/system/dict/items/:typeId",
+    "changed": false
+  },
+  {
+    "file": "api/system/dict/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/dict",
+    "newPath": "/system/dict",
+    "changed": false
+  },
+  {
+    "file": "api/system/error-log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/error-log",
+    "newPath": "/system/error-log",
+    "changed": false
+  },
+  {
+    "file": "api/system/error-log/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/system/error-log/stats",
+    "newPath": "/system/error-log/stats",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/[id]/download.get.ts",
+    "method": "GET",
+    "oldPath": "/system/file/:id/download",
+    "newPath": "/system/file/:id/download",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/file/:id",
+    "newPath": "/system/file/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/file/:id",
+    "newPath": "/system/file/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/chunk/complete.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/chunk/complete",
+    "newPath": "/system/file/chunk/complete",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/chunk/init.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/chunk/init",
+    "newPath": "/system/file/chunk/init",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/chunk/part.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/chunk/part",
+    "newPath": "/system/file/chunk/part",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/folder.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/folder",
+    "newPath": "/system/file/folder",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/file",
+    "newPath": "/system/file",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/storage.get.ts",
+    "method": "GET",
+    "oldPath": "/system/file/storage",
+    "newPath": "/system/file/storage",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/tree.get.ts",
+    "method": "GET",
+    "oldPath": "/system/file/tree",
+    "newPath": "/system/file/tree",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/upload-binary.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/upload-binary",
+    "newPath": "/system/file/upload-binary",
+    "changed": false
+  },
+  {
+    "file": "api/system/file/upload.post.ts",
+    "method": "POST",
+    "oldPath": "/system/file/upload",
+    "newPath": "/system/file/upload",
+    "changed": false
+  },
+  {
+    "file": "api/system/log/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/log/:id",
+    "newPath": "/system/log/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/log",
+    "newPath": "/system/log",
+    "changed": false
+  },
+  {
+    "file": "api/system/log/search.get.ts",
+    "method": "GET",
+    "oldPath": "/system/log/search",
+    "newPath": "/system/log/search",
+    "changed": false
+  },
+  {
+    "file": "api/system/login-log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/login-log",
+    "newPath": "/system/login-log",
+    "changed": false
+  },
+  {
+    "file": "api/system/login-log/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/system/login-log/stats",
+    "newPath": "/system/login-log/stats",
+    "changed": false
+  },
+  {
+    "file": "api/system/monitor/snapshot.get.ts",
+    "method": "GET",
+    "oldPath": "/system/monitor/snapshot",
+    "newPath": "/system/monitor/snapshot",
+    "changed": false
+  },
+  {
+    "file": "api/system/notice/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/notice/:id",
+    "newPath": "/system/notice/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/notice/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/notice",
+    "newPath": "/system/notice",
+    "changed": false
+  },
+  {
+    "file": "api/system/notice/read/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/notice/read/:id",
+    "newPath": "/system/notice/read/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/notice/read-all.put.ts",
+    "method": "PUT",
+    "oldPath": "/system/notice/read-all",
+    "newPath": "/system/notice/read-all",
+    "changed": false
+  },
+  {
+    "file": "api/system/notice/save.post.ts",
+    "method": "POST",
+    "oldPath": "/system/notice",
+    "newPath": "/system/notice",
+    "changed": false
+  },
+  {
+    "file": "api/system/online/[tokenId].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/online/:tokenId",
+    "newPath": "/system/online/:tokenId",
+    "changed": false
+  },
+  {
+    "file": "api/system/online/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/online",
+    "newPath": "/system/online",
+    "changed": false
+  },
+  {
+    "file": "api/system/permission/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/permission/:id",
+    "newPath": "/system/permission/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/permission/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/permission/:id",
+    "newPath": "/system/permission/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/permission/index.get.ts",
+    "method": "GET",
+    "oldPath": "/system/permission",
+    "newPath": "/system/permission",
+    "changed": false
+  },
+  {
+    "file": "api/system/permission/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/permission",
+    "newPath": "/system/permission",
+    "changed": false
+  },
+  {
+    "file": "api/system/permission/tree.get.ts",
+    "method": "GET",
+    "oldPath": "/system/permission/tree",
+    "newPath": "/system/permission/tree",
+    "changed": false
+  },
+  {
+    "file": "api/system/post/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/post/:id",
+    "newPath": "/system/post/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/post/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/post/:id",
+    "newPath": "/system/post/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/post/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/post",
+    "newPath": "/system/post",
+    "changed": false
+  },
+  {
+    "file": "api/system/post/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/post",
+    "newPath": "/system/post",
+    "changed": false
+  },
+  {
+    "file": "api/system/post/users/[postId].get.ts",
+    "method": "GET",
+    "oldPath": "/system/post/users/:postId",
+    "newPath": "/system/post/users/:postId",
+    "changed": false
+  },
+  {
+    "file": "api/system/record/[module]/[id].get.ts",
+    "method": "GET",
+    "oldPath": "/system/record/:module/:id",
+    "newPath": "/system/record/:module/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/request-log/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/request-log",
+    "newPath": "/system/request-log",
+    "changed": false
+  },
+  {
+    "file": "api/system/request-log/stats.get.ts",
+    "method": "GET",
+    "oldPath": "/system/request-log/stats",
+    "newPath": "/system/request-log/stats",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/[id]/permissions.get.ts",
+    "method": "GET",
+    "oldPath": "/system/role/:id/permissions",
+    "newPath": "/system/role/:id/permissions",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/[id]/permissions.put.ts",
+    "method": "PUT",
+    "oldPath": "/system/role/:id/permissions",
+    "newPath": "/system/role/:id/permissions",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/role/:id",
+    "newPath": "/system/role/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/role/:id",
+    "newPath": "/system/role/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/role",
+    "newPath": "/system/role",
+    "changed": false
+  },
+  {
+    "file": "api/system/role/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/role",
+    "newPath": "/system/role",
+    "changed": false
+  },
+  {
+    "file": "api/system/settings/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/settings/:id",
+    "newPath": "/system/settings/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/settings/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/settings/:id",
+    "newPath": "/system/settings/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/settings/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/settings",
+    "newPath": "/system/settings",
+    "changed": false
+  },
+  {
+    "file": "api/system/settings/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/settings",
+    "newPath": "/system/settings",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/[id]/roles.get.ts",
+    "method": "GET",
+    "oldPath": "/system/user/:id/roles",
+    "newPath": "/system/user/:id/roles",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/[id]/roles.put.ts",
+    "method": "PUT",
+    "oldPath": "/system/user/:id/roles",
+    "newPath": "/system/user/:id/roles",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/[id].delete.ts",
+    "method": "DELETE",
+    "oldPath": "/system/user/:id",
+    "newPath": "/system/user/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/[id].get.ts",
+    "method": "GET",
+    "oldPath": "/system/user/:id",
+    "newPath": "/system/user/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/[id].put.ts",
+    "method": "PUT",
+    "oldPath": "/system/user/:id",
+    "newPath": "/system/user/:id",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/index.post.ts",
+    "method": "POST",
+    "oldPath": "/system/user",
+    "newPath": "/system/user",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/list.get.ts",
+    "method": "GET",
+    "oldPath": "/system/user",
+    "newPath": "/system/user",
+    "changed": false
+  },
+  {
+    "file": "api/system/user/options.get.ts",
+    "method": "GET",
+    "oldPath": "/system/user/options",
+    "newPath": "/system/user/options",
+    "changed": false
+  },
+  {
+    "file": "api/table/list.get.ts",
+    "method": "GET",
+    "oldPath": "/table",
+    "newPath": "/table",
+    "changed": false
+  },
+  {
+    "file": "api/upload/[variant].post.ts",
+    "method": "POST",
+    "oldPath": "/upload/:variant",
+    "newPath": "/upload/:variant",
+    "changed": false
+  },
+  {
+    "file": "api/upload.post.ts",
+    "method": "POST",
+    "oldPath": "/upload",
+    "newPath": "/upload",
+    "changed": false
+  }
+]

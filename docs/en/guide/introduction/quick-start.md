@@ -26,26 +26,29 @@ pnpm install          # install dependencies + trigger the stub
 pnpm dev:web          # start only the admin app (apps/web)
 ```
 
-Open `http://localhost:6080` and log in with the mock account:
+Open `http://localhost:6080` and log in with the demo account:
 
 | Username | Password   |
 | -------- | ---------- |
 | `admin`  | `admin123` |
 
-That one `pnpm dev:web` command is enough, because it brings up two things at the same time:
+That one `pnpm dev:web` command is enough: the official `hono-dev-server` plugin serves the backend on the **same Vite dev server port**.
 
 ```
 apps/web dev server ──── 6080 ─  frontend (Vite 8 + Vue 3 + antdv-next 1.6)
         │
-        └─ in-process Nitro Mock ── 5320 ─  /api/**, data for login, upload and all 50 menu paths
+        └─ Hono dev server plugin ── same port ─  /api/** and /_ws (source: apps/web/server)
 ```
 
-The mock isn't "another process": `VITE_MOCK=true` in `apps/web/.env.development:18` makes the Vite assembly register `viteNitroMockPlugin` (`internal/vite-config/src/plugins/index.ts:149-154`), which calls `createDevServer().listen(5320)` inside the same Node process. The ports aren't hardcoded either: the same file sets `VITE_PORT=6080` (`:1`) and `VITE_MOCK_SERVER=http://localhost:5320` (`:20`), and the dev server proxies `/api` through. So **you don't need a backend prepared separately**.
+There is no separate backend process, port, or proxy in development. The backend source lives in `apps/web/server/`, its config in `apps/web/server/app.ts`, and its SQLite database in `apps/web/.data/` (override with `DB_FILE`). So **you don't need to prepare a backend separately**.
+
+For production, `pnpm server:build` builds `.hono/server.mjs` and `pnpm server:start` launches it; the Node service serves the built frontend (`public`) and `/api/**` + `/_ws` from the same origin.
 
 Other scripts you'll use:
 
 ```bash
-pnpm dev              # turbo-run dev: pick one package interactively, run its dev script (NOT "web + mock together")
+pnpm dev              # turbo-run dev: pick one package interactively and run its dev script
+pnpm server           # run the backend in dev mode (Hono dev)
 pnpm build            # turbo build, builds all packages along the dependency graph
 pnpm preview          # preview the build output
 pnpm test:unit        # repo-wide unit tests (turbo; 24 sub-packages declare test:unit)
@@ -84,8 +87,7 @@ Why the dist packages don't just alias to src
 
 ```
 apps/
-  web/              # the admin app (@antdv/web)
-  backend-mock/     # Nitro Mock (@antdv/backend-mock)
+  web/              # the admin app (@antdv/web), including the Hono backend in server/
 packages/           # 21 runtime sub-packages in three tiers:
   core/base/        #   design / icons / shared / types
   core/             #   hooks / preferences

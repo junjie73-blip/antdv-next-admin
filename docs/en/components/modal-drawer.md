@@ -241,7 +241,7 @@ The header and the footer button bar live **outside** the scroll container (`Bas
 
 ## Live example: `/components/modal-drawer`
 
-How to open it: `pnpm dev:web` + `pnpm --filter @antdv/backend-mock dev`, then visit `http://localhost:6080/#/components/modal-drawer` (hash routing), or the sidebar group "组件示例 → 弹窗与抽屉" ("Examples → Modal and drawer"; menu entry `apps/backend-mock/server/api/menus.get.ts:264-269`, `name: 'DemoModalDrawer'`). The page has five sections; sources are `apps/web/src/views/components/modal-drawer/index.vue` (760 lines) plus the private child `components/InnerForm.vue` (124 lines). All data in this section is local `ref` state — no backend requests.
+How to open it: `pnpm dev:web` (the backend is served on the same port), then visit `http://localhost:6080/#/components/modal-drawer` (hash routing), or the sidebar group "组件示例 → 弹窗与抽屉" ("Examples → Modal and drawer"; menu entry `apps/web/server/api/menus.get.ts:264-269`, `name: 'DemoModalDrawer'`). The page has five sections; sources are `apps/web/src/views/components/modal-drawer/index.vue` (760 lines) plus the private child `components/InnerForm.vue` (124 lines). All data in this section is local `ref` state — no backend requests.
 
 ### 1. Basic modal (`index.vue:285-381`, logic `:37-99`)
 

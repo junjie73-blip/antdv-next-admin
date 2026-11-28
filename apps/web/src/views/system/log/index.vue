@@ -357,8 +357,8 @@ async function listApi(params: Record<string, any>) {
   return { items: data?.list || [], total: data?.total || 0 };
 }
 
-// 登录日志 Mock API
-async function mockLoginApi(params: Record<string, any>) {
+// 登录日志 API
+async function queryLoginApi(params: Record<string, any>) {
   const { getLoginLogList } = await import('~/api/system');
   const res = await getLoginLogList(params);
   const data = (res as any)?.data ?? res;
@@ -658,7 +658,7 @@ const loginColumns: BasicColumn[] = [
         <div class="px-6 pb-4">
           <BasicTable
             :columns="loginColumns"
-            :api="mockLoginApi"
+            :api="queryLoginApi"
             :immediate="true"
             :use-search-form="true"
             :form-config="{ schemas: loginSearchFormSchemas, labelWidth: 80 }"

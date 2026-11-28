@@ -263,7 +263,7 @@ const {
 三条判定口径，都在 `use-permission.ts:86-140`：
 
 1. **未登录一律 false**：每个方法先过 `checkAuth()`，不看权限表。
-2. **`'*'` 是全通哨兵**：用户权限里出现它就万事通过（mock 的 `admin` 账号就是 `permissions: ['*']`，超管不必逐条列举）。
+2. **`'*'` 是全通哨兵**：用户权限里出现它就万事通过（后端服务的演示 `admin` 账号就是 `permissions: ['*']`，超管不必逐条列举）。
 3. **权限表为空时看 `strict`**：`strict: true`（默认）判否，`strict: false` 判是 —— 后者只适合本地兜底，别拿去当"宽松模式"上线。
 
 组件层的消费点是表格：`ActionItem.auth` 传权限码，`TableAction.vue:30` 内部 `usePermission()` 判定，页面不必再写 `v-if` 包按钮。
@@ -307,7 +307,7 @@ const actions = (record: Recordable): ActionItem[] => [
 ```ts
 import { http } from '~/composables';
 
-const list = await http.Get<R<TaskRecord[]>>('/demo/task/list', { pageNum: 1 });
+const list = await http.Get<R<TaskRecord[]>>('/demo/task', { pageNum: 1 });
 await http.Post('/demo/task', values);
 await http.Delete('/demo/task/1', undefined, { body: { force: true } }); // DELETE 可带体
 ```
@@ -372,7 +372,7 @@ watchDebounced(api, () => refresh(), { immediate: true, debounce: 200 });
 
 ::: warning
 
-`data` 是完整响应体，不是负载 `afterFetch` 把解析后的 `payload` 原样返回，`executor` 把整个信封交给上层 —— 所以 `useRequest().data.value` 是 `{ code, data, message }`。`ApiSelect` / `ApiTreeSelect` 里 `:options="data"` 只有在接口**不带信封**时才成立；本项目 mock 一律带信封，用这两个组件前先确认形状，或直接取 `data.value?.data`。
+`data` 是完整响应体，不是负载 `afterFetch` 把解析后的 `payload` 原样返回，`executor` 把整个信封交给上层 —— 所以 `useRequest().data.value` 是 `{ code, data, message }`。`ApiSelect` / `ApiTreeSelect` 里 `:options="data"` 只有在接口**不带信封**时才成立；本项目后端服务一律带信封，用这两个组件前先确认形状，或直接取 `data.value?.data`。
 
 :::
 

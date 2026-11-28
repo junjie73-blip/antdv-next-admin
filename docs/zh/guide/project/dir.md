@@ -3,7 +3,7 @@
 ## 三层结构
 
 ```
-apps/       可部署的东西：web（管理后台）、backend-mock（Nitro）、docs（本站点）
+apps/       可部署的东西：web（管理后台，后端服务源码在 apps/web/server/）、docs（本站点）
 packages/   运行时子包：会被打进浏览器产物
 internal/   构建期工具：只在 Node 里跑，不进产物
 ```
@@ -16,7 +16,7 @@ internal/   构建期工具：只在 Node 里跑，不进产物
 
 | 包 | 职责 | 边界（包内不许 import） |
 | --- | --- | --- |
-| `@antdv/types` | 共享类型契约：布局设置、菜单、标签页、Mock 信封 | 纯类型，无运行时代码 |
+| `@antdv/types` | 共享类型契约：布局设置、菜单、标签页、统一响应信封 | 纯类型，无运行时代码 |
 | `@antdv/shared` | 四个目录 + 一个出口：`cache` 缓存、`color` 色值换算、`constants` 跨层字面量（CSS 变量名 / DOM class / 默认主色）、`utils` 一个文件一件工具（`cn`、日期、下载、Excel、脱敏、XSS、事件总线、菜单辅助……）、`store.ts` 只转发 `@tanstack/vue-store` | store / api |
 | `@antdv/preferences` | 偏好默认值、持久化、CSS 变量落地、antdv-next 主题配置 | pinia / store |
 | `@antdv/composables` | 组合式函数：分片上传、打印、水印、ECharts、SSE、WebSocket… | store / api / 路由实例 |
@@ -82,7 +82,7 @@ pnpm release            # build + changeset publish（全套包 private，当前
 
 - `changelog: "@changesets/changelog-git"` —— CHANGELOG 每条带 commit 短 SHA，不需要任何凭据（`changelog-github` 会按 commit 去 GitHub API 查 PR，缺 `GITHUB_TOKEN` 时整条 `version` 抛错退出）。各包自己的 `CHANGELOG.md` 已在 2026-10-23 首次 `pnpm version` 里生成（34 份）；仓库根那个仍是改造前 `standard-version` 的旧文件，changesets 不碰它。
 - `fixed: [["@antdv/*", "@antdv/*"]]` —— **所有 `@antdv/*` 锁步升版**，一次 `pnpm version` 把整套抬到同一个号，落点取组内当前最高号叠加本轮最大 bump 级别。这是刻意的：内部包互相引用，版本分散会让 "装哪几个版本能一起跑"变成谜题。首次发版前各包是手工写死的、摊在五个号上（`0.0.0` / `0.1.0` / `0.4.0` / `0.5.0` / `5.8.0`，最后一个是 `scripts/` 下 `turbo-run` / `vsh` 从上游模板带来的），照原样跑会把整套推到 `5.9.0`；因此先把全部成员归零到 `0.0.0`，首个统一版本落在 `0.1.0`。**新建包一律从 `0.0.0` 出厂** —— 组里最高的那个号替整套决定落点。
-- `privatePackages: { version: true, tag: true }` —— `private: true` 的 `@antdv/web` / `docs` / `backend-mock` 也一起升版打 tag，虽然不发布到 npm。
+- `privatePackages: { version: true, tag: true }` —— `private: true` 的 `@antdv/web` / `docs` 也一起升版打 tag，虽然不发布到 npm。
 
 以前那套 `standard-version` 已随 monorepo 改造移除 —— 单个仓库版本号对多包不够用。
 
@@ -90,7 +90,7 @@ pnpm release            # build + changeset publish（全套包 private，当前
 
 | 包 | 作用 |
 | --- | --- |
-| `@antdv/vite-config` | `defineApplicationConfig()`：插件装配、别名、分包策略、env 解析、dev proxy（含 Nitro Mock 转发）、`__APP_INFO__` |
+| `@antdv/vite-config` | `defineApplicationConfig()`：插件装配、别名、分包策略、env 解析、dev server 配置（后端服务由 Hono dev server 插件同端口提供，无需独立代理）、`__APP_INFO__` |
 | `@antdv/node-utils` | Node 侧 fs / path / git / hash / workspace 解析与终端日志 |
 | `@antdv/tsconfig` | 共享 TS 配置，子包 `extends` |
 | `@antdv/eslint-config`、`oxlint-config`、`oxfmt-config`、`stylelint-config`、`commitlint-config` | 规范即包，根配置只做组装 |

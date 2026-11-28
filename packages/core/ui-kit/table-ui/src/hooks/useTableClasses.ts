@@ -219,22 +219,30 @@ export function useTableClasses(options: UseTableClassesOptions) {
   };
 
   /**
-   * 数据行的底色。
+   * 数据行的底色 —— hover 与选中都必须是**不透明实色**。
    *
-   * 一律取**实色**，包括 hover 与选中：固定列的单元格是 `bg-inherit`，
-   * 半透明的叠加色（shadcn 出厂的 `hover:bg-muted/50` 就是）会让横向滚过去的
-   * 内容透出来。所以这里刻意覆盖掉原语的 hover，换成 `hover:bg-accent`。
+   * 固定列单元格是 `bg-inherit`（见 `useStickyColumns.pinnedCellClass`），它继承的
+   * 就是这里的 `background-color`。只要它是半透明，横向滚过去的普通单元格文字就会
+   * 从固定列底下透出来，出现"2026-12-12 00:00:00"和"详情/编辑/删除"叠成一团的 bug。
    *
-   * 选中态用主色与卡片底色 `color-mix` 出一个实色，明暗各一档（深色下要更亮一点
-   * 才看得出来）；这条排在 `bg-card` 之后，tailwind-merge 会把 `bg-card` 顶掉。
+   * ⚠️ 不能用 `hover:bg-accent`：设计 token 的 `--accent` 是**带 alpha 的叠加色**
+   * （浅色 `--accent: 0 0% 0% / .06`，深色 `0 0% 100% / .12`），`bg-inherit`
+   * 继承到 `rgba(0,0,0,.06)` 照样穿透。所以用 `color-mix` 把这个叠加效果直接
+   * 烘进卡片底色、产出 alpha=1 的实色：浅色 card 混 6% 黑、深色 card 混 12% 白，
+   * 视觉与原来的 `--accent` 一致但完全不透明。
    */
+  const hoverRowClass =
+    'hover:bg-[color-mix(in_srgb,hsl(var(--card))_94%,black)] dark:hover:bg-[color-mix(in_srgb,hsl(var(--card))_88%,white)]';
+
   const rowClass = (record: Recordable, index: number) => {
     const userClass = isFunction(merged.mergedRowClassName.value)
       ? merged.mergedRowClassName.value(record, index)
       : merged.mergedRowClassName.value;
     return cn(
-      'basic-table-row bg-card group hover:bg-accent border-b transition-colors',
+      'basic-table-row bg-card group border-b transition-colors',
+      hoverRowClass,
       userClass,
+      // 选中态同样是实色（主色烘进 card），排在 hover 之后以覆盖 hover 底
       isSelected(record) &&
         'bg-[color-mix(in_srgb,var(--color-primary)_8%,var(--color-card))] dark:bg-[color-mix(in_srgb,var(--color-primary)_16%,var(--color-card))]',
     );

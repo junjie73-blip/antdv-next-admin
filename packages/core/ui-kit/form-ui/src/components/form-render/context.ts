@@ -2,6 +2,7 @@ import type { ComputedRef, Ref } from 'vue';
 
 import type { ColEx, FormActionType } from '../../types';
 import type { Recordable } from './schema';
+import type { TanstackForm } from './hooks/useFormModel';
 
 /**
  * `form.vue` → `form-field.vue` 的隐式契约。
@@ -12,7 +13,7 @@ import type { Recordable } from './schema';
  */
 export interface FormContext {
   /** 底层 @tanstack/vue-form 实例 */
-  form: any;
+  form: TanstackForm;
   /** 对外实例；`form.vue` 在装配末尾才填，所以这里是可空 */
   formActionTypeRef: Ref<FormActionType | null>;
   /** 插槽里直接读写的表单值代理（`getValues()` 是快照，写不回去） */

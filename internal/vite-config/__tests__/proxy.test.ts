@@ -28,9 +28,9 @@ describe('createProxy', () => {
 });
 
 describe('createServerProxy', () => {
-  it('只返回用户配置的代理，不再隐式注入 mock 代理', () => {
+  it('只返回用户配置的代理，不再隐式注入后端代理', () => {
     const proxy = createServerProxy(
-      { VITE_MOCK: 'true', VITE_MOCK_SERVER: 'http://localhost:5320' },
+      {},
       [
         ['/api', 'http://real-backend.test'],
         ['/upload', 'http://upload.test'],
@@ -43,7 +43,7 @@ describe('createServerProxy', () => {
     expect(proxy['/upload']?.target).toBe('http://upload.test');
   });
 
-  it('没有用户代理时为空表，避免抢占 Nitro 官方插件的 /api', () => {
-    expect(createServerProxy({ VITE_MOCK: true })).toEqual({});
+  it('没有用户代理时为空表，避免抢占 Hono dev server 插件的 /api', () => {
+    expect(createServerProxy({})).toEqual({});
   });
 });

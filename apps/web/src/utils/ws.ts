@@ -97,9 +97,9 @@ const sharedStatus = ref<WsConnState>('idle');
 /**
  * 实时推送端点解析。
  *
- * ⚠️ 默认**不连接**：mock（Nitro）里没有 `/ws` 处理器，而重连策略是 `retries: -1`
- * （无限重试、退避到 30s）。一旦在无后端环境下发起连接，浏览器会周期性报
- * `WebSocket connection to ... failed`，污染控制台、拖累 e2e，还会白烧 CPU。
+ * ⚠️ 默认**不连接**：需要显式配置 VITE_WS_URL 指向后端 `/_ws` 端点。
+ * 重连策略是 `retries: -1`（无限重试、退避到 30s），一旦在没有后端服务的情况下
+ * 发起连接，浏览器会周期性报 `WebSocket connection to ... failed`，污染控制台。
  *
  * 接真实后端时在 `.env` 里给 `VITE_WS_URL`（例如 `ws://localhost:8080/ws`）即可打开；
  * 未配置时 `useWebSocket()` 依然可以安全调用——事件订阅照常挂上，只是不会收到推送。

@@ -71,6 +71,32 @@ const slots = useSlots();
 
 const keywordField = 'keyword';
 
+/**
+ * 传给 BasicTable 的配置统一用 computed 缓存成稳定引用。
+ *
+ * BasicTable 内部用 `deep: true` 的 watcher 监听 actionColumn / pagination /
+ * rowSelection / formConfig；若这些对象在模板里内联声明，DataPage 每次重渲染
+ * 都会生成新对象，watcher 反复触发并回写内部状态，连续导航复用组件实例时
+ * 就会形成“重渲染 → 新对象 → watch → 再重渲染”的死循环（Vue 报
+ * Maximum recursive updates exceeded in <BasicTable>）。
+ */
+const actionColumnConfig = computed(() => ({
+  width: props.actionWidth,
+  title: '操作',
+  fixed: 'right' as const,
+  actions: rowActions,
+  maxCount: props.actionMaxShowCount,
+}));
+const paginationConfig = computed(() => ({
+  pageSize: 10,
+  pageSizeOptions: ['10', '20', '50', '100'],
+  showSizeChanger: true,
+}));
+const rowSelectionConfig = computed(() =>
+  props.readonly
+    ? undefined
+    : { type: 'checkbox' as const, onChange: handleSelectionChange },
+);
 /** 查询区：关键字 + 页面侧声明的每个筛选项，转成 BasicForm 的 schema */
 const searchFormSchemas = computed<FormSchema[]>(() => [
   {
@@ -98,6 +124,11 @@ const searchFormSchemas = computed<FormSchema[]>(() => [
     colProps: { span: 6 },
   })),
 ]);
+
+const formConfig = computed(() => ({
+  schemas: searchFormSchemas.value,
+  labelWidth: 80,
+}));
 
 /** 状态列的动态插槽名（BasicTable 按 cell-<key> 找插槽） */
 const statusCellSlot = computed(() => `cell-${props.statusKey}`);
@@ -418,31 +449,14 @@ defineExpose({
     <Card class="shadow-sm">
       <template #title>{{ title }}列表</template>
       <BasicTable
-        :action-column="{
-          width: actionWidth,
-          title: '操作',
-          fixed: 'right',
-          actions: rowActions,
-          maxCount: actionMaxShowCount,
-        }"
+        :action-column="actionColumnConfig"
         :api="listApi"
         :columns="tableColumns"
-        :form-config="{ schemas: searchFormSchemas, labelWidth: 80 }"
+        :form-config="formConfig"
         :immediate="true"
-        :pagination="{
-          pageSize: 10,
-          pageSizeOptions: ['10', '20', '50', '100'],
-          showSizeChanger: true,
-        }"
+        :pagination="paginationConfig"
         :row-key="primaryKey"
-        :row-selection="
-          readonly
-            ? undefined
-            : {
-                type: 'checkbox',
-                onChange: handleSelectionChange,
-              }
-        "
+        :row-selection="rowSelectionConfig"
         :scroll="{ x: 1000 }"
         :use-search-form="true"
         @register="tableRegister"

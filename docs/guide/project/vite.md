@@ -14,7 +14,7 @@
 
 **无条件**：`createVuePlugins()`（@vitejs/plugin-vue + jsx、unplugin-vue-router、 `@tailwindcss/vite`、vite-plugin-vue-layouts-next、@intlify/unplugin-vue-i18n、vite-plugin-inspect）→ `createAutoImportPlugins()`（unplugin-auto-import 只喂 `vue` / `@vueuse/core` / `pinia` / `vue-router`，unplugin-vue-components 只扫本应用 `src/components`，**没有任何组件解析器**，另有 iconify 离线集合、vite-plugin-env-parse）→ svg-icons、dayjs（这里原本还有一枚 `createImageminPlugin()`，因 `vite-plugin-imagemin` 停更且把 12 条 advisory 拉进构建图而摘掉，理由写在 `src/plugins/index.ts` 的注释里）。
 
-**按产物形态**：application 才有 HTML 注入（vite-plugin-html）与首屏 Loading、PWA、archiver、metadata、extra-app-config、print、mock；library 形态只留编译链 + vite-plugin-dts（`kind` 的注释写了混用症状）。
+**按产物形态**：application 才有 HTML 注入（vite-plugin-html）与首屏 Loading、PWA、archiver、metadata、extra-app-config、print；library 形态只留编译链 + vite-plugin-dts（`kind` 的注释写了混用症状）。后端接口由内置 `hono-dev-server` 插件在 dev 时与前端共用同一个 Vite dev server，不是这里的按环境变量开关。
 
 **按环境变量（全部经 `isEnvEnabled`）**：
 
@@ -23,7 +23,6 @@
 | `VITE_WRITE_DTS`（默认开） | auto-import/components 的 `.d.ts` 回写；Windows 映射盘上这写入偶发 `errno -4094` 直接带走 dev 进程，所以留了关闭口 |
 | `VITE_DEVTOOLS` / `VITE_VISUALIZER` / `VITE_TURBO_CONSOLE` | vue-devtools / vite-bundle-analyzer / 控制台增强 |
 | `VITE_ARCHIVER` / `VITE_COMPRESS` / `VITE_PWA` / `VITE_EXTRA_APP` / `VITE_PRINT` | 归档、压缩、PWA（见[检查更新](/guide/in-depth/check-update)）、运行时配置、打印 |
-| `VITE_MOCK` | `vite:mock-server`（`nitro-mock.ts`）：dev 时在进程内起 `@antdv/backend-mock`（端口 `resolveMockPort`，默认 5320，占用则跳过），同时 `utils/proxy.ts` 把 `/api` 原样代理过去 —— 两处判定用同一个 `isEnvEnabled(VITE_MOCK)`，防止"代理开着 mock 没起"的半开状态 |
 | `VITE_INJECT_APP_LOADING` | 只决定首屏遮罩注不注入，虚拟模块永远注册 |
 
 ## 约定式路由的 exclude 是有故事的
@@ -38,7 +37,7 @@ exclude: ['**/*/components/*', 'account/**/*', 'login/**/*', 'register/**/*'],
 
 ## dev server 与代理
 
-`server`: `host 0.0.0.0`、`cors: true`、端口 `Number(VITE_PORT) || DEFAULT_PORT(5173)` （`.env.development` 实配 6080）；`proxy` = 自定义 `VITE_PROXY` 列表 + mock 代理合并。 `VITE_DEV_POLLING=true` 开轮询监听（映射盘/容器卷上 inotify 收不到事件的自救，默认关，大仓 CPU 开销明显）。
+`server`: `host 0.0.0.0`、`cors: true`、端口 `Number(VITE_PORT) || DEFAULT_PORT(5173)`（`.env.development` 实配 6080）；`proxy` = 自定义 `VITE_PROXY` 列表。`/api/**` 与 `/_ws` 由内置 `hono-dev-server` 插件在同端口提供（源码 `apps/web/server/`），无需代理到独立端口。`VITE_DEV_POLLING=true` 开轮询监听（映射盘/容器卷上 inotify 收不到事件的自救，默认关，大仓 CPU 开销明显）。
 
 ## 构建
 

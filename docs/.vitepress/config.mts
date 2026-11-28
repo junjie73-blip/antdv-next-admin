@@ -13,7 +13,7 @@ import { defineConfig } from 'vitepress';
  * 加页面时先在**正文树**（`docs/guide/**`、`docs/components/**`，中文）落地，再补同路径的
  * `en`，只补一边会让语言切换跳到 404。仓库里另有一份 `docs/zh/**`（34 个文件）既没有
  * 任何 `nav`/`sidebar` 条目指向它，也没有一篇正文链接它，只是被站点一起构建成 `/zh/` 路由
- * 并进搜索索引 —— 它是改造中途留下的副本，内容已经落后于正文树，别再往里写东西。
+ * 并进搜索索引 —— 它是改造中途留下的副本，内容可能落后于正文树，新内容请写在正文树与 `en`。
  *
  * 这个包不参与应用构建：`@antdv/web` 不依赖它，`turbo build` 只把它当成一个独立的
  * build 任务。部署走 GitHub Actions + GitHub Pages（`.github/workflows/docs.yml`），
@@ -45,7 +45,7 @@ const base = process.env.VITEPRESS_BASE ?? '/antdv-next-admin';
 
 export default defineConfig({
   title: 'Antdv Admin',
-  description: 'Vue 3 + antdv-next 后台管理模板：架构、开发、测试与部署说明',
+  description: 'Vue 3 后台管理模板：架构、开发、测试与部署说明',
   lastUpdated: true,
   cleanUrls: true,
   // @antdv/docs 的包级 CHANGELOG.md 落在 docs/ 根目录，会被当成一个页面编译（并在 SSR 时炸掉）；
@@ -80,8 +80,7 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-CN',
       titleTemplate: ':title | Antdv Admin 文档',
-      description:
-        'Vue 3 + antdv-next 后台管理模板：开发、功能、工程化与部署说明',
+      description: 'Vue 3 后台管理模板：开发、功能、工程化与部署说明',
       themeConfig: {
         nav: [
           { text: '指南', link: '/guide/introduction/quick-start' },
@@ -114,7 +113,7 @@ export default defineConfig({
                   text: '服务端交互与接口约定',
                   link: '/guide/essentials/request',
                 },
-                { text: '数据 Mock', link: '/guide/essentials/mock' },
+                { text: '后端服务', link: '/guide/essentials/backend' },
                 { text: '构建与部署', link: '/guide/essentials/deploy' },
               ],
             },
@@ -196,7 +195,7 @@ export default defineConfig({
       lang: 'en-US',
       titleTemplate: ':title | Antdv Admin Docs',
       description:
-        'A Vue 3 + antdv-next admin template: development, features, tooling and deployment',
+        'A Vue 3 admin template: development, features, tooling and deployment',
       themeConfig: {
         nav: [
           { text: 'Guide', link: '/en/guide/introduction/quick-start' },
@@ -247,7 +246,7 @@ export default defineConfig({
                   text: 'Server interaction and API contract',
                   link: '/en/guide/essentials/request',
                 },
-                { text: 'Data mocking', link: '/en/guide/essentials/mock' },
+                { text: 'Backend service', link: '/en/guide/essentials/backend' },
                 {
                   text: 'Build and deployment',
                   link: '/en/guide/essentials/deploy',
@@ -379,7 +378,7 @@ export default defineConfig({
 
   vite: {
     server: {
-      /* 和管理后台 dev（6080）、Nitro mock（5320）错开，三个服务可以同时开着 */
+      /* 和管理后台 dev（6080）错开，文档站与应用可以同时开着 */
       port: 5200,
     },
   },

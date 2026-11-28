@@ -1,5 +1,6 @@
 import type { Component } from 'vue';
 
+import type { TanstackForm } from './components/form-render/hooks/useFormModel';
 import type {
   ActionButtonOptions,
   ColEx,
@@ -103,8 +104,11 @@ export interface FormActionType {
 
   setProps: (formProps: Partial<FormProps>) => Promise<void>;
 
-  /** 底层 @tanstack/vue-form 实例（替代旧 antd FormInstance） */
-  getForm: () => any;
+  /**
+   * 底层 @tanstack/vue-form 实例（替代旧 antd FormInstance）。
+   * `useForm()` 在表单未挂载时返回 null（见 use-antdv-form.ts），调用方需自行判空。
+   */
+  getForm: () => null | TanstackForm;
 
   /**
    * 实例当前是否还挂在组件树上。

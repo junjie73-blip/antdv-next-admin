@@ -31,6 +31,14 @@ const ctx = inject<FormContext>(FORM_CONTEXT_KEY);
 
 const form = ctx?.form;
 
+/**
+ * `useField` 在 1.33.x 有 24 个泛型位（值类型 + 各级 validator/meta），而本包的字段
+ * 是运行时 schema 驱动的，值类型只能是 `unknown`。这里用 `Parameters<typeof useField>[0]`
+ * 取回官方的选项形状做边界断言，替代过去的 `as any`：字段一旦改了必填参数名、或
+ * 使用了废弃的 validator 字段，就会在 vue-tsc 阶段暴露，而不是等到运行时静默失效。
+ */
+type FieldOptions = Parameters<typeof useField>[0];
+
 const field = useField({
   name: props.schema.field,
   form,
@@ -44,7 +52,7 @@ const field = useField({
     onSubmitAsync: async ({ value }: { value: any }) =>
       runCurrentRules(value, 'submit'),
   },
-} as any);
+} as FieldOptions);
 
 async function runCurrentRules(
   value: any,

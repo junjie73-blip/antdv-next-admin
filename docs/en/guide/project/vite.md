@@ -14,7 +14,7 @@ In one sentence: **`apps/web/vite.config.ts` is two effective lines — `defineA
 
 **Always**: `createVuePlugins()` (plugin-vue + jsx, unplugin-vue-router, `@tailwindcss/vite`, vite-plugin-vue-layouts-next, @intlify/unplugin-vue-i18n, vite-plugin-inspect) → `createAutoImportPlugins()` (unplugin-auto-import fed only `vue` / `@vueuse/core` / `pinia` / `vue-router`; unplugin-vue-components scanning just this app's `src/components` — **there is no component resolver any more**; plus the offline iconify sets and vite-plugin-env-parse) → svg-icons, dayjs. (`createImageminPlugin()` used to sit here as well; it was dropped because `vite-plugin-imagemin` is unmaintained and pulled 12 advisories into the build graph — the reasoning is in the comment inside `src/plugins/index.ts`.)
 
-**By artifact kind**: only `application` gets HTML injection (vite-plugin-html), the first-screen loading, PWA, archiver, metadata, extra-app-config, print and mock; `library` keeps just the compile chain + vite-plugin-dts (the `kind` comment records the mixing symptom: dts complaining about a library that needs no declarations).
+**By artifact kind**: only `application` gets HTML injection (vite-plugin-html), the first-screen loading, PWA, archiver, metadata, extra-app-config and print; `library` keeps just the compile chain + vite-plugin-dts (the `kind` comment records the mixing symptom: dts complaining about a library that needs no declarations). The backend is served by the official `hono-dev-server` plugin from `apps/web/server/`, on the same dev server.
 
 **By env variable (all through `isEnvEnabled`)**:
 
@@ -23,7 +23,6 @@ In one sentence: **`apps/web/vite.config.ts` is two effective lines — `defineA
 | `VITE_WRITE_DTS` (on by default) | `.d.ts` write-back for auto-import/components; on Windows mapped drives that write intermittently fails with `errno -4094` and kills the dev process, hence the off-switch |
 | `VITE_DEVTOOLS` / `VITE_VISUALIZER` / `VITE_TURBO_CONSOLE` | vue-devtools / vite-bundle-analyzer / console boost |
 | `VITE_ARCHIVER` / `VITE_COMPRESS` / `VITE_PWA` / `VITE_EXTRA_APP` / `VITE_PRINT` | archive, compression, PWA (see [Update check](/en/guide/in-depth/check-update)), runtime config, print |
-| `VITE_MOCK` | `vite:mock-server` (`nitro-mock.ts`): boots `@antdv/backend-mock` (Nitro) in-process during dev on `resolveMockPort` (default 5320, skipped if the port is taken) while `utils/proxy.ts` forwards `/api` verbatim — both sides gate on the same `isEnvEnabled(VITE_MOCK)` to avoid the "proxy on, mock off" half-state |
 | `VITE_INJECT_APP_LOADING` | only decides whether the overlay is injected; the virtual module stays resolvable regardless |
 
 ## The conventional-router exclude has a story
@@ -38,7 +37,7 @@ The tempting `**/components/**` also swallows the 26 demo pages under `views/com
 
 ## Dev server and proxy
 
-`server`: `host 0.0.0.0`, `cors: true`, port `Number(VITE_PORT) || DEFAULT_PORT(5173)` (`.env.development` sets 6080); `proxy` merges the custom `VITE_PROXY` list with the mock proxy. `VITE_DEV_POLLING=true` enables polling watch — the escape hatch for mapped drives/container volumes where inotify never fires; off by default because polling a large repo is expensive.
+`server`: `host 0.0.0.0`, `cors: true`, port `Number(VITE_PORT) || DEFAULT_PORT(5173)` (`.env.development` sets 6080); `proxy` only carries optional `VITE_PROXY` entries for other services — no backend proxy is needed because the `hono-dev-server` plugin serves `/api/**` and `/_ws` on this same server. `VITE_DEV_POLLING=true` enables polling watch — the escape hatch for mapped drives/container volumes where inotify never fires; off by default because polling a large repo is expensive.
 
 ## Build
 

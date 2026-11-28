@@ -2,7 +2,7 @@
 
 本规范由现有代码沉淀而成，不是理想化模板。文中所有示例都取自仓库里的真实文件，改代码时以本规范为准；规范与某个旧文件冲突时，说明那个文件是待改的历史遗留。
 
-适用范围：`apps/web`、`apps/backend-mock`、`packages/**`、`internal/**`、`scripts/**`。
+适用范围：`apps/web`（含内置后端服务 `apps/web/server`）、`packages/**`、`internal/**`、`scripts/**`。
 
 ---
 
@@ -664,7 +664,7 @@ ui-kit 下层  ✗→  ui-kit 上层                    （shadcn-ui 是地基�
 - 单测环境 `happy-dom` + `vitest`；`@vue/test-utils` 做组件测试
 - e2e 在 `apps/web/playwright.config.ts`，**chromium / firefox / webkit 三引擎全绿才算通过**
 - 只读查询优先断言行为，不要断言实现细节（内部 ref 名、私有方法）
-- 状态 / 数据模型变更必须同步更新 `apps/backend-mock` 的 SQLite 数据与测试
+- 状态 / 数据模型变更必须同步更新 `apps/web/server` 的 SQLite schema、种子数据与测试
 
 常用命令：`pnpm test:unit`、`pnpm test:e2e`、串行跑单测 `pnpm exec turbo run test:unit --concurrency=1`。
 

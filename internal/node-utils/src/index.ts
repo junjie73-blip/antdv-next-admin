@@ -1,7 +1,7 @@
 /**
  * Node 侧共享工具的统一出口。
  *
- * 只给构建脚本、CLI、vite 配置、Nitro 用；浏览器侧一律不许 import 这里，
+ * 只给构建脚本、CLI、vite 配置、Hono 服务用；浏览器侧一律不许 import 这里，
  * 否则 execa / chalk 会被打进产物。前端运行时工具在 `@antdv/shared`。
  */
 export * from './constants';

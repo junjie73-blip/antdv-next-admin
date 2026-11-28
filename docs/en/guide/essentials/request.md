@@ -5,7 +5,7 @@ The HTTP layer is **a home-grown fetch wrapper**, now its own package `@antdv/re
 ```
 views / stores ──► api/*.ts ──► api/request.ts(get/post/put/del)
                                    └─► @antdv/request (fetcher + executor)
-                                          └─► baseUrl injected by the app entry (dev: /api → Nitro 5320)
+                                          └─► baseUrl injected by the app entry (/api, same origin in dev and prod)
 ```
 
 ## The package knows nothing about the app: the configureRequest seam
@@ -31,14 +31,35 @@ The `QueryClient` and its installer live in the request package too (`packages/r
 
 It is a **subpath export** and stays out of the root barrel, the same way `./sse` and `./websocket` do: a page that only wants `requestClient` should not drag all of vue-query into its module graph.
 
+The same subpath also provides two adapters (the app-side `apps/web/src/api/query.ts` `useApiQuery` now delegates to the first one instead of carrying its own query logic):
+
+| Export | Purpose | Key contract |
+| --- | --- | --- |
+| `useRequestQuery(key, def)` | read requests via `useQuery` | `queryFn` unwraps `{ code, data }` by default; `url`/`params` accept refs/getters and changing them rotates the key; vue-query's `signal` is forwarded to the executor so navigation truly aborts |
+| `useRequestMutation(def)` | write requests via `useMutation` | `method` limited to POST/PUT/PATCH/DELETE; `onSuccess` calls the caller callback first, then invalidates `invalidateKeys`; the default request stack is loaded via dynamic `import('./http')` so it stays out of the initial module graph |
+| `unwrapEnvelope(payload)` | envelope unwrapper | returns `data` when `code` + `data` exist, otherwise returns the payload; override via `def.unwrap` |
+
+Both adapters accept an injected `requestFn` / `mutationFnOverride`, so an app with its own interceptor stack can reuse it instead of stacking a second request layer.
+
+## Request state: `@antdv/request/vue-store`
+
+`@tanstack/vue-store` request state lives in its own subpath `./vue-store` (also out of the root barrel):
+
+- `requestStateStore`: a process-wide `createStore` store holding `errorCount` / `lastError` / `lastMessage` / `healthy`;
+- `useRequestState(selector?)`: component subscription via `useSelector` (recommended in 0.11.x, `useStore` is deprecated);
+- `markRequestError` / `resetRequestState`: write and reset;
+- `bridgeRequestStateToRuntime()`: bridges `configureRequest({ onError })` — it preserves and calls the app's existing callback first, then writes to vue-store.
+
+It coexists with the app-side pinia `useApiHealthStore` as an optional, caller-chosen outlet; the package neither forces it nor depends on pinia. Contracts live in `packages/request/__tests__/vue-store.spec.ts` and `vue-query-adapter.spec.ts`.
+
 ## Environment variables
 
 | Variable | dev | prod | Purpose | Source of truth |
 | --- | --- | --- | --- | --- |
-| `VITE_APP_BASE_API` | `/api` | `/api` (the built bundle carries the same value) | The `baseUrl` handed to `createFetcher`, defaults to `''` | `apps/web/.env.development:19`, `apps/web/.env.production:12`, `apps/web/src/plugins/request-runtime.ts:16`, `fetcher.ts:162` |
-| `VITE_MOCK` | `true` | `true` | In dev the dev server proxies `/api` to Nitro; in prod the fixtures bundled into the artifact intercept same-origin requests at the fetch exit, so no Node mock service is needed | `.env.development:18`, `.env.production:7-10`, `internal/vite-config/src/utils/proxy.ts:40-57` |
-| `VITE_MOCK_SERVER` | `http://localhost:5320` | — | The proxy target, the same value as the mock process port | `.env.development:20` |
+| `VITE_APP_BASE_API` | `/api` | `/api` (the built bundle carries the same value) | The `baseUrl` handed to `createFetcher`, defaults to `''` | `apps/web/.env.development`, `apps/web/.env.production`, `apps/web/src/plugins/request-runtime.ts:16`, `fetcher.ts:162` |
 | `VITE_WS_URL` | Empty | Empty | Notification-center WebSocket; leaving it empty means **don't connect** | `apps/web/src/utils/ws.ts:107-112` |
+
+The backend is same-origin in both dev and prod: the dev `hono-dev-server` plugin and the production Node service answer `/api/**` themselves, with no proxy and no in-browser interception. Backend settings live in `apps/web/server/app.ts` (`APP_ENV` / `NODE_ENV`, `DB_FILE`) rather than `VITE_*`.
 
 The timeout defaults to `30_000` ms (`fetcher.ts:163`; per-call override at `executor.ts:177`).
 
@@ -84,7 +105,7 @@ interface RL<T> {
 
 ## How to write an api module
 
-`apps/web/src/api/` has one file per domain: `index.ts` (auth), `menu.ts`, `system.ts`, `security.ts`, `screen.ts`, `mock.ts`. Naming uses verb phrases (`getXxxList` / `addXxx` / `updateUser` / `deleteUser`), and the return value describes the envelope's `data` via the generic argument:
+`apps/web/src/api/` has one file per domain: `index.ts` (auth), `menu.ts`, `system.ts`, `security.ts`, `screen.ts`, `ai.ts`, `approval.ts`, `monitor.ts`, etc. Naming uses verb phrases (`getXxxList` / `addXxx` / `updateUser` / `deleteUser`), and the return value describes the envelope's `data` via the generic argument:
 
 ```ts
 // apps/web/src/api/system.ts:1-33
@@ -92,7 +113,7 @@ import { del, get, post, put } from './request';
 
 /** User list pagination */
 export function getUserList(params?: Record<string, unknown>) {
-  return get<{ list: any[]; total: number }>('/system/user/list', params);
+  return get<{ list: any[]; total: number }>('/system/user', params);
 }
 
 /** Edit a user */
@@ -109,12 +130,12 @@ The second argument of `get`/`del` **is the query string itself** `request.ts:22
 
 The wrapper functions return `res.data`, which is **the whole envelope** (`request.ts:29`), so the caller's `R<T>` still has to take `.data` itself; this layer deliberately does no second-level unwrapping, to accommodate binary and empty-data cases.
 
-## The corresponding mock side
+## The corresponding backend side
 
-The file path under `apps/backend-mock/server/api/**` is the route: `system/user/list.get.ts` → `GET /api/system/user/list`. Every handler is wrapped in `defineMockRoute({ method, path, handler })`, and responses all go through `success/bizError/httpError` (`server/utils/response.ts:10-34`). See [Mock server (Nitro)](/en/guide/essentials/mock) for details.
+Every handler under `apps/web/server/api/**` declares `method` and `path` (the single source of truth for the URL) via `defineRoute({ method, path, handler })`; responses all go through `success/bizError/httpError` (`server/utils/response.ts:10-34`). Run `node server/generate-routes.mjs` after adding a file to refresh the registry. See [Backend service (Hono)](/en/guide/essentials/backend) for details.
 
-- When integrating, **change the mock to align with the backend**; don't write frontend branches compatible with two field conventions.
-- The mock account is `admin` / `admin123`, returning a mock token and roles (`server/api/auth/login.post.ts:9-29`).
+- When integrating, **change the backend handlers to match the frontend contract**; don't write frontend branches compatible with two field conventions.
+- The demo account is `admin` / `admin123`, returning a token and roles (`server/api/auth/login.post.ts:9-29`).
 
 ## WebSocket
 

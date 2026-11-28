@@ -55,7 +55,7 @@ The wildcard entry belongs only to the dist-published packages. Only `@antdv/sha
 | `utils/dayjs` | `dayjs` (`src/utils/dayjs.ts:136`), `setTimezone` (`:62`), `nowTz` (`:116`) | `packages/stores/src/app.ts:8`, `packages/layouts/src/widgets/timezone/index.vue:12`, `packages/core/hooks/src/use-locale.ts:4` (8 files) | yes |
 | `utils/domUtils` | `getBoundingClientRect` (`src/utils/domUtils.ts:14`), `getViewportOffset` (`:89`), `useRafThrottle` (`:187`) | **no call sites** | yes |
 | `utils/download` | `saveBlob` (`src/utils/download.ts:159`), `downloadFile` (`:248`), `downloadWithAuth` (`:416`), `downloadMultiple` (`:552`) | **no call sites** (downloads go through `@antdv/request`'s response handling) | no |
-| `utils/env` | `configureSharedEnv` (`src/utils/env.ts:32`), `isEnvEnabled` (`:88`), `getCachePrefix` (`:74`) | `apps/web/src/bootstrap/env.ts:1`, `apps/web/src/mock/activate.ts`, `apps/web/src/config/micro-app.ts` (8 files) | yes |
+| `utils/env` | `configureSharedEnv` (`src/utils/env.ts:32`), `isEnvEnabled` (`:88`), `getCachePrefix` (`:74`) | `apps/web/src/bootstrap/env.ts:1`, `apps/web/src/config/micro-app.ts`, `apps/web/src/utils/securityInit.ts` (8 files) | yes |
 | `utils/event` | `eventBus` / `createEventBus` (`src/utils/event/bus.ts:45,5`), `addResizeListener` (`src/utils/event/resize.ts:71`), `useResizeListener` (`:151`) | `apps/web/src/utils/ws.ts:6`, `packages/layouts/src/basic/layout.vue:11` (root barrel) | yes |
 | `utils/excel` | `exportToExcel` (`src/utils/excel.ts:42`) | `apps/web/src/utils/excel.ts:4` (a shell that adds a toast) | no |
 | `utils/file-category` | `getExt` (`src/utils/file-category.ts:15`), `getFileCategory` (`:98`) | **no call sites** | yes |

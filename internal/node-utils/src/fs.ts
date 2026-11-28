@@ -4,8 +4,7 @@ import { dirname, join } from 'node:path';
 /** 默认忽略的目录：脚本扫全仓时这几类一定会带来噪音与性能问题 */
 const DEFAULT_IGNORED_DIRS = [
   '.git',
-  '.nitro',
-  '.output',
+  '.hono',
   '.turbo',
   'coverage',
   'dist',

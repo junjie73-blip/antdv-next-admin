@@ -30,6 +30,25 @@ export interface CellContentHandlers {
 }
 
 /**
+ * 把普通单元格里的值收敛成可安全渲染的文本。
+ *
+ * ⚠️ 不能直接把数组交给 `h('span', value)`：Vue 会把数组当成 children，
+ * render 阶段在读这个响应式数组的同时又写回规范化后的 VNode，
+ * 形成"读自己依赖又改自己依赖"的自触发，最终报
+ * Maximum recursive updates exceeded in component <BasicTable>。
+ * 只渲染数组里那些"带数组字段的普通列"（如 prompt.variables / agent.tags）会中招，
+ * 图片数组在下面已单独走 TableImg，不受影响。这里统一把非图片数组/对象拍平成文本。
+ */
+function toCellText(value: any): string {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value))
+    return value.map((item) => toCellText(item)).filter(Boolean).join('、');
+  if (isVNode(value)) return '';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+/**
  * 统一单元格渲染的优先级：`customRender` > `format` > 可编辑 > 图片 > 默认。
  *
  * 不处理 `cell-*` 插槽 —— 插槽在模板里优先拦截（模板先判 `$slots['cell-x']`，
@@ -73,6 +92,7 @@ export function resolveCellContent(
     return h(TableImg, { imgList: text, size: 40, simpleShow: true });
   }
 
-  // 5. 默认：VNode 原样渲染，其余转字符串（`null`/`undefined` 要给空串，不能显示成 "null"）
-  return isVNode(text) ? h(() => text) : h('span', text ?? '');
+  // 5. 默认：VNode 原样渲染，其余（含数组/对象）拍平成字符串。
+  //    数组绝不能直接作为 children 传给 h()，否则触发 Vue 递归更新守卫。
+  return isVNode(text) ? h(() => text) : h('span', toCellText(text));
 }

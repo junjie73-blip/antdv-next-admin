@@ -38,6 +38,7 @@ describe('request 包边界', () => {
       'url.ts',
       'useRequest.ts',
       'vue-query.ts',
+      'vue-store.ts',
     ]);
   });
 

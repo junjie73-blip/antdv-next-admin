@@ -29,6 +29,7 @@
   "dependencies": {
     "@antdv/tsconfig": "workspace:*",
     "oxfmt": "catalog:",
-    "tsdown": "catalog:"
+    "tsdown": "catalog:",
+    "@tanstack/oxfmt-config": "catalog:"
   }
 }

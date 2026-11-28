@@ -18,11 +18,15 @@ pnpm dev:web          # pnpm --filter @antdv/web run dev（vite，端口取 VITE
 pnpm preview          # turbo-run preview
 ```
 
-Mock 服务不用单独起：`VITE_MOCK=true`（`.env.development` 默认开）时，dev server 由内嵌的 `vite:mock-server` 插件拉起 Nitro（端口 5320）。要脱离前端单跑 mock：
+后端服务不用单独起：dev 由官方 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供 `/api/**` 与 `/_ws`。要在命令行单独启动 dev 后端服务，或构建 / 启动生产服务：
 
 ```bash
-pnpm --filter @antdv/backend-mock dev     # nitro dev
+pnpm server           # dev 启动，与 web dev 同端口（pnpm --filter @antdv/web run server）
+pnpm server:build     # 构建 .hono/server.mjs（前端静态产物进 public）
+pnpm server:start     # 启动 Node 服务，同源提供页面与 /api/**
 ```
+
+SQLite 数据文件默认落在 `apps/web/.data/`，可用 `DB_FILE` 覆盖；环境用 `APP_ENV`（优先）/ `NODE_ENV` 判定。详见[后端服务（Hono）](/zh/guide/essentials/backend)。
 
 ## 构建
 
@@ -38,7 +42,7 @@ pnpm --filter @antdv/web build            # 单包构建
 
 :::
 
-turbo 任务图（`turbo.json`）：`build / dev / type-check / test:unit / test:e2e` 全部 `dependsOn ^build`（先构建依赖包再动本包）；`dev / test:e2e / clean` 不缓存； `build` 的 outputs 声明了 `dist / .output / .nitro / .vitepress/dist`。改了 `packages/*` 后浏览器读的是子包 `dist`，dev 缓存没失效时会"改了没反应"——重启 dev 是 [测试](/zh/guide/project/testing)文末清单里的固定动作。
+turbo 任务图（`turbo.json`）：`build / dev / type-check / test:unit / test:e2e` 全部 `dependsOn ^build`（先构建依赖包再动本包）；`dev / test:e2e / clean` 不缓存； `build` 的 outputs 声明了 `dist / .hono / .vitepress/dist`。改了 `packages/*` 后浏览器读的是子包 `dist`，dev 缓存没失效时会"改了没反应"——重启 dev 是 [测试](/zh/guide/project/testing)文末清单里的固定动作。
 
 ## 质量与检查
 

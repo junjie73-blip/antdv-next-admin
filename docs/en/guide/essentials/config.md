@@ -14,9 +14,11 @@ The first decides how the bundle is produced and which backend it talks to, the 
 
 Vite merges `.env` → `.env.[mode]` → `.env.local` → `.env.[mode].local` (later wins; `.local` files are not committed). What is committed today:
 
-- `apps/web/.env`: `VITE_NAMESPACE`, `VITE_APP_TITLE`, `VITE_MOCK=false`, `VITE_MICRO_APP=false`, `VITE_WS_URL=`
-- `apps/web/.env.development`: `VITE_PORT=6080`, `VITE_INJECT_APP_LOADING`, `VITE_DEVTOOLS`, `VITE_MOCK=true`, `VITE_APP_BASE_API=/api`, `VITE_MOCK_SERVER=http://localhost:5320`
+- `apps/web/.env`: `VITE_NAMESPACE`, `VITE_APP_TITLE`, `VITE_MICRO_APP=false`, `VITE_WS_URL=`
+- `apps/web/.env.development`: `VITE_PORT=6080`, `VITE_INJECT_APP_LOADING`, `VITE_DEVTOOLS`, `VITE_APP_BASE_API=/api`
 - `apps/web/.env.production`: `VITE_ARCHIVER`, `VITE_COMPRESS=gzip`, `VITE_PWA`, `VITE_VISUALIZER`, `VITE_PORT= 9080`, `VITE_CACHE_ENCRYPT_KEY`
+
+The backend is not configured through `VITE_*` any more. Its config lives in `apps/web/server/app.ts`; `APP_ENV` (preferred) / `NODE_ENV` select the environment, and `DB_FILE` overrides the SQLite file (default `apps/web/.data/app.sqlite`).
 
 The typing works in opposite directions on the two sides, which is exactly how bugs get in:
 
@@ -36,7 +38,6 @@ Read from browser code:
 | `VITE_WS_URL` | `apps/web/src/utils/ws.ts` | empty means "do not connect" (reconnection is unlimited, so connecting without a backend only floods logs) |
 | `VITE_MICRO_APP` | `apps/web/src/config/micro-app.ts` | micro-frontend master switch, evaluated with `isEnvEnabled` |
 | `VITE_CACHE_ENCRYPT_KEY` | `apps/web/src/bootstrap/env.ts` → `configureSharedEnv` | cache encryption key; length rules in [Caching](/en/guide/essentials/cache) |
-| `VITE_MOCK` | read only in Node (proxy + plugin), no browser code checks it | with it on, dev proxies `/api` to Nitro; its production meaning is being reworked, see [Data mocking](/en/guide/essentials/mock) |
 
 Build side only (read inside `internal/vite-config`, invisible to the browser):
 
@@ -55,8 +56,7 @@ Build side only (read inside `internal/vite-config`, invisible to the browser):
 | `VITE_APP_LOADING_DEV` / `_BUILD` / `_DURATION` / `_PATH` | the first two default to on when injection is enabled | dev/build injection, fade duration, custom overlay HTML | `:175-189` |
 | `VITE_WRITE_DTS` | on | turning it off skips rewriting the auto-import declaration files (a stability switch on mapped drives) | `:62-67` |
 | `VITE_DEV_POLLING` | off | sets `server.watch.usePolling`; the measured conclusion is in [Local development](/en/guide/essentials/development) | `config/application.ts:119-123` |
-| `VITE_MOCK_SERVER` / `VITE_MOCK_PORT` | `http://localhost:5320` / `5320` | proxy target and embedded Nitro port; both derive from the same variable on purpose | `utils/proxy.ts:40-90` |
-| `VITE_PROXY` | none | extra `[prefix, target][]` proxy entries; the mock proxy always wins | `config/application.ts:106` |
+| `VITE_PROXY` | none | extra `[prefix, target][]` proxy entries for other services; no backend proxy is needed — `/api/**` is served on the same origin in dev and prod | `config/application.ts:106` |
 | `VITE_APP_BASE_URL` | none | injected into `canonical` / `og:url` in `index.html` | `plugins/index.ts:90-97` |
 
 ::: warning

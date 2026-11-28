@@ -9,7 +9,7 @@ describe('buildUrl (qs)', () => {
     );
   });
 
-  it('arrays serialize as repeated keys (Nitro/h3 restores real arrays)', () => {
+  it('arrays serialize as repeated keys (Hono restores real arrays)', () => {
     expect(buildUrl('/l', { dateRange: ['2026-01-01', '2026-01-02'] })).toBe(
       '/l?dateRange=2026-01-01&dateRange=2026-01-02',
     );

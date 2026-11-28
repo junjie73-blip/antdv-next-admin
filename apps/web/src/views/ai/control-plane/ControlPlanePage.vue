@@ -31,14 +31,12 @@ type Kind = 'context' | 'prompt' | 'provider' | 'trace';
 type EditableKind = Exclude<Kind, 'trace'>;
 
 const { format: formatTime } = useTimeFormat();
-const rows = ref<Record<string, unknown>[]>([]);
 const editing = ref<null | Record<string, unknown>>(null);
 const keyword = ref('');
 const saving = ref(false);
 const [drawerRegister, drawerMethods] = useDrawer();
 const [formRegister, formMethods] = useForm();
-const [tableRegister] = useTable();
-const reloadKey = ref(0);
+const [tableRegister, tableMethods] = useTable();
 
 const isTrace = computed(() => props.kind === 'trace');
 
@@ -251,7 +249,9 @@ async function listApi() {
   const data = await listControlPlane<Record<string, unknown>>(props.kind);
   const all = data ?? [];
   const term = keyword.value.trim().toLowerCase();
-  rows.value = term
+  // 不在取数回调里写响应式状态：返回的 items 若与被监听的 ref 同源，
+  // BasicTable 的依赖跟踪会把“写 rows → 重渲染 → 再取数”串成无限递归。
+  const items = term
     ? all.filter((row) =>
         Object.values(row).some((value) =>
           String(value ?? '')
@@ -260,7 +260,7 @@ async function listApi() {
         ),
       )
     : all;
-  return { items: rows.value, total: rows.value.length };
+  return { items, total: items.length };
 }
 
 function defaults(): Record<string, unknown> {
@@ -301,7 +301,7 @@ async function remove(record: Record<string, unknown>) {
   try {
     await deleteControlPlane(props.kind as EditableKind, Number(record.id));
     message.success('已删除');
-    reloadKey.value += 1;
+    await tableMethods.reload();
   } catch {
     message.error('删除失败，请稍后重试');
   }
@@ -325,7 +325,7 @@ async function submit() {
     await saveControlPlane(props.kind as EditableKind, payload);
     drawerMethods.closeDrawer();
     message.success(editing.value?.id ? '已保存修改' : '已创建');
-    reloadKey.value += 1;
+    await tableMethods.reload();
   } catch (error) {
     const reason = error instanceof Error ? error.message : '';
     if (reason) message.error(`保存失败：${reason}`);
@@ -335,7 +335,7 @@ async function submit() {
 }
 
 function onKeywordChange() {
-  reloadKey.value += 1;
+  void tableMethods.reload();
 }
 </script>
 
@@ -344,7 +344,6 @@ function onKeywordChange() {
     <PageHeader :title="title" :description="description" :icon="icon" />
     <Card>
       <BasicTable
-        :key="reloadKey"
         :columns="columns"
         :api="listApi"
         :immediate="true"
@@ -357,7 +356,6 @@ function onKeywordChange() {
               class="h-8 w-44"
               placeholder="搜索名称 / 路由"
               @keyup.enter="onKeywordChange"
-              @update:model-value="onKeywordChange"
             />
             <Button v-if="!isTrace" size="sm" @click="openCreate">新建</Button>
           </div>

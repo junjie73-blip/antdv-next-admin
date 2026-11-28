@@ -1,7 +1,7 @@
 import { del, get, post } from './request';
 
 /**
- * AI 配置接口层（对应 backend-mock 的 `server/api/ai/**`）。
+ * AI 配置接口层（对应 后端服务 的 `server/api/ai/**`）。
  *
  * 五页（Agent / 供应商 / 模型 / 知识库 / 编排）各自独立存储，CRUD 与统计都在后端完成；
  * 前端只发请求与 reload，不在本地改数字或状态。
@@ -120,10 +120,10 @@ export function getAiOverview() {
 /* ------------------------------ Agent ------------------------------ */
 
 export function getAiAgentList(params?: Params) {
-  return get<ListResult<AiAgent>>('/ai/agent/list', params);
+  return get<ListResult<AiAgent>>('/ai/agent', params);
 }
 export function saveAiAgent(data: Params) {
-  return post<AiAgent>('/ai/agent/save', data);
+  return post<AiAgent>('/ai/agent', data);
 }
 export function deleteAiAgent(id: number) {
   return del<null>(`/ai/agent/${id}`);
@@ -132,10 +132,10 @@ export function deleteAiAgent(id: number) {
 /* ------------------------------ 模型供应商 ------------------------------ */
 
 export function getAiProviderList(params?: Params) {
-  return get<ListResult<AiProvider>>('/ai/provider/list', params);
+  return get<ListResult<AiProvider>>('/ai/provider', params);
 }
 export function saveAiProvider(data: Params) {
-  return post<AiProvider>('/ai/provider/save', data);
+  return post<AiProvider>('/ai/provider', data);
 }
 export function deleteAiProvider(id: number) {
   return del<null>(`/ai/provider/${id}`);
@@ -144,10 +144,10 @@ export function deleteAiProvider(id: number) {
 /* ------------------------------ 模型列表 ------------------------------ */
 
 export function getAiModelList(params?: Params) {
-  return get<ListResult<AiModel>>('/ai/model/list', params);
+  return get<ListResult<AiModel>>('/ai/model', params);
 }
 export function saveAiModel(data: Params) {
-  return post<AiModel>('/ai/model/save', data);
+  return post<AiModel>('/ai/model', data);
 }
 export function deleteAiModel(id: number) {
   return del<null>(`/ai/model/${id}`);
@@ -156,10 +156,10 @@ export function deleteAiModel(id: number) {
 /* ------------------------------ 知识库 ------------------------------ */
 
 export function getAiKnowledgeList(params?: Params) {
-  return get<ListResult<AiKnowledge>>('/ai/knowledge/list', params);
+  return get<ListResult<AiKnowledge>>('/ai/knowledge', params);
 }
 export function saveAiKnowledge(data: Params) {
-  return post<AiKnowledge>('/ai/knowledge/save', data);
+  return post<AiKnowledge>('/ai/knowledge', data);
 }
 export function deleteAiKnowledge(id: number) {
   return del<null>(`/ai/knowledge/${id}`);
@@ -168,10 +168,10 @@ export function deleteAiKnowledge(id: number) {
 /* ------------------------------ 工作流编排元数据 ------------------------------ */
 
 export function getAiFlowList(params?: Params) {
-  return get<ListResult<AiFlow>>('/ai/flow/list', params);
+  return get<ListResult<AiFlow>>('/ai/flow', params);
 }
 export function saveAiFlow(data: Params) {
-  return post<AiFlow>('/ai/flow/save', data);
+  return post<AiFlow>('/ai/flow', data);
 }
 export function deleteAiFlow(id: number) {
   return del<null>(`/ai/flow/${id}`);

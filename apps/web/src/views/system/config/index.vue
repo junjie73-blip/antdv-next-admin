@@ -27,7 +27,7 @@ import SettingsPanel from '../components/SettingsPanel.vue';
 /**
  * 系统配置：左侧七个面板 + 右侧按定义渲染的表单。
  *
- * 字段定义与默认值都来自 backend-mock 的 `/system/config/list`，页面不硬编码
+ * 字段定义与默认值都来自 后端服务 的 `/system/config/list`，页面不硬编码
  * 任何运营配置项；保存与恢复默认走真实接口，提交期间按钮即刻上锁，finally 对称释放。
  */
 defineOptions({ name: 'SystemConfig' });
@@ -251,7 +251,7 @@ async function handleReset() {
               <Alert
                 type="info"
                 show-icon
-                message="配置保存在 mock 服务内存中，重启后回到默认值；切换面板不会丢失当前编辑内容。"
+                message="配置保存在服务端，重启后仍保留当前值。"
               />
               <div class="flex shrink-0 items-center gap-2">
                 <Popconfirm

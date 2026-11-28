@@ -21,7 +21,7 @@
 几个容易踩的点，都是代码里写死了理由的：
 
 - **回跳不能写死 `/dashboard`**。那是菜单目录节点，本身没有页面组件，跳过去是 "外壳都在、内容区空白"。守卫侧还有一道兜底：`resolveDirectory` 会把目录落到它的第一个可见叶子（`router/guards/index.ts`）。
-- **演示账号是 `admin / admin123`**，账号表在 `apps/backend-mock/server/utils/accounts.ts`（`authenticate` / `issueToken` 都从这里出），token 形如 `mock_token_<username>_<timestamp>`；页面底部有提示文案。
+- **演示账号是 `admin / admin123`**，账号表在 `apps/web/server/utils/accounts.ts`（`authenticate` / `issueToken` 都从这里出），token 形如 `token_<username>_<timestamp>`；页面底部有提示文案。
 - **手机号登录 tab 没有接到后端**。`handleLogin` 无论哪种模式都调用 `userStore.login(username, password)`，"发送验证码"只弹一条 message； `remember` 复选框同样没有被消费。接真实后端时这几处都要补。
 - 加密失败会**降级明文存储**并 `console.warn`（`login()` 里包着 `setToken` 调用的 try/catch，`user.ts:135-145`），不会把用户挡在登录页外。注意 `setToken` 本身（`user.ts:56-61`）没有降级分支，密文写盘失败就往上抛，兜底逻辑在 `login()`。
 
@@ -46,7 +46,7 @@
 
 ::: warning
 
-Mock 环境没有 `/auth/refresh` `backend-mock/server/api/auth/` 下只有 `login` / `logout` / `user-info`，登录响应也不发 refresh token。所以演示环境里 401 的直接结果就是 `forceLogout`。刷新链路是按 `REFRESH_TOKEN_KEY`（`config/constants.ts`）设计的，接真实后端才会被激活。
+后端服务目前没有 `/auth/refresh`：`apps/web/server/api/auth/` 下只有 `login` / `logout` / `user-info`，登录响应也不发 refresh token。所以演示环境里 401 的直接结果就是 `forceLogout`。刷新链路是按 `REFRESH_TOKEN_KEY`（`config/constants.ts`）设计的，接支持刷新的后端才会被激活。
 
 :::
 
@@ -71,4 +71,4 @@ token 解密要显式触发：store 建好时只会把缓存里的密文原样�
 
 - 守卫与菜单裁剪的细节：[权限与菜单](/guide/in-depth/access)
 - 路由表怎么生成：[路由](/guide/essentials/route)
-- Mock 服务：[Mock 数据](/guide/essentials/mock)
+- 后端服务：[后端服务](/guide/essentials/backend)

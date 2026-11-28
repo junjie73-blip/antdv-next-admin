@@ -265,7 +265,7 @@ const {
 Three decision rules, all in `use-permission.ts:75-100`:
 
 1. **Signed out ⇒ everything is false**: every method runs `checkAuth()` first, before looking at the permission table.
-2. **`'*'` is the wildcard sentinel**: if it appears in the user's list, everything passes (the mock `admin` account is literally `permissions: ['*']`, so superusers need no enumeration).
+2. **`'*'` is the wildcard sentinel**: if it appears in the user's list, everything passes (the demo `admin` account is literally `permissions: ['*']`, so superusers need no enumeration).
 3. **Empty table defers to `strict`**: `strict: true` (default) fails, `strict: false` succeeds — the loose version is a local fallback only, never a production "permissive mode".
 
 The component-side consumer is the table, but the component does **not** import `usePermission` itself: `TableAction.vue:93-97` goes through `tableRuntime.checkAuth` / `checkAnyAuth`, and `apps/web/src/plugins/table-runtime.ts:16-22` wires `usePermission()` in via `configureTable()` (`:13-14` reads it lazily, because permissions are backfilled after login), so pages don't wrap buttons in `v-if`.
@@ -309,7 +309,7 @@ The public exit is `@antdv/request` (`packages/request/src/index.ts`); `~/compos
 ```ts
 import { http } from '~/composables';
 
-const list = await http.Get<R<TaskRecord[]>>('/demo/task/list', { pageNum: 1 });
+const list = await http.Get<R<TaskRecord[]>>('/demo/task', { pageNum: 1 });
 await http.Post('/demo/task', values);
 await http.Delete('/demo/task/1', undefined, { body: { force: true } }); // DELETE may carry a body
 ```
@@ -368,7 +368,7 @@ Retries apply to every verb by default The `retries` wrapper sits around `runReq
 
 ::: warning
 
-Two things you have to know 1) **there is no business call site anywhere in the repository** — `useRequest` is only asserted to still be in the export list by `packages/request/__tests__/structure.spec.ts:36,77`. Declarative fetching goes through `@tanstack/vue-query` (`apps/web/src/api/query.ts:1,9,33` wire the hardened fetch into `useQuery`), so don't mix the two in a new page. 2) **`data` is the whole response body, not the payload** — `afterFetch` returns the parsed `payload` unchanged and the executor hands the entire envelope up, so `useRequest().data.value` is `{ code, data, message }`. Check whether an endpoint carries an envelope before binding `:options` straight to it; every mock endpoint here does.
+Two things you have to know 1) **there is no business call site anywhere in the repository** — `useRequest` is only asserted to still be in the export list by `packages/request/__tests__/structure.spec.ts:36,77`. Declarative fetching goes through `@tanstack/vue-query` (`apps/web/src/api/query.ts:1,9,33` wire the hardened fetch into `useQuery`), so don't mix the two in a new page. 2) **`data` is the whole response body, not the payload** — `afterFetch` returns the parsed `payload` unchanged and the executor hands the entire envelope up, so `useRequest().data.value` is `{ code, data, message }`. Check whether an endpoint carries an envelope before binding `:options` straight to it; every built-in endpoint here does.
 
 :::
 
@@ -396,7 +396,7 @@ Two more hooks live in `apps/web/src/composables/`. The design is sound but they
 
 | Hook | Status | Notes |
 | --- | --- | --- |
-| `useNotice()` (`useNotice.ts:62`, 196 lines) | no consumers, and `import … from '~/api/notice'` (`:5-10`) points at a **module that doesn't exist** — under `apps/web/src/api/` there is only `demo/menu/mock/query/request/screen/security/system` | Design: module-level singleton state (`list` / `unreadCount` / `loading` declared outside the function, `:34-38`), WS listener + unread count initialised only on the first call (`:64-68`), push de-duplication and a 20-item cap, unread count decremented when a pushed message is revoked, and optimistic `read`/`readAll` with rollback on failure (`:135-170`). Wire the notice api and it works; the header bell already moved into `packages/layouts/src/widgets/notification/` with the widget, and the push channel is host-injected from `apps/web/src/plugins/layouts-host.ts:9`. |
+| `useNotice()` (`useNotice.ts:62`, 196 lines) | no consumers, and `import … from '~/api/notice'` (`:5-10`) points at a **module that doesn't exist** — under `apps/web/src/api/` there is only `ai/approval/demo/enterprise/menu/monitor/query/request/screen/security/system` | Design: module-level singleton state (`list` / `unreadCount` / `loading` declared outside the function, `:34-38`), WS listener + unread count initialised only on the first call (`:64-68`), push de-duplication and a 20-item cap, unread count decremented when a pushed message is revoked, and optimistic `read`/`readAll` with rollback on failure (`:135-170`). Wire the notice api and it works; the header bell already moved into `packages/layouts/src/widgets/notification/` with the widget, and the push channel is host-injected from `apps/web/src/plugins/layouts-host.ts:9`. |
 | `usePasswordPolicy()` (`usePasswordPolicy.ts:24`, 79 lines) | no consumers, depends on the missing `~/api/auth` (`:1,5`); the repository has **no password-policy endpoint at all** — `security.ts:6-51` is the security score / events / alerts, nothing policy-shaped | Design: a module-level `cachedPolicy` fetched once per app lifetime (`:17`, `:28-43`), `onMounted(load)` — **must be called inside a component setup**; `policyText` feeds a form `helpMessage`, `validate(value)` returns `{ ok, message }` (`:60-76`); on fetch failure it falls back to the default policy (6–64 chars, all four `require*` false) and `console.warn`s. Adopting it needs a backend first, not just an import-path change. |
 
 On the WebSocket side the rule is: business code subscribes to the **app-level singleton** `useWebSocket()` (`apps/web/src/utils/ws.ts:340`, returning `{ notice, status, onNotice, onRevoke, onForceLogout, … }`, where each subscription function **returns an unsubscribe** (from `:360`), paired with `onUnmounted(off)`) — not the low-level `@antdv/request/websocket` implementation (`ws.ts:5` is exactly that import). `CODE_STANDARD.md` §6 still names it `useWs()`; that export no longer exists, so trust `~/utils/ws`. The singleton is the only place that instantiates the package composable and rebuilds the socket when the token changes (`:346`). With `VITE_WS_URL` unset it never really connects, but subscriptions still attach harmlessly (the comments at `:104-105` and `:312`).

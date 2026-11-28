@@ -259,14 +259,14 @@ function clearSelection() {
 /**
  * 表格数据源：`useDataSource` 已经把 `searchInfo` 摊平到顶层（见其 fetch 实现），
  * 所以这里把参数原样转给接口即可 —— 分页是 `pageNum/pageSize`，筛选是
- * `keyword/status/priority`，正是 mock 的 `demo/task/list` 读的那几个键。
+ * `keyword/status/priority`，正是 `demo/task/list` 读的那几个键。
  */
 async function fetchTaskList(params: FetchParams) {
   return getTaskList(params as unknown as Record<string, unknown>);
 }
 
 function handleSelectionChange(_keys: (number | string)[], rows: Recordable[]) {
-  // 表格回调给的是 `Recordable[]`，行数据由 mock 的 task 接口来，形状就是 TaskRecord
+  // 表格回调给的是 `Recordable[]`，行数据由 task 接口来，形状就是 TaskRecord
   selectedRows.value = rows as unknown as TaskRecord[];
 }
 

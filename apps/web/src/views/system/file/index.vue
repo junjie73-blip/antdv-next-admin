@@ -189,7 +189,7 @@ const renameFormSchemas: FormSchema[] = [
 
 // ========== API 适配层 ==========
 async function listApi(params: Record<string, any>) {
-  // 兼容 mock 直接返回完整响应或已解包的数据，声明层给不出这两种形状
+  // 兼容直接返回完整响应或已解包的数据，声明层给不出这两种形状
   const res: any = await getFileList({
     ...params,
     parentId: currentParentId.value,
@@ -385,7 +385,7 @@ function handleBatchDelete() {
 }
 
 function handleDownload(record: Recordable) {
-  // Mock 环境下模拟下载
+  // 模拟下载
   message.info(`开始下载：${record.name}`);
 }
 

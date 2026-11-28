@@ -1,18 +1,15 @@
-import type { UseQueryOptions } from '@tanstack/vue-query';
+import type { UseRequestQueryOptions } from '@antdv/request/vue-query';
 
 import type { MaybeRefOrGetter } from 'vue';
 
 import type { R } from './request';
 
-import { toValue } from 'vue';
-
-import { useQuery } from '@tanstack/vue-query';
+import { useRequestQuery } from '@antdv/request/vue-query';
 import { http } from '~/composables';
 
-export interface ApiQueryDefinition<T> extends Omit<
-  UseQueryOptions<T>,
-  'queryFn' | 'queryKey'
-> {
+/** 应用侧保持原有名字与形状，实现下沉到 `@antdv/request/vue-query` */
+export interface ApiQueryDefinition<T>
+  extends Omit<UseRequestQueryOptions<T>, 'requestFn' | 'unwrap'> {
   /** 查询串参数；ref / getter 会被追踪，变化即换 key 重查 */
   params?: MaybeRefOrGetter<Record<string, unknown> | undefined>;
   url: MaybeRefOrGetter<string>;
@@ -21,21 +18,18 @@ export interface ApiQueryDefinition<T> extends Omit<
 /**
  * 把增强后的 fetch（含令牌刷新、去重、重试、qs 序列化）接进 @tanstack/vue-query。
  *
- * - `queryFn` 统一解包 `R<T>` 信封，业务拿到的直接是 `data`；
- * - vue-query 的取消信号透传给 executor，切页/失焦时请求真正 abort；
- * - 传输层重试在 executor 里做，`queryClient` 默认 `retry: false`，两层不叠加。
+ * 适配器本体已下沉到 `@antdv/request/vue-query`，这里只做两件应用相关的事：
+ * - 注入应用的 `http.Get`（经 `~/composables`，保留现有拦截与测试替身入口）；
+ * - 指定 `R<T>` 信封的解包器，业务拿到的直接是 `data`。
  */
 export function useApiQuery<T = unknown>(
   queryKey: MaybeRefOrGetter<unknown[]>,
   definition: ApiQueryDefinition<T>,
 ) {
-  const { url, params, ...options } = definition;
-  return useQuery<T>({
-    ...options,
-    queryKey: () => [...toValue(queryKey), toValue(params) ?? null],
-    queryFn: ({ signal }) =>
-      http
-        .Get<R<T>>(toValue(url), toValue(params), { signal })
-        .then((res) => res.data),
+  return useRequestQuery<T>(queryKey, {
+    ...definition,
+    requestFn: (url, params, opts) =>
+      http.Get<R<T>>(url, params as Record<string, any> | undefined, opts),
+    unwrap: (payload) => (payload as R<T>).data,
   });
 }

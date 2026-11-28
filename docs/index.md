@@ -7,7 +7,7 @@ hero:
     alt: Antdv Admin
   name: Antdv Admin
   text: 企业级后台管理系统模板
-  tagline: Vue 3 · shadcn-vue · Tailwind CSS v4 · pnpm Monorepo · 进程内 Nitro Mock · 三引擎端到端测试
+  tagline: Vue 3 · shadcn-vue · Tailwind CSS v4 · pnpm Monorepo · 内置 Hono 后端服务 · 三引擎端到端测试
   actions:
     - theme: brand
       text: 快速开始
@@ -59,10 +59,10 @@ features:
     link: /guide/in-depth/access
     linkText: 权限与指令
   - icon: 🚀
-    title: 零后端可跑
-    details: dev 进程内拉起 Nitro Mock（5320），30+ 个示例页、登录、上传、定时任务全部有数据，还能在线调延迟与失败率。
-    link: /guide/essentials/mock
-    linkText: Mock 服务
+    title: 内置后端服务
+    details: dev 由 Hono dev server 插件与前端同端口（6080）提供 /api/** 与 /_ws，prod 由 Node 服务同源提供静态页面与接口；30+ 个示例页、登录、上传、定时任务全部有数据。
+    link: /guide/essentials/backend
+    linkText: 后端服务
   - icon: ✅
     title: 三引擎端到端
     details: Playwright 在 Chromium / Firefox / WebKit 上跑真实 dev server，加上 250+ 条单测和几条"源码契约"守卫，绿了再合。
@@ -93,7 +93,7 @@ features:
 | 想知道有哪些组件可以用、怎么用 | [组件示例](/components/)、[公共组件](/components/common-ui) |
 | 想知道代码为什么这么摆 | [基础概念](/guide/essentials/concepts)、[目录说明](/guide/project/dir) |
 | 要加一个页面 / 一条菜单 | [路由与菜单](/guide/essentials/route)、[布局、菜单与标签页](/guide/in-depth/layout) |
-| 要调接口、加字段 | [请求层与接口约定](/guide/essentials/request)、[数据 Mock](/guide/essentials/mock) |
+| 要调接口、加字段 | [请求层与接口约定](/guide/essentials/request)、[后端服务](/guide/essentials/backend) |
 | 要存跨页面共享的状态 | [状态管理](/guide/essentials/stores) |
 | 要写样式、找图标 | [设计令牌与全局样式](/guide/essentials/design) |
 | 要换主题色、加偏好开关 | [主题与偏好设置](/guide/in-depth/theme) |

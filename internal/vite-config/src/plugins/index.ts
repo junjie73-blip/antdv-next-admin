@@ -146,8 +146,8 @@ export async function createPlugins(
 
   // 以下只在应用形态有意义：压缩归档、PWA、运行时配置、打印、首屏 Loading
   if (isApp) {
-    // Mock 服务由各应用自己在 vite.config 里接入官方 `nitro/vite` 插件，
-    // 与前端共用同一个 dev server；共享层不再维护独立端口或 /api 代理。
+    // 后端服务由各应用自己在 vite.config 里以中间层方式同源挂载（web 用 Hono），
+    // 共享层不再维护独立端口或 /api 代理。
     if (isEnvEnabled(envConfig.VITE_ARCHIVER))
       plugins.push(createArchiverPlugin());
     if (isEnvEnabled(envConfig.VITE_PWA))

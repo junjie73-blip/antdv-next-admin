@@ -53,15 +53,15 @@ export type WritableCpKind = Exclude<Kind, 'trace'>;
 
 /** 字面量路径表：接口对账工具按字符串静态扫描，不能用模板拼路径 */
 const LIST_PATH: Record<Kind, string> = {
-  context: '/ai/control-plane/context/list',
-  provider: '/ai/control-plane/provider/list',
-  prompt: '/ai/control-plane/prompt/list',
-  trace: '/ai/control-plane/trace/list',
+  context: '/ai/control-plane/context',
+  provider: '/ai/control-plane/provider',
+  prompt: '/ai/control-plane/prompt',
+  trace: '/ai/control-plane/trace',
 };
 const SAVE_PATH: Record<WritableCpKind, string> = {
-  context: '/ai/control-plane/context/save',
-  provider: '/ai/control-plane/provider/save',
-  prompt: '/ai/control-plane/prompt/save',
+  context: '/ai/control-plane/context',
+  provider: '/ai/control-plane/provider',
+  prompt: '/ai/control-plane/prompt',
 };
 const DELETE_PATH: Record<WritableCpKind, (id: number) => string> = {
   context: (id) => `/ai/control-plane/context/${id}`,

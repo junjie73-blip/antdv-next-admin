@@ -40,7 +40,7 @@ const { artworkUrl, errorMessageKey, lock, locked, mode, submitPassword } =
 /**
  * 头像下拉是"个人中心"唯一的入口。
  *
- * 菜单里的「个人中心」已经标成 hidden（见 `apps/backend-mock/server/api/menus.get.ts`），
+ * 菜单里的「个人中心」已经标成 hidden（见 `apps/web/server/api/menus.get.ts`），
  * 导航不再占一格，但抽屉里要能直达两个页面，所以这里按 tab 分别给项：
  * `profile` → 个人主页，`settings` → 账户设置，都由 AccountDrawer 承载。
  *

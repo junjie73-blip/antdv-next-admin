@@ -5,7 +5,7 @@
 ::: tip 先记住三件事
 
 1. **编辑器页的两个 Tab 是两套实现**，不是同一个组件的两种模式：Markdown Tab 是示例页手写的 `textarea` + 渲染器，富文本 Tab 才是组件库的 `MarkdownEditor`（tiptap）。
-2. **所有"上传成功"都是 mock 假成功**。返回的内联 SVG data URL 是占位图，不是你选的文件；不落盘、不存字节。
+2. **所有"上传成功"都是演示接口的假成功**。返回的内联 SVG data URL 是占位图，不是你选的文件；不落盘、不存字节。
 3. **大文件卡片不发任何请求**，进度是本地切片算出来的。真实分片 / 秒传需要真后端。
 
 :::
@@ -84,7 +84,7 @@
 
 ### 编辑器内置上传打到哪
 
-工具栏「上传图片 / 上传视频」走 `uploadFile`，默认地址 `/upload/file`，经请求层拼上 `VITE_APP_BASE_API=/api`，实际请求 **`POST /api/upload/file`**。mock 端由 catch-all 变体 handler 接住，返回内联 SVG data URL；组件侧只校验响应里有没有 `url`。
+工具栏「上传图片 / 上传视频」走 `uploadFile`，默认地址 `/upload/file`，经请求层拼上 `VITE_APP_BASE_API=/api`，实际请求 **`POST /api/upload/file`**。后端服务由 catch-all 变体 handler 接住，返回内联 SVG data URL；组件侧只校验响应里有没有 `url`。
 
 ---
 
@@ -94,28 +94,28 @@
 
 | 卡片 | 实现 | 后端 |
 | --- | --- | --- |
-| 基础上传 | `uploadRequest('')` + `:drag="true"` | mock 假成功 |
-| 图片墙 | `uploadRequest('image')`，jpg/png/gif、`maxCount: 8`、单张 <2MB | mock 假成功 |
-| 头像上传（通用 Upload） | `uploadRequest('avatar')`，图片、<5MB | mock 假成功 |
-| 自定义上传按钮 | `uploadRequest('custom')` + `:drag="true"` | mock 假成功 |
+| 基础上传 | `uploadRequest('')` + `:drag="true"` | 演示接口返回成功 |
+| 图片墙 | `uploadRequest('image')`，jpg/png/gif、`maxCount: 8`、单张 <2MB | 演示接口返回成功 |
+| 头像上传（通用 Upload） | `uploadRequest('avatar')`，图片、<5MB | 演示接口返回成功 |
+| 自定义上传按钮 | `uploadRequest('custom')` + `:drag="true"` | 演示接口返回成功 |
 | 上传状态展示 | 三条**写死的**文件记录演示 uploading/error/done | 无 |
-| 上传前校验 | 白名单 + 10MB，`uploadRequest('validate')` | mock 假成功 |
-| 手动上传 | `:auto-upload="false"` + 实例 `upload()`，`uploadRequest('manual')` | mock 假成功 |
+| 上传前校验 | 白名单 + 10MB，`uploadRequest('validate')` | 演示接口返回成功 |
+| 手动上传 | `:auto-upload="false"` + 实例 `upload()`，`uploadRequest('manual')` | 演示接口返回成功 |
 | 头像上传（自研） | `AvatarUploader` 组件，见下文 | multipart `POST /upload/avatar` |
 | 大文件上传 | `useChunkUpload` 本地队列，见下文 | **不发任何请求** |
 
 ::: warning 进度与失败从哪来
 
-前七张卡片原先直连 `action="/api/upload"`（antd `a-upload` 自带的 XHR），进度来自浏览器 progress 事件，且**绕开项目 request 封装**（不带 token / 租户头）。现在统一换成 `customRequest` → `http`（ofetch → fetch），原因有两个：
+前七张卡片原先直连 `action="/api/upload"`（antd `a-upload` 自带的 XHR），进度来自浏览器 progress 事件，且**绕开项目 request 封装**（不带 token / 租户头）。现在统一换成 `customRequest` → `http`（ofetch → fetch），让请求走统一的 Bearer / CSRF / 401 刷新链路：
 
-- `/api` 只是 dev 前缀，生产构建里为空串，请求会打到不存在的 `/api/upload`；
-- 包内浏览器 mock 劫持的是 `globalThis.fetch`，XHR 会绕过它，静态部署下点一次上传就是一次 404。
+- `/api` 前缀 dev 与 prod 一致（`VITE_APP_BASE_API=/api`）；
+- dev 由 Hono dev server 插件与前端同端口应答 `/api/**`，prod 由 Node 服务同源应答，不需要任何浏览器内拦截。
 
 **代价**：`uploadRequest` 只在应答回来时补一次 `onProgress({ percent: 100 })`，进度是 0 → 100 一跳；「失败」变成请求被拦截器拒绝，而非非 2xx 状态码。
 
 :::
 
-「成功」仍全部来自 mock：dev 由 Nitro handler 应答，生产由 `apps/web/src/mock/dynamic.ts` 现造同构信封（`/upload` 与 `/upload/:variant` 故意不在 fixtures 里——multipart 抓不了，且返回值要求每次唯一）。两边 `data.url` 都是内联 SVG data URL。
+「成功」仍全部由后端服务应答：dev 由 Hono dev server 插件同端口提供，prod 由 Node 服务同源提供（handler 在 `apps/web/server/api/upload.post.ts` 与 `apps/web/server/api/upload/[variant].post.ts`）。`data.url` 是内联 SVG data URL。
 
 ::: tip 图片墙预览与拖拽排序
 
@@ -133,10 +133,10 @@
 
 `common-ui/src/components/chunk-upload/` 才是完整实现：`ChunkUpload.vue` + `useChunkUploader.ts` + `api.ts`。流程是 计算哈希 → `POST /upload/check` 秒传检查 → `GET /upload/check` 查已传分片 → 并发 `POST /upload/chunk`（带重试）→ `POST /upload/merge` → `GET /upload/merge/status` 轮询。
 
-::: danger 别指望它在 mock 上跑通
+::: danger 别指望它在演示后端上跑通
 
 1. `ChunkUpload` / `Upload` 包装器**没有任何示例页引用**，九张卡片一个都没用；想用得自己引。
-2. mock 只有两个 POST handler，`GET /upload/check`、`GET /upload/merge/status` **没有 handler**。
+2. 后端服务只有两个 POST handler，`GET /upload/check`、`GET /upload/merge/status` **没有 handler**。
 3. 变体 handler 返回的 `data` 里没有秒传所需的 `hit`、合并所需的 `taskId` / `status`——即便挂起来，秒传永不命中、断点续传直接失败、合并轮询拿不到状态。
 
 真实分片 / 秒传需要真后端，示例环境给不了这条链路跑通的证据。
@@ -171,7 +171,7 @@ props：`modelValue` / `maxSizeMb(5)` / `outputSize(256)` / `round(true)` / `siz
 - [组件示例总览](/components/)
 - [表格](/components/table) · [表单](/components/form)
 - [请求](/guide/essentials/request) —— `/api` 前缀、超时与拦截器
-- [Mock](/guide/essentials/mock) —— 假成功信封与变体 handler 的由来
+- [后端服务](/guide/essentials/backend) —— 演示成功信封与变体 handler 的由来
 
 ---
 
@@ -187,8 +187,7 @@ props：`modelValue` / `maxSizeMb(5)` / `outputSize(256)` / `round(true)` / `siz
 | `AvatarUploader` | `packages/core/ui-kit/common-ui/src/components/avatar-uploader/AvatarUploader.vue` |
 | `ChunkUpload` | `packages/core/ui-kit/common-ui/src/components/chunk-upload/` |
 | `useChunkUpload` | `packages/core/hooks/src/use-chunk-upload.ts` |
-| mock handler | `apps/backend-mock/server/api/upload.post.ts`、`upload/[variant].post.ts`、`server/utils/upload.ts` |
-| 生产 mock 信封 | `apps/web/src/mock/dynamic.ts` |
-| 菜单节点 | `apps/backend-mock/server/api/menus.get.ts` |
+| 上传 handler | `apps/web/server/api/upload.post.ts`、`upload/[variant].post.ts`、`server/utils/upload.ts` |
+| 菜单节点 | `apps/web/server/api/menus.get.ts` |
 
 </details>

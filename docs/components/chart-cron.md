@@ -1,6 +1,6 @@
 # 图表与 Cron
 
-本页覆盖两个示例路由：`/components/chart`（菜单「图表」，`apps/backend-mock/server/api/menus.get.ts:305-310`）与 `/components/cron`（菜单「Cron 表达式」，`menus.get.ts:299-304`）。
+本页覆盖两个示例路由：`/components/chart`（菜单「图表」，`apps/web/server/api/menus.get.ts:305-310`）与 `/components/cron`（菜单「Cron 表达式」，`menus.get.ts:299-304`）。
 
 ## 图表：`/components/chart`
 

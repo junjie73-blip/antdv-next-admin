@@ -10,7 +10,7 @@
 
 ::: tip
 
-兜底页不该进标签页 `/error/403`、`/error/404` 根本不是菜单项——后端菜单种子（`apps/backend-mock/server/api/menus.get.ts`）里没有任何 `/error` 条目，三张错误页只是约定路由文件（`apps/web/src/views/error/403.vue` 等）。它们靠 `WHITE_LIST` 里的显式路径放行匿名访问（`apps/web/src/config/constants.ts:9-11`），靠内置 path 名单豁免菜单裁剪（`packages/utils/src/menu.ts:96-103`），又因为"不在菜单里、也没有 `meta.title`"被标签页登记逻辑跳过（`packages/layouts/src/hooks/use-tabs.ts:101-102`）——用户点开一次错误页不会在标签栏留一枚"404"。全站巡检判断"落到兜底页"靠的是地址（`toHaveURL(/#\/error\/404/)`），不是标签激活状态。
+兜底页不该进标签页 `/error/403`、`/error/404` 根本不是菜单项——后端菜单种子（`apps/web/server/api/menus.get.ts`）里没有任何 `/error` 条目，三张错误页只是约定路由文件（`apps/web/src/views/error/403.vue` 等）。它们靠 `WHITE_LIST` 里的显式路径放行匿名访问（`apps/web/src/config/constants.ts:9-11`），靠内置 path 名单豁免菜单裁剪（`packages/utils/src/menu.ts:96-103`），又因为"不在菜单里、也没有 `meta.title`"被标签页登记逻辑跳过（`packages/layouts/src/hooks/use-tabs.ts:101-102`）——用户点开一次错误页不会在标签栏留一枚"404"。全站巡检判断"落到兜底页"靠的是地址（`toHaveURL(/#\/error\/404/)`），不是标签激活状态。
 
 :::
 

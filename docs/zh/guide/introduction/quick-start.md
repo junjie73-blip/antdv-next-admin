@@ -23,30 +23,34 @@ corepack prepare pnpm@10.12.4 --activate
 
 ```bash
 pnpm install          # 装依赖 + 触发 stub
-pnpm dev:web          # 只起管理后台（apps/web）
+pnpm dev:web          # 只起管理后台（apps/web，含同端口后端服务）
 ```
 
-打开 `http://localhost:6080`，用 mock 账号登录：
+打开 `http://localhost:6080`，用后端服务的演示账号登录：
 
 | 用户名  | 密码       |
 | ------- | ---------- |
 | `admin` | `admin123` |
 
-`pnpm dev:web` 一条命令就够了，因为它同时拉起两件事：
+`pnpm dev:web` 一条命令就够了：官方 Hono dev server 插件与 Vite dev server 同进程、同端口，前端和接口一起提供。
 
 ```
-apps/web dev server ──── 6080 ─  前端（Vite 8 + Vue 3 + antdv-next 1.6）
-        │
-        └─ 进程内 Nitro Mock ── 5320 ─  /api/**，21 个菜单页 + 登录 + 上传都有数据
+apps/web dev server ──── 6080 ─  同源
+   ├── Vite 负责页面模块与 HMR（Vite 8 + Vue 3 + antdv-next 1.6）
+   └── Hono dev server 插件负责 /api/** 与 /_ws（源码在 apps/web/server）
+       接口覆盖 21 个菜单页 + 登录 + 上传
 ```
 
-端口不是写死的：`apps/web/.env.development` 里 `VITE_PORT=6080`、`VITE_MOCK_SERVER=http://localhost:5320`，dev server 再把 `/api` 代理过去。所以**不需要单独准备后端**。
+端口默认是 6080（`apps/web/.env.development` 的 `VITE_PORT`），dev 时 `/api/**` 由同端口的后端服务应答，无需独立端口或反向代理。所以**不需要单独准备后端**。
 
 其他常用脚本：
 
 ```bash
-pnpm dev              # turbo-run dev，web + mock 一起
+pnpm dev              # turbo-run dev，启动 web（含同端口后端服务）
+pnpm server           # 单独启动 dev 后端服务，与 web dev 同端口
 pnpm build            # turbo build，按依赖图构建全部包
+pnpm server:build     # 构建生产 Hono 服务（.hono/server.mjs）
+pnpm server:start     # 启动生产 Node 服务，同源提供页面与接口
 pnpm preview          # 预览构建产物
 pnpm test:unit        # 全仓单测（turbo；24 个子包声明了 test:unit）
 pnpm test:e2e         # Playwright（会自己起 dev server）
@@ -78,8 +82,7 @@ pnpm --filter @antdv/shared build   # 或直接 pnpm build
 
 ```
 apps/
-  web/              # 管理后台（@antdv/web）
-  backend-mock/     # Nitro Mock（@antdv/backend-mock）
+  web/              # 管理后台（@antdv/web），后端服务源码在 apps/web/server/
   docs/             # 本站点（@antdv/docs，独立部署）
 packages/           # 9 个运行时子包：shared / preferences / composables / ui /
                     # layouts / router / directives / styles / types

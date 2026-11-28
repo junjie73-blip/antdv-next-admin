@@ -18,10 +18,12 @@ pnpm dev:web          # pnpm --filter @antdv/web run dev (vite; port from VITE_P
 pnpm preview          # turbo-run preview
 ```
 
-The mock server needs no separate start: with `VITE_MOCK=true` (default in `.env.development`) the embedded `vite:mock-server` plugin boots Nitro on port 5320. To run it standalone:
+There is no separate backend process in dev: the `hono-dev-server` plugin serves `/api/**` and `/_ws` on the same Vite dev server port (6080 by default). To run the backend in dev mode on its own, or to build and launch the production service:
 
 ```bash
-pnpm --filter @antdv/backend-mock dev     # nitro dev
+pnpm server           # Hono dev — backend only
+pnpm server:build     # esbuild bundle → .hono/server.mjs
+pnpm server:start     # node .hono/server.mjs — static frontend + API on one origin
 ```
 
 ## Build
@@ -38,7 +40,7 @@ Bundle analysis is an env switch, not `build:analyze` The root `build:analyze` s
 
 :::
 
-The turbo graph (`turbo.json`): `build / dev / type-check / test:unit / test:e2e` all `dependsOn ^build`; `dev / test:e2e / clean` skip caching; `build` outputs cover `dist / .output / .nitro / .vitepress/dist`. After editing `packages/*`, the browser still reads the sub-package `dist` — if turbo's cache mis-times, you get "changed nothing happened"; restarting dev is a fixed step in the checklist at the end of [Testing](/en/guide/project/testing).
+The turbo graph (`turbo.json`): `build / dev / type-check / test:unit / test:e2e` all `dependsOn ^build`; `dev / test:e2e / clean` skip caching; `build` outputs cover `dist / .hono / .vitepress/dist`. After editing `packages/*`, the browser still reads the sub-package `dist` — if turbo's cache mis-times, you get "changed nothing happened"; restarting dev is a fixed step in the checklist at the end of [Testing](/en/guide/project/testing).
 
 ## Quality gates
 

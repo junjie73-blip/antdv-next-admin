@@ -21,7 +21,7 @@ The login page no longer uses antd Form: `index.vue:7` imports `Rule` from `@ant
 Pitfalls that are baked into the code with reasons:
 
 - **Never hardcode `/dashboard` as the post-login target.** It is a menu directory node with no page component of its own — jumping there gives "chrome everywhere, blank content area". The guard has a safety net too: `resolveDirectory` maps a directory to its first visible leaf (`router/guards/index.ts`).
-- **The demo account is `admin / admin123`.** The account table lives in `apps/backend-mock/server/utils/accounts.ts` (both `authenticate` and `issueToken` come from there); tokens look like `mock_token_<username>_<timestamp>`, and the hint is shown under the form.
+- **The demo account is `admin / admin123`.** The account table lives in `apps/web/server/utils/accounts.ts` (both `authenticate` and `issueToken` come from there); tokens look like `token_<username>_<timestamp>`, and the hint is shown under the form.
 - **The mobile-login tab is not wired to the backend.** `handleLogin` calls `userStore.login(username, password)` regardless of mode, and "send code" only shows a message; the `remember` checkbox is never consumed either. All three need real endpoints when you connect an actual backend.
 - If encryption fails, the token is **stored in plaintext** with a `console.warn` (the try/catch that wraps the `setToken` call inside `login()`, `user.ts:135-145`) — a crypto hiccup never locks a user out. Note that `setToken` itself (`user.ts:56-61`) has no fallback branch: it just lets the failure propagate, and the plaintext recovery lives in `login()`.
 
@@ -46,7 +46,7 @@ Rules implemented in the request layer (`packages/request/src/fetcher.ts` + `exe
 
 ::: warning
 
-The mock backend has no `/auth/refresh` `backend-mock/server/api/auth/` contains only `login` / `logout` / `user-info`, and the login response issues no refresh token. So in the demo environment a 401 simply ends in `forceLogout`. The refresh path is designed around `REFRESH_TOKEN_KEY` (`config/constants.ts`) and only becomes live against a real backend.
+The backend has no `/auth/refresh` `apps/web/server/api/auth/` contains only `login` / `logout` / `user-info`, and the login response issues no refresh token. So in the demo environment a 401 simply ends in `forceLogout`. The refresh path is designed around `REFRESH_TOKEN_KEY` (`config/constants.ts`) and only becomes live once the backend issues refresh tokens.
 
 :::
 

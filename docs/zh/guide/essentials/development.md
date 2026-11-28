@@ -8,18 +8,18 @@
 | --- | --- | --- |
 | `VITE_NAMESPACE` | `.env` | 缓存 key / localStorage 的命名空间前缀 |
 | `VITE_APP_TITLE` | `.env` | 标题与 app-loading 文案 |
-| `VITE_MOCK` | 三份都有 | dev 打开、生产关掉；关掉时 `/api` 不再代理到 Nitro |
 | `VITE_MICRO_APP` | `.env` | 微前端开关，**默认关**（见下） |
 | `VITE_WS_URL` | `.env` | 顶栏实时通知的 WebSocket 地址，留空 = 不连接 |
 | `VITE_PORT` | 模式文件 | dev 6080 / prod 9080 |
 | `VITE_APP_BASE_API` | `.env.development` | 接口前缀（`/api`），代码里不要写死完整域名 |
-| `VITE_MOCK_SERVER` | `.env.development` | Nitro mock 地址（`http://localhost:5320`） |
 | `VITE_INJECT_APP_LOADING` | 模式文件 | 首屏 app-loading 注入 |
 | `VITE_DEVTOOLS` | `.env.development` | vue devtools |
 | `VITE_PWA` | `.env.production` | 生成 manifest + service worker |
 | `VITE_COMPRESS` / `VITE_ARCHIVER` | `.env.production` | gzip 产物 / 打 zip 包 |
 | `VITE_VISUALIZER` | `.env.production` | 产物体积分析 |
 | `VITE_CACHE_ENCRYPT_KEY` | `.env.production` | 本地缓存加密密钥（SM4，必须 32 字符） |
+
+后端服务由官方 Hono dev server 插件在 dev 时与 Vite dev server 同端口（默认 6080）提供 `/api/**` 与 `/_ws`，配置在 `apps/web/server/app.ts`、源码在 `apps/web/server/`；生产用 `pnpm server:build` + `pnpm server:start` 同源提供页面与接口，SQLite 数据文件可用 `DB_FILE` 指定。环境变量由 `APP_ENV`（优先）/ `NODE_ENV` 判定，详见[后端服务（Hono）](/zh/guide/essentials/backend)。
 
 ::: warning
 
@@ -30,7 +30,7 @@
 ::: warning 两个默认关掉的开关是有原因的
 
 - `VITE_MICRO_APP=false`：子应用要真的跑在注册表配的端口上（`src/config/micro-app.ts`），否则「微前端」菜单页会去连不通的地址。
-- `VITE_WS_URL=`（空）：Nitro mock 没有 `/ws` 处理器，而重连是**无限**的 —— 在没有后端的情况下发起连接，只会把控制台和端到端用例淹掉。接真实后端时填完整地址（如 `ws://localhost:8080/ws`），token 由前端自动附加。
+- `VITE_WS_URL=`（空）：当前后端服务的 WebSocket 端点在 `/_ws`（同源），不靠这个变量；而重连是**无限**的 —— 在没有服务的情况下发起连接，只会把控制台和端到端用例淹掉。需要指向独立的通知服务时填完整地址（如 `ws://localhost:8080/ws`），token 由前端自动附加。
 
 `VITE_DEV_POLLING` 也在 `.env.development` 里注释着：仓库放在映射盘（本机是 `J:`）时 inotify 事件不送达，看起来该开。实测**开了也救不回来** —— 配置确实拿到了 `server.watch.usePolling`，用 chokidar 直接轮询同目录能收到 change，但 dev server 的模块图始终不失效（旧模块一直服务到重启）。白烧 CPU 换不到 HMR，所以保持注释，改完共享包按 [快速开始](/zh/guide/introduction/quick-start#_3-改了共享包却没生效) 的流程重新构建 + 重启。
 
@@ -53,7 +53,7 @@ pnpm check           # circular + dep + type + builds + cspell 五件套
 pnpm publint         # 子包产物是否可发布
 ```
 
-`check:type` 目前**存量 253 条错误**（`api/mock.ts`、`security/dashboard/**`、`form/validation` 等；原先排在最前面的应用侧 `components/business/**` 已随迁移进了 UI 包）。CI 里它以"继续但不阻断"的方式跑，理由与收敛计划见 [CI 与部署](/zh/guide/essentials/deploy#type-check-为什么先设成非阻断)。
+`check:type` 目前**存量 253 条错误**（`security/dashboard/**`、`form/validation` 等；原先排在最前面的应用侧 `components/business/**` 已随迁移进了 UI 包）。CI 里它以"继续但不阻断"的方式跑，理由与收敛计划见 [CI 与部署](/zh/guide/essentials/deploy#type-check-为什么先设成非阻断)。
 
 ## 子包统一构建标准
 

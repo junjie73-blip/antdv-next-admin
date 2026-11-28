@@ -27,8 +27,7 @@ const NO_BUILD_PACKAGES = new Map([
 const SCOPES = ['packages', 'internal', 'scripts', 'apps', 'docs'];
 /** 生成物与缓存目录里的 package.json 不是 workspace 成员 */
 const SKIPPED = new Set([
-  '.nitro',
-  '.output',
+  '.hono',
   '.vitepress',
   'dist',
   'node_modules',

@@ -44,7 +44,7 @@ import { useWebSocket } from '@antdv/composables/websocket';
 | `dayjs` | `dayjs`（`src/utils/dayjs.ts:136`）、`setTimezone`（`:62`）、`nowTz`（`:116`） | `stores/modules/app.ts:7,130`、`layouts/widgets/WidgetTimezone.vue:8`、`composables/web/useLocale.ts:4` | 有 |
 | `domUtils` | `getBoundingClientRect`（`src/utils/domUtils.ts:14`）、`getViewportOffset`（`:89`）、`useRafThrottle`（`:187`） | **无调用点** | 有 |
 | `download` | `saveBlob`（`src/utils/download.ts:159`）、`downloadFile`（`:248`）、`downloadWithAuth`（`:416`）、`downloadMultiple`（`:552`） | **无调用点** | 无 |
-| `env` | `configureSharedEnv`（`src/utils/env.ts:32`）、`isEnvEnabled`（`:86`）、`getCachePrefix`（`:72`） | `bootstrap/env.ts:1`、`mock/activate.ts:1`、`config/micro-app.ts:3` | 有 |
+| `env` | `configureSharedEnv`（`src/utils/env.ts:32`）、`isEnvEnabled`（`:86`）、`getCachePrefix`（`:72`） | `bootstrap/env.ts:1`、`config/micro-app.ts:3` | 有 |
 | `event` | `eventBus` / `createEventBus`（`src/utils/event/bus.ts:45,5`）、`addResizeListener`（`src/utils/event/resize.ts:71`）、`useResizeListener`（`:151`） | `utils/ws.ts:4,118`、`layouts/components/LayoutHeader.vue:8` | 有（bus + `triggerWindowResize`） |
 | `excel` | `exportToExcel`（`src/utils/excel.ts:40`） | `views/system/role/index.vue:8` 等 5 个列表页 | 无 |
 | `file-category` | `getExt`（`src/utils/file-category.ts:15`）、`getFileCategory`（`:98`） | **无调用点** | 有 |

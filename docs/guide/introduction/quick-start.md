@@ -26,26 +26,27 @@ pnpm install          # 装依赖 + 触发 stub
 pnpm dev:web          # 只起管理后台（apps/web）
 ```
 
-打开 `http://localhost:6080`，用 mock 账号登录：
+打开 `http://localhost:6080`，用演示账号登录：
 
 | 用户名  | 密码       |
 | ------- | ---------- |
 | `admin` | `admin123` |
 
-`pnpm dev:web` 一条命令就够了，因为它同时拉起两件事：
+`pnpm dev:web` 一条命令就够了：Vite dev server 用内置 `hono-dev-server` 插件在同一个端口（6080）同时提供页面与接口。
 
 ```
 apps/web dev server ──── 6080 ─  前端（Vite 8 + Vue 3 + antdv-next 1.6）
         │
-        └─ 进程内 Nitro Mock ── 5320 ─  /api/**，登录、上传与菜单树里 50 条 path 都有数据
+        └─ Hono dev server 插件 ───── 同端口 ─  /api/** 与 /_ws（源码在 apps/web/server），
+                                  登录、上传与菜单树里 50 条 path 都有数据
 ```
 
-mock 不是"另一个进程"：`apps/web/.env.development:18` 的 `VITE_MOCK=true` 让 vite 装配时挂上 `viteNitroMockPlugin`（`internal/vite-config/src/plugins/index.ts:149-154`），在同一个 Node 进程里 `createDevServer().listen(5320)`。端口不是写死的：同文件 `VITE_PORT=6080`、`VITE_MOCK_SERVER=http://localhost:5320`（`:1`、`:20`），dev server 再把 `/api` 代理过去。所以**不需要单独准备后端**。
+后端不再是"另一个进程"：dev 由内置 `hono-dev-server` 插件与前端共用同一个 Vite dev server，`/api/**` 与 `/_ws` 在同端口应答，源码在 `apps/web/server/`，没有独立端口、没有代理，也**不需要单独准备后端**。端口由 `apps/web/.env.development` 的 `VITE_PORT=6080` 决定。生产环境用 `pnpm server:build` 构建 Hono 服务、`pnpm server:start` 启动，由 Node 服务同源提供静态页面与接口。
 
 其他常用脚本：
 
 ```bash
-pnpm dev              # turbo-run dev：交互式挑一个包跑它的 dev 脚本（不是"web+mock 一起"）
+pnpm dev              # turbo-run dev：交互式挑一个包跑它的 dev 脚本（不是"web+后端一起"）
 pnpm build            # turbo build，按依赖图构建全部包
 pnpm preview          # 预览构建产物
 pnpm test:unit        # 全仓单测（turbo；24 个子包声明了 test:unit）
@@ -82,8 +83,7 @@ pnpm --filter @antdv/shared build   # 或直接 pnpm build
 
 ```
 apps/
-  web/              # 管理后台（@antdv/web）
-  backend-mock/     # Nitro Mock（@antdv/backend-mock）
+  web/              # 管理后台（@antdv/web），内置 Hono 后端服务（源码在 server/）
 packages/           # 21 个运行时子包，三层放：
   core/base/        #   design / icons / shared / types
   core/             #   hooks / preferences

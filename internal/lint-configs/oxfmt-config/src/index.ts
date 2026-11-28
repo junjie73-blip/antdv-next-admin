@@ -1,3 +1,4 @@
+import { tanstackConfig as tanstackOxfmtConfig } from '@tanstack/oxfmt-config';
 import { defineConfig as defineOxfmtConfig } from 'oxfmt';
 
 type OxfmtConfig = Parameters<typeof defineOxfmtConfig>[0];
@@ -5,8 +6,13 @@ type OxfmtConfig = Parameters<typeof defineOxfmtConfig>[0];
 /**
  * oxfmt 配置文件，详见下方链接
  * https://oxc.rs/docs/guide/usage/formatter/config-file-reference.html
+ *
+ * 以 `@tanstack/oxfmt-config` 的推荐配置作为底座，再用本仓刻意不同的口径覆盖：
+ * 本仓要分号（`semi: true`）、关闭 oxfmt 的 import 排序（交给 eslint-plugin-perfectionist），
+ * 这两项与 tanstack 默认值相反，因此必须放在展开之后。其余选项沿用 tanstack 标准。
  */
 const oxfmtConfig: OxfmtConfig = defineOxfmtConfig({
+  ...tanstackOxfmtConfig,
   /**
    * 单行长度 oxfmt，适配 prettier 的 80
    * Default：100

@@ -37,10 +37,10 @@ import { http } from '~/composables';
  * 两个非改不可的理由：
  * 1. 组件默认提交的 `/api/...` 是硬编码前缀，可前缀只在 `.env.development` 里配
  *    （`VITE_APP_BASE_API`），生产构建拿不到它，产物里发出去的就是 `/api/upload`；
- * 2. 包内浏览器 mock 劫持的是 `globalThis.fetch`，XHR 从它旁边绕过去 ——
+ * 2. 上传使用 XHR 通道，与 fetch 请求分离 ——
  *    生产部署没有 Node 后端，点一次上传就是一次货真价实的 404。
  *
- * 换成 `customRequest` 后，dev（vite proxy → Nitro）与生产（浏览器内 mock）
+ * 换成 `customRequest` 后，dev 与生产（同源后端服务）
  * 打到的是同一个接口、同一种信封，`file.response.data.url` 两边都拿得到。
  */
 function uploadRequest(variant: string) {
@@ -892,7 +892,7 @@ function handlePreviewOpenChange(value: boolean) {
         <code class="font-mono text-xs">AvatarUploader</code>
         组件，选择图片后可 1:1 裁剪，确认后以 multipart 发到
         <code class="font-mono text-xs">POST /upload/avatar</code>
-        上传并回填地址（示例返回一张内联 SVG 占位图，mock 不落盘）。
+        上传并回填地址（示例返回一张内联 SVG 占位图，占位图不落盘）。
       </div>
       <div :class="inhouseAvatarRowClassName">
         <AvatarUploader

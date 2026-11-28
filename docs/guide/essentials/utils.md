@@ -55,7 +55,7 @@ import { menuKeyOf } from '@antdv/utils/menu';
 | `utils/dayjs` | `dayjs`（`src/utils/dayjs.ts:136`）、`setTimezone`（`:62`）、`nowTz`（`:116`） | `packages/stores/src/app.ts:8`、`packages/layouts/src/widgets/timezone/index.vue:12`、`packages/core/hooks/src/use-locale.ts:4`（8 个文件） | 有 |
 | `utils/domUtils` | `getBoundingClientRect`（`src/utils/domUtils.ts:14`）、`getViewportOffset`（`:89`）、`useRafThrottle`（`:187`） | **无调用点** | 有 |
 | `utils/download` | `saveBlob`（`src/utils/download.ts:159`）、`downloadFile`（`:248`）、`downloadWithAuth`（`:416`）、`downloadMultiple`（`:552`） | **无调用点**（下载走 `@antdv/request` 的响应处理） | 无 |
-| `utils/env` | `configureSharedEnv`（`src/utils/env.ts:32`）、`isEnvEnabled`（`:88`）、`getCachePrefix`（`:74`） | `apps/web/src/bootstrap/env.ts:1`、`apps/web/src/mock/activate.ts`、`apps/web/src/config/micro-app.ts`（8 个文件） | 有 |
+| `utils/env` | `configureSharedEnv`（`src/utils/env.ts:32`）、`isEnvEnabled`（`:88`）、`getCachePrefix`（`:74`） | `apps/web/src/bootstrap/env.ts:1`、`apps/web/src/config/micro-app.ts`（7 个文件） | 有 |
 | `utils/event` | `eventBus` / `createEventBus`（`src/utils/event/bus.ts:45,5`）、`addResizeListener`（`src/utils/event/resize.ts:71`）、`useResizeListener`（`:151`） | `apps/web/src/utils/ws.ts:6`、`packages/layouts/src/basic/layout.vue:11`（根 barrel） | 有 |
 | `utils/excel` | `exportToExcel`（`src/utils/excel.ts:42`） | `apps/web/src/utils/excel.ts:4`（薄壳再包一层 toast） | 无 |
 | `utils/file-category` | `getExt`（`src/utils/file-category.ts:15`）、`getFileCategory`（`:98`） | **无调用点** | 有 |

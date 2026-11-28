@@ -60,7 +60,7 @@ const statCardClassName = cn(
 const btnClassName = cn('h-auto', 'px-0.5!');
 const dividerClassName = cn('mx-0');
 
-// Mock 数据 — 消息通知
+// 消息通知
 const allData = ref<NoticeRecord[]>([]);
 const activeTabKey = ref<string>('all');
 const viewingNotice = ref<NoticeRecord | null>(null);

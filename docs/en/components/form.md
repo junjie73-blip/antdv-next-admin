@@ -288,5 +288,5 @@ To bring drag-and-drop form building back, the missing piece is not a registrati
 
 - [Component examples](/en/components/)
 - [Table](/en/components/table)
-- [Mock server (Nitro)](/en/guide/essentials/mock)
+- [Backend service (Hono)](/en/guide/essentials/backend)
 - [Internationalization](/en/guide/in-depth/internationalization) — the form module contains no i18n call at all (grepping the whole package for `useI18n` / `t(` returns zero hits): the automatic placeholder templates (`helper.ts:42-58`), the required and type messages (`helper.ts:185`, `rule-registry.ts:86-143`) and the default button captions (`helpers/buttons.ts:4-31`) are all hardcoded Chinese.

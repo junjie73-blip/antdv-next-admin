@@ -16,19 +16,19 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".output/**", ".nitro/**", ".vitepress/dist/**"]
+      "outputs": ["dist/**", ".hono/**", ".vitepress/dist/**"]
     },
     "@antdv/common-ui#build": {
       "dependsOn": ["@antdv/vite-config#build"],
-      "outputs": ["dist/**", ".output/**", ".nitro/**", ".vitepress/dist/**"]
+      "outputs": ["dist/**", ".hono/**", ".vitepress/dist/**"]
     },
     "@antdv/form-ui#build": {
       "dependsOn": ["@antdv/vite-config#build"],
-      "outputs": ["dist/**", ".output/**", ".nitro/**", ".vitepress/dist/**"]
+      "outputs": ["dist/**", ".hono/**", ".vitepress/dist/**"]
     },
     "@antdv/table-ui#build": {
       "dependsOn": ["@antdv/vite-config#build"],
-      "outputs": ["dist/**", ".output/**", ".nitro/**", ".vitepress/dist/**"]
+      "outputs": ["dist/**", ".hono/**", ".vitepress/dist/**"]
     },
     "dev": {
       "cache": false,

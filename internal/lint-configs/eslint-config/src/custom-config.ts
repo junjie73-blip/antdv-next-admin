@@ -98,9 +98,9 @@ const customConfig: Linter.Config[] = [
       ],
     },
   },
-  // 后端模拟代码，不需要太多规则
+  // 后端服务代码与文档，不需要太多规则
   {
-    files: ['apps/backend-mock/**/**', 'docs/**/**'],
+    files: ['apps/web/server/**/**', 'docs/**/**'],
     rules: {
       'no-console': 'off',
     },

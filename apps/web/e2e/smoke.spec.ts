@@ -14,7 +14,7 @@ import {
 /**
  * 冒烟链路：守卫 → 登录 → 布局外壳 → 菜单/标签页联动。
  *
- * 覆盖的是"架构拼装对不对"这一层：hash 路由、路由守卫、Nitro mock 接口、
+ * 覆盖的是"架构拼装对不对"这一层：hash 路由、路由守卫、Hono 后端接口、
  * 菜单 store、标签页 store、布局外壳，任何一环没接上这里就红。
  */
 test.describe('应用冒烟', () => {
@@ -36,7 +36,7 @@ test.describe('应用冒烟', () => {
     // 登录成功后由 HOME_PATH 常量决定落点，不是写死的 /dashboard（那是个没有组件的目录）
     await expectActivePath(page, HOME_PATH);
     await expect(page.locator('.tab-item').first()).toBeVisible();
-    // 菜单来自 Nitro 的 /menus，能渲染出条目说明前后端接通了
+    // 菜单来自 Hono 的 /api/menus，能渲染出条目说明前后端接通了
     // `[data-menu-root]` / `.menu-item` 是 `@antdv/menu-ui` 的契约（不是 antd 的 `[data-menu-root]`）
     await expect(
       page.locator('[data-menu-root] .menu-item').first(),

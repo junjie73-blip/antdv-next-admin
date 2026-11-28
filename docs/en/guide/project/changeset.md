@@ -7,7 +7,7 @@ In one sentence: **releases run on changesets (`pnpm changeset` → `pnpm versio
 | Key | Value | What it means here |
 | --- | --- | --- |
 | `changelog` | `@changesets/changelog-git` | CHANGELOG entries carry the short commit SHA and need no credentials (`changelog-github` looks each commit up on the GitHub API, and without `GITHUB_TOKEN` it aborts the whole `version` run) |
-| `fixed` | `[["@antdv/*", "@antdv/*"]]` | **lockstep versioning**: one minor bump and the whole `@antdv/*` family (including `@antdv/web` and `@antdv/backend-mock`) rises to the same number — the landing point being the **highest version currently in the group** plus the largest bump level of the round. This is the right call for this monorepo — internal deps are `workspace:*` and cross-package types (`@antdv/types`) desynchronize the moment versions diverge |
+| `fixed` | `[["@antdv/*", "@antdv/*"]]` | **lockstep versioning**: one minor bump and the whole `@antdv/*` family (including `@antdv/web` and `@antdv/docs`) rises to the same number — the landing point being the **highest version currently in the group** plus the largest bump level of the round. This is the right call for this monorepo — internal deps are `workspace:*` and cross-package types (`@antdv/types`) desynchronize the moment versions diverge |
 | `privatePackages` | `{ version: true, tag: true }` | `private: true` packages still bump and get tagged; they just aren't published to npm |
 | `baseBranch` | `main` | changesets diff against main to decide what changed |
 | `updateInternalDependencies` | `patch` | internal dependency ranges follow patch-level updates |

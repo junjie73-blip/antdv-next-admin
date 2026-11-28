@@ -1,7 +1,7 @@
 /**
  * Copilot 的 LLM Provider：实现 vue-llm 的 LLMProvider 契约。
  *
- * 当前后端是 mock，所以这里用「本地意图规则 + /ai/chat 回复」拼装流式 chunk，
+ * 这里用「本地意图规则 + /ai/chat 回复」拼装流式 chunk，
  * 让工具调用 / Generative UI 走真实链路。接真模型时只替换本文件，
  * useChat / 工具 / 组件契约都不动。
  */
@@ -64,11 +64,11 @@ function emitToolCall(
 
 export function createCopilotProvider(): LLMProvider {
   return {
-    id: 'antdv-copilot-mock',
+    id: 'antdv-copilot',
     supportsStreaming: true,
 
     validateConfig() {
-      // mock provider 不需要外部凭证
+      // 本地 provider 不需要外部凭证
     },
 
     async chat(request: ChatRequest): Promise<ChatStreamResult> {

@@ -42,6 +42,7 @@
     "globals": "catalog:",
     "tsdown": "catalog:",
     "vue-eslint-parser": "catalog:",
-    "yaml-eslint-parser": "catalog:"
+    "yaml-eslint-parser": "catalog:",
+    "@tanstack/eslint-config": "catalog:"
   }
 }

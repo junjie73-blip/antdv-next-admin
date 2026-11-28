@@ -61,7 +61,7 @@ iconifyOffline({
 
 | 设计 | 实现 | 为什么 |
 | --- | --- | --- |
-| 扫描范围含 mock | `SCAN_ROOTS = ['apps/backend-mock/server', 'apps/web/src', 'packages']`（`:37-41`） | 菜单图标是后端下发的，写错最多的是 `server/api/menus.get.ts`（54 处 `carbon:`）；只扫前端等于漏掉最大一处 |
+| 扫描范围含后端服务 | `SCAN_ROOTS = ['apps/web/server', 'apps/web/src', 'packages']`（`:37-41`） | 菜单图标是后端下发的，写错最多的是 `apps/web/server/api/menus.get.ts`（54 处 `carbon:`）；只扫前端等于漏掉最大一处 |
 | 只认整串字面量 | `LITERAL` 正则（`:48-49`），且要求引号包裹 | 注释散文里出现 `carbon:` 不算 |
 | 跳过 `*.test.ts` | `walk()`（`:70`） | 测试里的样例名不该被当真引用 |
 | 扫到 0 处引用视为失败 | `expect(checked).toBeGreaterThan(100)`（`:118`） | 路径或后缀写错时不能"绿灯通过" |
@@ -81,7 +81,7 @@ iconifyOffline({
 
 运行时消费的图标名有两处来源，都不在组件里写死：
 
-- **菜单数据**：`GET /menus` 每条的 `icon` 字段（mock 种子在 `apps/backend-mock/server/api/menus.get.ts`），归一化后进 `MenuConfig.icon`。侧栏/图标栏消费点 `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` 带兜底 `menu.icon || 'carbon:category'`。
+- **菜单数据**：`GET /menus` 每条的 `icon` 字段（种子在 `apps/web/server/api/menus.get.ts`），归一化后进 `MenuConfig.icon`。侧栏/图标栏消费点 `packages/core/ui-kit/layout-ui/src/components/layout-sidebar/nav-rail.vue:90` 带兜底 `menu.icon || 'carbon:category'`。
 - **路由 `meta.icon`**：约定路由或静态路由上写的字段，类型见 `packages/types/src/app-router.ts`；标签页与面包屑也读它（`packages/layouts/src/breadcrumb.ts`）。
 
 面包屑对空串的处理值得注意：`LayoutBreadcrumb.vue:81` 的注释说明为什么用 `''` 而不是 `undefined` ——`undefined` 会让 `<Icon :icon>` 报类型错，空串既让 `v-if` 为假又保持 `string`。

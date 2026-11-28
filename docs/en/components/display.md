@@ -12,7 +12,7 @@ This page covers six demo routes — `/components/description`, `/components/cou
 
 ## Why these six pages are all second-level menu entries
 
-`apps/backend-mock/server/api/menus.get.ts:166-181` is a comment block that states the hierarchy rules; use it together with the table below:
+`apps/web/server/api/menus.get.ts:166-181` is a comment block that states the hierarchy rules; use it together with the table below:
 
 | Rule | Source |
 | --- | --- |
@@ -164,7 +164,7 @@ Only endVal auto-replays The `watch` tracks `props.endVal` (`:97-105`) — chang
 
 ::: warning
 
-This section has no component to document There is **no `RelativeTime` component** anywhere in the repository (the app-side `apps/web/src/components/` directory is now empty), and no import or usage of it. The menu entry is called "相对时间" (relative time) (`apps/backend-mock/server/api/menus.get.ts:276-281`), but the page is built as **a timeline plus absolute timestamps**:
+This section has no component to document There is **no `RelativeTime` component** anywhere in the repository (the app-side `apps/web/src/components/` directory is now empty), and no import or usage of it. The menu entry is called "相对时间" (relative time) (`apps/web/server/api/menus.get.ts:276-281`), but the page is built as **a timeline plus absolute timestamps**:
 
 - The first card, "basic usage", prints `item.time` as the **raw ISO string** (`apps/web/src/views/components/relative-time/index.vue:96-108`, data at `:11-57`).
 - The second card, "custom colors and position", hardcodes date text (`:111-135`).

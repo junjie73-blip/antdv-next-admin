@@ -216,7 +216,7 @@ packages/core/ui-kit/common-ui/src/components/<kebab>/
 
 事件：`change: [TransferKey[], TransferDirection, TransferKey[]]`、`select: [TransferDirection, TransferKey[]]`；`TransferDirection = 'left' | 'right'`。
 
-**键的比较一律先转字符串**（`transferKey()`，`types.ts:12-15`）：mock 接口混用数字与字符串键，`Set` 直比会漏。所以 `targetKeys` 传 `[1, '2']` 是等价的，但反过来断言 `change` 的载荷类型时要按 `TransferKey` 收。
+**键的比较一律先转字符串**（`transferKey()`，`types.ts:12-15`）：后端接口中数字与字符串键混用，`Set` 直比会漏。所以 `targetKeys` 传 `[1, '2']` 是等价的，但反过来断言 `change` 的载荷类型时要按 `TransferKey` 收。
 
 真实用例：`apps/web/src/views/system/post/index.vue:14`（角色 ↔ 岗位分配）。
 
@@ -682,7 +682,7 @@ shadcn 那只 `Sonner.vue` 把 `rich-colors` 写死在 `v-bind` 之后、状态�
 
 :::
 
-剩下的字面命中分三类，都不是依赖：`packages/core/base/shared/src/cache/tokenCrypto.ts:13`、`:60` 里的 `'antdv-next-token-*'` 是历史缓存键（改了会让已登录用户掉线，属于刻意保留，边界守卫也不拦字符串）；守卫测试（`gallery-api-usage.spec.ts:122` 的合并正则、`packages/core/base/icons/__tests__/icons.test.ts:30-32`、`packages/core/base/design/__tests__/design.test.ts:462`、`:587`、`packages/request/__tests__/structure.spec.ts:46`）把它当**反例**写死，是防止有人塞回去的保险丝；`internal/vite-config/__tests__/config.test.ts:133-137` 甚至留了一条 `/node_modules/antdv-next/es/button/index.js` 的断言，要求它落进兜底的 `vendor` 桶 —— 注释说明这是"防止有人把 antd 塞回构建又不补分组规则"。除此之外仓库里出现的 `antdv-next.com` 全是 mock 菜单的示例外链与测试 fixture，`antdv-next-admin` 是仓库名本身。
+剩下的字面命中分三类，都不是依赖：`packages/core/base/shared/src/cache/tokenCrypto.ts:13`、`:60` 里的 `'antdv-next-token-*'` 是历史缓存键（改了会让已登录用户掉线，属于刻意保留，边界守卫也不拦字符串）；守卫测试（`gallery-api-usage.spec.ts:122` 的合并正则、`packages/core/base/icons/__tests__/icons.test.ts:30-32`、`packages/core/base/design/__tests__/design.test.ts:462`、`:587`、`packages/request/__tests__/structure.spec.ts:46`）把它当**反例**写死，是防止有人塞回去的保险丝；`internal/vite-config/__tests__/config.test.ts:133-137` 甚至留了一条 `/node_modules/antdv-next/es/button/index.js` 的断言，要求它落进兜底的 `vendor` 桶 —— 注释说明这是"防止有人把 antd 塞回构建又不补分组规则"。除此之外仓库里出现的 `antdv-next.com` 全是菜单种子里的示例外链与测试 fixture，`antdv-next-admin` 是仓库名本身。
 
 ## 相关页面
 

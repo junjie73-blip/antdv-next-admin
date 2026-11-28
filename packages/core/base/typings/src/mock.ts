@@ -1,5 +1,5 @@
 /**
- * Mock 服务的共享契约：apps/backend-mock 的实现与 apps/web 的
+ * 后端服务的共享契约：apps/web/server 的实现与 apps/web 前端的
  * 「Mock 数据中心」面板都从这里取类型，避免两侧各写一份。
  */
 
@@ -112,7 +112,7 @@ export interface MockTemplatePreset {
   template: Record<string, unknown>;
 }
 
-/** 支持的方法集合，与 Nitro 的 handler method 命名对齐 */
+/** 支持的方法集合，与 HTTP 方法命名对齐 */
 export const MOCK_METHODS = [
   'DELETE',
   'GET',

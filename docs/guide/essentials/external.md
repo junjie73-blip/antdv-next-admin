@@ -254,7 +254,7 @@ return {
 
 ## 六、这些外部模块其实没人用了
 
-本节只做盘点，不动任何东西。判定口径：在 `apps/web/src`、`packages/**`、 `internal/**`、`apps/backend-mock` 里（`*.ts` / `*.vue` / `*.mts`，排除 `dist`）搜包名字符串，0 命中即"没有直接 import"。
+本节只做盘点，不动任何东西。判定口径：在 `apps/web/src`、`packages/**`、 `internal/**`、`apps/web` 里（`*.ts` / `*.vue` / `*.mts`，排除 `dist`）搜包名字符串，0 命中即"没有直接 import"。
 
 | 依赖 | 声明处（`apps/web/package.json`） | 状态 |
 | --- | --- | --- |

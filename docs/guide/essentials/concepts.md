@@ -6,7 +6,8 @@
 
 ```
 apps/web/          @antdv/web —— 管理后台本体，唯一会被浏览器执行的入口
-apps/backend-mock/ Nitro mock，dev 期在进程内拉起，接口与菜单种子数据都在这
+   └── server/     Hono 后端服务源码；dev 由官方 Hono dev server 插件同端口提供 /api/** 与 /_ws，
+                   prod 由 Node 服务同源提供；接口与菜单种子数据都在这
 docs/              VitePress 站点（@antdv/docs），与 apps 齐平，不参与应用构建
 packages/          21 个运行时子包：会被打进浏览器产物
 internal/          构建期工具：只在 Node 里跑，不进产物（vite-config / lint-configs / tsconfig / node-utils）

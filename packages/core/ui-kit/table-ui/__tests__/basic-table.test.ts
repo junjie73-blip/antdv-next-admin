@@ -179,6 +179,11 @@ describe('basicTable 基础渲染', () => {
     expect(first.classes()).toEqual(
       expect.arrayContaining(['group', 'bg-card']),
     );
+    // hover 底色必须是烘进 card 的不透明 color-mix（`--accent` 带 alpha 会穿透固定列）
+    expect(first.classes().join(' ')).toContain(
+      'hover:bg-[color-mix(in_srgb,hsl(var(--card))_94%,black)]',
+    );
+    expect(first.classes().join(' ')).not.toContain('hover:bg-accent');
     for (const cls of wrapper.findAll('.basic-table-head')) {
       // token 化后表头底色是 `bg-muted`（原先写死的 `bg-gray-50` 已废弃）
       expect(cls.classes()).toEqual(expect.arrayContaining(['bg-muted']));

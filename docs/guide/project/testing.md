@@ -43,8 +43,8 @@ E2E_HEADED=1 pnpm exec playwright test    # 本地调试弹窗跑
 
 配置里几个**不是默认值**的决定（`apps/web/playwright.config.ts`）：
 
-- **端口来自 vite 配置**（`VITE_PORT=6080`），不区分 dev / preview：preview 端口和 dev 不一致，而 mock 只挂在 dev 上，CI 也用 dev，少一半环境差异；已有服务在跑就直接复用（`reuseExistingServer: true`），所以本地起着的 dev 不用关。
-- **`workers` 本地压到 3**：默认值（核数/2）× 3 个引擎会把本机打满 —— 被占满的不只是浏览器，还有那个同时扛着 Vite 按需编译和进程内 Nitro mock 的单 dev server 进程，结果是一堆 "纯超时"的假红。CI 串行（`workers: 1`，`retries: 2`）。
+- **端口来自 vite 配置**（`VITE_PORT=6080`），不区分 dev / preview：preview 端口和 dev 不一致，而后端接口只挂在 dev 的 dev server 上，CI 也用 dev，少一半环境差异；已有服务在跑就直接复用（`reuseExistingServer: true`），所以本地起着的 dev 不用关。
+- **`workers` 本地压到 3**：默认值（核数/2）× 3 个引擎会把本机打满 —— 被占满的不只是浏览器，还有那个同时扛着 Vite 按需编译和 Hono 后端接口的单 dev server 进程，结果是一堆 "纯超时"的假红。CI 串行（`workers: 1`，`retries: 2`）。
 - **WebKit 单独放宽计时**（`actionTimeout: 45s`、整条用例 `timeout: 240s`）：它在本机比另外两个引擎慢 3-5 倍。只放宽**墙钟**，各步的 `actionTimeout` 与 `expect` 超时一个没动 ——功能真坏了仍然立刻红。
 - **`baseURL` 是唯一外部地址来源**，用例里一律写相对路径（`/#/login`），换地址用 `E2E_BASE_URL` 覆盖，不改代码。
 - 报告：`list` + `html`（不自动打开浏览器）。失败现场在 `apps/web/test-results/<用例目录>/error-context.md`：错误详情 + 页面 aria 快照 + 代码片段，先读它再猜。

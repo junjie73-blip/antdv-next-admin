@@ -23,8 +23,10 @@ import {
  */
 export const features = tableFeatures({
   columnFilteringFeature,
-  columnResizingFeature,
+  // v9 官方迁移清单要求：columnResizingFeature 依赖 columnSizingFeature，
+  // 前置 feature 必须先注册，否则类型推断与列宽派生都可能拿不到依赖状态。
   columnSizingFeature,
+  columnResizingFeature,
   filteredRowModel: createFilteredRowModel(),
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),

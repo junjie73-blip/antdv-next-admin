@@ -1,3 +1,83 @@
+<!-- intent-skills:start -->
+# TanStack Intent - before editing files, run the matching guidance command.
+tanstackIntent:
+  - id: "@tanstack/devtools#devtools-app-setup"
+    run: "pnpm exec intent load @tanstack/devtools#devtools-app-setup"
+    for: "Install TanStack Devtools, pick framework adapter (React/Vue/Solid/Preact), register plugins via plugins prop, configure shell (position, hotkeys, theme, hideUntilHover, requireUrlFlag, eventBusConfig). TanStackDevtools component, defaultOpen, localStorage persistence."
+  - id: "@tanstack/devtools#devtools-marketplace"
+    run: "pnpm exec intent load @tanstack/devtools#devtools-marketplace"
+    for: "Publish plugin to npm and submit to TanStack Devtools Marketplace. PluginMetadata registry format, plugin-registry.ts, pluginImport (importName, type), requires (packageName, minVersion), framework tagging, multi-framework submissions, featured plugins."
+  - id: "@tanstack/devtools#devtools-plugin-panel"
+    run: "pnpm exec intent load @tanstack/devtools#devtools-plugin-panel"
+    for: "Build devtools panel components that display emitted event data. Listen via EventClient.on(), handle theme (light/dark), use @tanstack/devtools-ui components. Plugin registration (name, render, id, defaultOpen), lifecycle (mount, activate, destroy), max 3 active plugins. Two paths: Solid.js core with devtools-ui for multi-framework support, or framework-specific panels."
+  - id: "@tanstack/devtools#devtools-production"
+    run: "pnpm exec intent load @tanstack/devtools#devtools-production"
+    for: "Handle devtools in production vs development. removeDevtoolsOnBuild, devDependency vs regular dependency, conditional imports, NoOp plugin variants for tree-shaking, non-Vite production exclusion patterns."
+  - id: "@tanstack/devtools-event-client#devtools-bidirectional"
+    run: "pnpm exec intent load @tanstack/devtools-event-client#devtools-bidirectional"
+    for: "Two-way event patterns between devtools panel and application. App-to-devtools observation, devtools-to-app commands, time-travel debugging with snapshots and revert. structuredClone for snapshot safety, distinct event suffixes for observation vs commands, serializable payloads only."
+  - id: "@tanstack/devtools-event-client#devtools-event-client"
+    run: "pnpm exec intent load @tanstack/devtools-event-client#devtools-event-client"
+    for: "Create typed EventClient for a library. Define event maps with typed payloads, pluginId auto-prepend namespacing, emit()/on()/onAll()/onAllPluginEvents() API. Connection lifecycle (5 retries, 300ms), event queuing, enabled/disabled state, SSR fallbacks, singleton pattern. Unique pluginId requirement to avoid event collisions."
+  - id: "@tanstack/devtools-event-client#devtools-instrumentation"
+    run: "pnpm exec intent load @tanstack/devtools-event-client#devtools-instrumentation"
+    for: "Analyze library codebase for critical architecture and debugging points, add strategic event emissions. Identify middleware boundaries, state transitions, lifecycle hooks. Consolidate events (1 not 15), debounce high-frequency updates, DRY shared payload fields, guard emit() for production. Transparent server/client event bridging."
+  - id: "@tanstack/match-sorter-utils#fuzzy-ranking"
+    run: "pnpm exec intent load @tanstack/match-sorter-utils#fuzzy-ranking"
+    for: "Rank fuzzy matches with rankItem, filter with RankingInfo.passed, compare saved ranking metadata with compareItems, and configure rankings, thresholds, accessors, min/max bounds, or diacritics. Load for @tanstack/match-sorter-utils itself or fuzzy Table filterMeta wiring."
+  - id: "@tanstack/table-core#core"
+    run: "pnpm exec intent load @tanstack/table-core#core"
+    for: "Use TanStack Table v9 core architecture, stable data and columns, and inferred types. Route setup, missing APIs, row models, state, features, and framework-specific work."
+  - id: "@tanstack/table-core#custom-features"
+    run: "pnpm exec intent load @tanstack/table-core#custom-features"
+    for: "Implement a Table v9 plugin when built-ins and typed meta are insufficient. Covers FeatureMaps, runtime lifecycle hooks, prototypes, and a complete checked example."
+  - id: "@tanstack/table-core#migrate-v8-to-v9"
+    run: "pnpm exec intent load @tanstack/table-core#migrate-v8-to-v9"
+    for: "Audit and migrate Table v8 to v9. Inventory affected APIs, follow the shared checklist, and read only the required architecture, state, feature, and TypeScript mappings."
+  - id: "@tanstack/table-core#table-features"
+    run: "pnpm exec intent load @tanstack/table-core#table-features"
+    for: "Add or debug Table v9 features: registration, row-model slots, prerequisites, sorting, filtering, pagination, selection, spanning, and column layout. Read only task-relevant feature references."
+  - id: "@tanstack/table-core#table-state"
+    run: "pnpm exec intent load @tanstack/table-core#table-state"
+    for: "Choose Table v9 state ownership, atoms, initialization, updates, and resets. Load for controlled slices or state coordination; use the adapter state skill for reactive reads."
+  - id: "@tanstack/vue-table#getting-started"
+    run: "pnpm exec intent load @tanstack/vue-table#getting-started"
+    for: "Create and render Table v9 with the vue adapter. Route reusable createTableHook components, Query and Virtual integration, and framework setup; use table-state for reactive ownership."
+  - id: "@tanstack/vue-table#migrate-v8-to-v9"
+    run: "pnpm exec intent load @tanstack/vue-table#migrate-v8-to-v9"
+    for: "Migrate vue Table v8 to v9. Audit framework construction, rendering, state, and app hooks, with shared API changes in the core migration skill."
+  - id: "@tanstack/vue-table#table-state"
+    run: "pnpm exec intent load @tanstack/vue-table#table-state"
+    for: "Read and control Table v9 state in vue. Use for tracked reads, subscriptions, controlled slices, and framework-specific reactive boundaries."
+  - id: "@vitejs/devtools-kit#vite-devtools-kit"
+    run: "pnpm exec intent load @vitejs/devtools-kit#vite-devtools-kit"
+    for: "Creates devtools integrations that mount inside the Vite DevTools hub via @vitejs/devtools-kit. Use when building Vite plugins with devtools panels, RPC functions, dock entries, shared state, messages/notifications, terminals, command palette entries, or any hub-level integration. Applies to files importing from @vitejs/devtools-kit or containing devtools.setup hooks in Vite plugins. For building one portable devtool integration without a hub (CLI, static deploy, MCP), see the `devframe` skill instead."
+  - id: "devframe#devframe"
+    run: "pnpm exec intent load devframe#devframe"
+    for: "Use when building a devtool with devframe - the framework- and build-tool-agnostic foundation for defining a devtool once and serving it anywhere. Covers the DevframeDefinition, the standard web handler (`initDevframe` → `handler` / `nodeMiddleware`) that mounts a tool into any host framework, the packaging adapters (cli / build / dev / mcp / embedded), the framework kits (`@devframes/vite`, `@devframes/next`, `@devframes/nuxt`, each split into `single` and `hub`), composing many tools into one hub with `@devframes/hub` (`initHub`, docks / commands / messages / terminals), designing RPC contracts, exposing an agent-native API over MCP, and wiring the author's SPA. Triggers on `devframe` imports, `defineDevframe`, `initDevframe`, `initHub`, `createCac`, `createMcpServer`, `connectDevframe`, `@devframes/*` imports, and on migrations of existing inspectors (eslint-config-inspector, unocss-inspector, node-modules-inspector-style tools) onto devframe."
+  - id: "dotenv#dotenv"
+    run: "pnpm exec intent load dotenv#dotenv"
+    for: "Load environment variables from a .env file into process.env for Node.js applications. Use when configuring apps with secrets, setting up local development environments, managing API keys and database uRLs, parsing .env file contents, or populating environment variables programmatically. Always use this skill when the user mentions .env, even for simple tasks like \"set up dotenv\" — the skill contains critical gotchas (encrypted keys, variable expansion, command substitution) that prevent common production issues."
+  - id: "dotenv#dotenvx"
+    run: "pnpm exec intent load dotenv#dotenvx"
+    for: "Use dotenvx to run commands with environment variables, manage multiple .env files, expand variables, and encrypt env files for safe commits and CI/CD."
+  - id: "get-tsconfig#get-tsconfig"
+    run: "pnpm exec intent load get-tsconfig#get-tsconfig"
+    for: "Find, parse, and query tsconfig.json files — extends resolution, file matching, path alias resolution. Use when reading tsconfig.json, checking if a file belongs to a tsconfig, resolving TypeScript path aliases, or working with tsconfig extends chains."
+  - id: "nostics#add-diagnostic"
+    run: "pnpm exec intent load nostics#add-diagnostic"
+    for: "Add a new diagnostic code following the defineDiagnostics() conventions from nostics"
+  - id: "nostics#nostics"
+    run: "pnpm exec intent load nostics#nostics"
+    for: "Structured diagnostic code library for JavaScript/TypeScript. Turns errors and other conditions into typed, machine-readable `Diagnostic` instances with stable codes, docs URLs, and actionable fields. Use this skill whenever the project imports `nostics`, or works with `defineDiagnostics`/`defineProdDiagnostics`, the `Diagnostic` class, diagnostic code registries, or structured error handling. Also covers reporters (`createConsoleReporter`, `createFetchReporter` from nostics/reporters/fetch, `createFileReporter` from nostics/reporters/node, `createDevReporter` from nostics/reporters/dev), formatters (`formatDiagnostic`, `ansiFormatter`, `jsonFormatter`), and Vite plugins (`nosticsStrip` from @nostics/unplugin/strip-transform, `nosticsCollector` from @nostics/unplugin/dev-server-collector). Also use when migrating a library's existing `console.warn`/`console.error`/`warn()` helpers or thrown `Error`s to diagnostics: follow `references/migration.md`."
+  - id: "tsdown#tsdown"
+    run: "pnpm exec intent load tsdown#tsdown"
+    for: "Bundle TypeScript and JavaScript libraries with blazing-fast speed powered by Rolldown. Use when building libraries, generating type declarations, bundling for multiple formats, or migrating from tsup."
+  - id: "vue-virtual-scroller#vue-virtual-scroller"
+    run: "pnpm exec intent load vue-virtual-scroller#vue-virtual-scroller"
+    for: "Use this skill for Vue 3 virtual scrolling with vue-virtual-scroller, important for good performance with a lot of data, including RecycleScroller, DynamicScroller, DynamicScrollerItem, WindowScroller, useRecycleScroller, useDynamicScroller, and useWindowScroller for fixed-size lists, unknown-size rows, grids, chat feeds, tables, and page-scrolling layouts."
+<!-- intent-skills:end -->
+
 # AGENTS.md
 
 本文件为 AI 编码助手提供本仓库的入口说明。适用于 Codex、Claude Code 以及遵循 `AGENTS.md` 约定的通用 Agent。**动手前先读完「子包职责」与「编码规范」两节**——本仓库的包边界是硬约束，越界改动能通过编译但会被 `pnpm check:dep` 拦下。
@@ -16,7 +96,8 @@
 ```
 apps/
 └── web/            # 前端应用 @antdv/web（唯一的应用产物）
-    └── backend-mock/  # Nitro Mock 服务源码（SQLite，dev 由 nitro/vite 插件接管）
+    ├── server/        # Hono 后端服务源码（SQLite，api 目录文件即路由，13 个中间件）
+    └── src/           # 前端源码
 docs/               # VitePress 文档站 @antdv/docs（独立部署 Pages，不参与应用构建）
 packages/
 ├── core/
@@ -40,7 +121,7 @@ test/               # 跨包共享的测试工具
 
 **@antdv/types**（`typings/`）
 
-- 作用：Monorepo 共享类型契约——布局设置、菜单、标签页、Mock 响应信封。
+- 作用：Monorepo 共享类型契约——布局设置、菜单、标签页、统一响应信封。
 - 允许：只放 `interface` / `type` / 纯字面量常量。
 - 禁止：禁止写运行时逻辑、禁止 import 任何包（含 vue）、禁止放业务实体的字段定义（业务类型留在用它的包里）。
 
@@ -184,11 +265,14 @@ test/               # 跨包共享的测试工具
 - 允许：依赖上述全部 `packages/*`；`~` 指向 `src`，`#` 指向 `types`。
 - 禁止：禁止在 `views/` 里直接 `new WebSocket` 或直接 `http.get`（见编码规范）；禁止在 `packages/*` 里反向 import `~/`（`pnpm check:dep` 会拦）。
 
-**web 内置 Mock 服务**（`apps/web/backend-mock`）
+**web 内置后端服务**（`apps/web/server`）
 
-- 作用：Nitro Mock 服务——业务接口 + 运行时控制面（供 Mock 数据中心面板消费）；dev 由 web 的官方 `nitro/vite` 插件同端口接管。
-- 允许：`better-sqlite3` + `sqlite`；`MOCK_ENV`（优先）/ `NODE_ENV` 判定环境。
-- 禁止：禁止内存存储与 faker 等模拟数据生成；禁止在 production 播种或开放重置类运维接口。
+- 作用：真实后端接口服务（Hono v4 + SQLite 持久化 + 统一契约 + 审计），dev 由 `hono-dev-server` 插件在 vite dev 内同源挂载 `/api`，生产用 `pnpm server:build`（esbuild）产出 `.hono/server.mjs`，`pnpm server:start` 启动 Node 服务同源提供页面 + 接口 + WebSocket。
+- 路由：`server/api/**` 每个文件用 `defineRoute({ handler, method, path })` 定义；`server/generate-routes.mjs` 扫描生成 `routes.generated.ts` 显式注册清单（Hono 需显式注册），新增接口后重跑该脚本。路径用 RESTful（GET 列表/详情、POST 创建、PUT 更新、DELETE 删除；子动作 /tree /options 等保留）。
+- 中间件：`server/middleware/` 13 个生产级中间件（trace/timing/ip-rule/ddos/rate-limit/tenant-resolver/auth/require-mfa/data-scope/audit + error handler + rbac/validator），按 app.ts 顺序挂载。
+- 数据：内置数据唯一真源是 `server/db/seed-data.sql`（`pnpm db:seed` 从完整库导出），启动时 `db-init.ts` 按 seed_version 灌入；运行时禁止生成器。
+- 允许：`hono` + `@hono/node-server` + `ws` + `db0` + `node:sqlite`；`APP_ENV`（优先）/ `NODE_ENV` 判定环境。
+- 禁止：禁止内存存储与 faker 等模拟数据生成；禁止运行时生成种子数据。
 
 **@antdv/docs**（根目录 `docs/`）
 
@@ -197,7 +281,7 @@ test/               # 跨包共享的测试工具
 
 **internal/**
 
-- `@antdv/vite-config`：共享 Vite 配置（插件装配、分包、env 解析、dev proxy 含 Nitro Mock 转发）。应用侧只写 `defineApplicationConfig()`，偏离时用 `overrides` 深合并。
+- `@antdv/vite-config`：共享 Vite 配置（插件装配、分包、env 解析）。应用侧只写 `defineApplicationConfig()`，偏离时用 `overrides` 深合并。
 - `@antdv/tsconfig`：共享 TS 配置。
 - `@antdv/node-utils`：Node 侧工具（fs / path / git / hash / date / formatter / workspace 解析 / 终端日志）。
 - `@antdv/{oxlint,oxfmt,eslint,stylelint,commitlint}-config`：五套规范预设。**改规则改这里，不要在子包或应用里本地覆盖**。
@@ -242,7 +326,7 @@ pnpm check:dep                       # 依赖方向（子包不许反向引用�
 pnpm check:builds                    # 子包统一构建标准
 pnpm changeset                       # 版本变更说明
 pnpm commit                          # 交互式提交（cz-git，Angular 规范）
-pnpm mock:seed | mock:reset | mock:db:info   # SQLite 运维（生产执行 seed/reset 需追加 -- --force）
+pnpm server | server:build | server:start       # 后端服务：开发 / 构建 / 生产启动
 ```
 
 > 单测需要串行时用 `pnpm exec turbo run test:unit --concurrency=1`。
@@ -250,5 +334,5 @@ pnpm mock:seed | mock:reset | mock:db:info   # SQLite 运维（生产执行 seed
 ## 交付要求
 
 - 任何改动完成后，`pnpm test:unit`、`pnpm check:type`、`pnpm test:e2e` 全绿再汇报；改了包边界或构建配置还要跑 `pnpm check`。
-- 状态 / 数据模型变更须同步更新 `apps/web/backend-mock` 的数据与测试。
+- 状态 / 数据模型变更须同步更新 `apps/web/server` 的数据与测试。
 - 只改完成当前任务所必需的文件，不要顺手重构无关代码。

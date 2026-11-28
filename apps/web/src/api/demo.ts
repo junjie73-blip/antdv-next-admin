@@ -1,7 +1,7 @@
 import { del, get, post, put } from './request';
 
 /**
- * 「表格增删改查」示例的数据接口（对应 mock 的 `server/api/demo/task`）。
+ * 「表格增删改查」示例的数据接口（对应服务端的 `server/api/demo/task`）。
  *
  * 单开一个 `demo.ts` 而不是塞进 `system.ts`：示例页要演示的是"接口层该长什么样"，
  * 和真实业务（用户/角色/部门）混在一个文件里，读示例的人会以为任务接口
@@ -43,7 +43,7 @@ export interface TaskOption<T extends string = TaskStatus> {
 
 /** 任务列表（分页 + 关键词/状态/优先级筛选） */
 export function getTaskList(params?: Record<string, unknown>) {
-  return get<{ list: TaskRecord[]; total: number }>('/demo/task/list', params);
+  return get<{ list: TaskRecord[]; total: number }>('/demo/task', params);
 }
 
 /** 任务详情：编辑前拉全量字段，避免用被裁过的行数据回填表单 */

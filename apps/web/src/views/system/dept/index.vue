@@ -122,7 +122,7 @@ async function initDeptTree(): Promise<boolean> {
     const res = await getDeptTree();
     /**
      * `api/request.get` 只解掉外层响应壳，交回来的是 `{ code, data, message }`
-     * 这个 envelope；mock 也出现过直接给数组本体的写法，所以两种都兼容
+     * 这个 envelope；服务端统一返回该信封，两种形态都做了兼容
      * （和用户管理/角色管理那几页 `res?.data ?? res` 是同一套约定）。
      * 少这一步就是把 `{code:200,...}` 当数组去 `.map`，页面静默空树。
      */

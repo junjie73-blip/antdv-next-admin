@@ -1,9 +1,12 @@
 # CI and deployment
 
-Two unrelated release pipelines: the admin app goes through Vercel's Git integration, while the docs site goes through GitHub Actions to deploy to GitHub Pages; CI only runs the CI gate, and the two sides never overlap:
+Two unrelated release pipelines: the admin app is deployed as a **Node service** (Vercel's Git integration in this repo), while the docs site goes through GitHub Actions to deploy to GitHub Pages; CI only runs the CI gate, and the two sides never overlap:
 
 ```
 GitHub repo ──► Vercel project: admin app        Root Directory = apps/web
+                  ├── vite build        → dist/ (frontend)
+                  ├── esbuild bundle    → .hono/server.mjs + public/
+                  └── node .hono/server.mjs (one origin: pages + /api/** + /_ws)
             ├─► GitHub Actions (.github/workflows/ci.yml): lint / unit tests / three-engine e2e
             └─► GitHub Actions (.github/workflows/docs.yml): docs build → GitHub Pages
 ```
@@ -13,7 +16,7 @@ GitHub repo ──► Vercel project: admin app        Root Directory = apps/web
 - **Decoupled releases**: publishing a new version of the admin app should not republish the docs along with it, and vice versa.
 - **Build cost**: the docs only need `pnpm install --filter @antdv/docs...`, without installing heavy dependencies such as echarts, tiptap, and video.js all over again.
 - **The gate is decoupled too**: `docs.yml` only guards the docs' own dead-link check and does not run lint / type-check / e2e; one mistaken docs edit should not drag the app's CI gate red, and conversely the app's pre-existing type errors should not block the docs from going live.
-- **Access boundary**: the docs site is pure static and publicly readable; the admin app may need protection, plus the domains and forwarding rules for a real backend.
+- **Access boundary**: the docs site is pure static and publicly readable; the admin app runs a Node service with its own backend and SQLite data, so it may need protection and a writable data path.
 
 ::: tip
 
@@ -27,11 +30,11 @@ In the Vercel console: New Project → import the repo → **set Root Directory 
 
 | Item | Value |
 | --- | --- |
-| Framework Preset | Vite |
+| Framework Preset | Vite (the deployment artifact is a Node service, preset `node-server`) |
 | Build and Development Settings → Root Directory | `apps/web` |
 | Install Command | `pnpm install --frozen-lockfile --filter @antdv/web...` |
-| Build Command | `pnpm --filter @antdv/web... build` |
-| Output Directory | `dist` |
+| Build Command | `pnpm --filter @antdv/web... build && pnpm server:build` (frontend `dist` first, then the Hono server) |
+| Output Directory / entry | `.hono` + `public` — launch `.hono/server.mjs` with `pnpm server:start`; static pages are in `public` |
 | Node Version | 24 (follows `.node-version` at the repo root) |
 
 ::: warning
@@ -42,16 +45,16 @@ The three dots at the end of `--filter @antdv/web...` are not a typo `apps/web` 
 
 :::
 
-The build output needs no extra configuration:
+Production is one service, not a static upload. `pnpm --filter @antdv/web... build` produces the frontend `dist/`; `pnpm server:build` runs the esbuild bundle, which emits `.hono/server.mjs` and copies the static frontend into `public/`. `pnpm server:start` launches the Node service, which serves the pages, `/api/**` and `/_ws` **from the same origin**:
 
-- `base: './'` (`apps/web/vite.config.ts`) → relative asset paths, so it opens directly under any sub-path;
-- Routing is in **hash mode**, deep links look like `/#/system/user`, and the server only ever needs `/index.html`;
-- `vercel.json` still keeps `rewrites: /(.*) → /index.html`, which covers switching to history routing later and old addresses people type by hand;
+- `base: './'` (`apps/web/vite.config.ts`) → relative asset paths, so the pages work under any sub-path;
+- Routing is in **hash mode**, deep links look like `/#/system/user`, so the Node service only needs to fall back to the static `index.html` for unmatched page paths;
+- There is no reverse proxy to configure and no browser-side interception — backend routes are file-system routes under `apps/web/server/api/**`;
 - `/assets/*` gets one year of `immutable`: file names carry a hash, so changing content changes the name and nothing caches an old bundle.
 
 ::: warning
 
-Environment variables are configured on Vercel, not committed `VITE_APP_BASE_API` points at the real backend, `VITE_MOCK=false`, `VITE_WS_URL` gets the production WebSocket address, and `VITE_CACHE_ENCRYPT_KEY` becomes your own 32-character random key (SM4). Configure them under Project Settings → Environment Variables; the values never enter the repo. The `nginx.conf` at the repo root is the old self-hosted deployment path (`try_files` + a `/api/v1` reverse proxy); it is not used on Vercel. Pick one of the two paths — do not keep both sets of prefixes at the same time.
+Environment variables are configured on the host, not committed. `VITE_APP_BASE_API` stays `/api` (same origin); `VITE_WS_URL` is optional and `VITE_CACHE_ENCRYPT_KEY` becomes your own 32-character random key (SM4). Backend settings are separate: `APP_ENV` (preferred) / `NODE_ENV` select the environment, and `DB_FILE` points at a **writable** path for the SQLite database (default `apps/web/.data/app.sqlite`; point it at a persistent volume for stateful deployments). Configure them under Project Settings → Environment Variables; the values never enter the repo. The `nginx.conf` at the repo root is the old self-hosted reverse-proxy path; it is not used by the Node service. Pick one deployment path — do not keep both sets of prefixes at the same time.
 
 :::
 
@@ -119,7 +122,7 @@ The reasoning behind a few decisions:
 
 ### Why type-check is non-blocking at first
 
-`pnpm check:type` currently has **253 pre-existing errors**, concentrated in `src/api/mock.ts`, `views/security/dashboard/**`, `views/form/validation` and the like (the app-side `components/business/**` that used to top that list moved into the UI packages); files added in this batch have zero errors. Turning known pre-existing debt straight into a must-pass CI gate just makes every PR red — which is the same as having no gate at all. So:
+`pnpm check:type` currently has **253 pre-existing errors**, concentrated in `views/screen/**`, `views/system/**`, `views/security/dashboard/**` and the like (the app-side `components/business/**` that used to top that list moved into the UI packages); files added in this batch have zero errors. Turning known pre-existing debt straight into a must-pass CI gate just makes every PR red — which is the same as having no gate at all. So:
 
 1. Now: `continue-on-error: true`, so type errors stay visible in the CI log (reported, not blocking);
 2. Converge: clear them directory by directory in batches (start with the files this batch touched and with new code; new code may not add errors);
@@ -138,7 +141,7 @@ Vercel keeps a Deployments list for every deployment, so when something goes wro
 Admin app:
 
 1. `/` (no hash) opens, assets return 200, and there are no console errors;
-2. The login call goes to the real backend that `VITE_APP_BASE_API` points at, not to `/api` (that is the mock's prefix);
+2. The login call goes to `/api/auth/login` served by the same Node service (the `VITE_APP_BASE_API` prefix), and the response uses the `{ code, data, message }` envelope;
 3. Reloading a deep link (`/#/system/user`) does not 404, and unmatched paths fall through to `index.html`.
 
 Docs site:

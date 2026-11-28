@@ -71,7 +71,7 @@ pnpm test:unit
 cd apps/web && pnpm exec playwright test --project=chromium --reporter=line
 ```
 
-端到端这一层的三个前提别搞错（`apps/web/playwright.config.ts`）：baseURL 是 `http://localhost:6080` （来自 `apps/web/.env.development` 的 `VITE_PORT`），**dev server 进程内还挂着 5320 的 Nitro mock**，所以只起一个 `pnpm dev` 就前后端齐活；`workers` 本地压到 3、CI 串行 1，因为默认并发会把"同时扛着 Vite 按需编译 + 进程内 mock"的单个 dev 进程打满，结果是一堆纯超时的假红（见[测试策略](/zh/guide/project/testing)）。 `pnpm test:e2e:install` 首次要装三个内核。
+端到端这一层的三个前提别搞错（`apps/web/playwright.config.ts`）：baseURL 是 `http://localhost:6080` （来自 `apps/web/.env.development` 的 `VITE_PORT`），**dev 时 Hono dev server 插件在同一端口提供 `/api/**` 与 `/_ws`**，所以只起一个 `pnpm dev` 就前后端齐活；`workers` 本地压到 3、CI 串行 1，因为默认并发会把"同时扛着 Vite 按需编译 + 同端口后端服务"的单个 dev 进程打满，结果是一堆纯超时的假红（见[测试策略](/zh/guide/project/testing)）。 `pnpm test:e2e:install` 首次要装三个内核。
 
 `pnpm build` 也值得知道两件事：它带 `NODE_OPTIONS=--max-old-space-size=8192`（全仓构建会顶满默认堆），而 `turbo.json` 的 `globalDependencies` 里含 `pnpm-lock.yaml` —— **任何一次 install 都会让 turbo 的全仓缓存失效**，升级那轮构建慢是预期内的。
 
@@ -81,7 +81,7 @@ cd apps/web && pnpm exec playwright test --project=chromium --reporter=line
 2. **子组件模板写法**。还有 4 个页面在用 antd 子组件（`views/account/center`、 `views/components/form/steps`、`views/components/table/crud`、`views/system/notice`），而 resolver 下线后它们全部走显式 import（`import { DescriptionsItem as ADescriptionsItem } from 'antdv-next'`）—— `apps/web/src` 里已经没有一个裸 `<a-descriptions-item>` 标签了。这把第一方源码的失败面堵住了，但堵不住预编译的第三方模板：`@form-create/antd-designer` 在运行时靠 `resolveComponent('a-…')` 找组件，服务它的是 `apps/web/src/plugins/vendor-antd-components.ts` 里那 36 条 kebab-case 注册 —— 新增子组件要补的是这张表。名字缺失**不会让构建失败**，只有一句 `Failed to resolve component` warning + 一块空节点，所以 `apps/web/e2e/gallery-examples.spec.ts` 既去数 `.ant-descriptions-item-label` 的条数，也顺手断言了那句 warning。
 3. **Table**。`App.vue` 全开了 `virtual`，antd 因此要求 `scroll.y` 是数值，`BasicTable.vue` 用 `mergedVirtual` 兜住"业务页只写 `{ x: 1400 }`"的情况；固定表头/横向滚动又会在 `<tbody>` 前面插一行 `ant-table-measure-row`，`useDragSort.ts` 靠数 `data-row-key` 来算前导偏移。两处都有单测（`packages/core/ui-kit/table-ui/__tests__/drag-sort.test.ts`）。
 4. **"用错也不报错"的 API**。`apps/web/src/views/__tests__/gallery-api-usage.spec.ts` 会先替你抓到三类：具名 `useApp`（1.6 只有 `App.useApp()`）、把权限指令的参数写成修饰符（`v-permission:role` 才对）、Tabs 绑 `@add`（1.6 只有 `@edit`）。
-5. **图标**。`@antdv-next/icons` + 5 个 `@iconify-json/*` 集合 + `internal/vite-config/src/plugins/auto-import.ts` 的离线列表。写错的图标名不报错，只是空白方块，所以有 `apps/web/test/icon-names.test.ts` 扫 `apps/backend-mock/server`、`apps/web/src`、`packages` 三个根做对账。
+5. **图标**。`@antdv-next/icons` + 5 个 `@iconify-json/*` 集合 + `internal/vite-config/src/plugins/auto-import.ts` 的离线列表。写错的图标名不报错，只是空白方块，所以有 `apps/web/test/icon-names.test.ts` 扫 `apps/web/server`、`apps/web/src`、`packages` 三个根做对账。
 
 ::: tip
 

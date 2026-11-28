@@ -14,7 +14,7 @@
 
 ## 审计五元组
 
-每次经过 `defineMockRoute` 的请求都会写入一条记录：`actor`（账号）、`action`（方法与路径）、`target`（请求参数，服务端脱敏后）、`ip`（代理头优先）、`result`（成功/拒绝/失败）和 `traceId`。响应同时回写 `X-Request-ID`，便于前端报错时按链路检索。
+每次经过 `defineRoute` 的请求都会写入一条记录：`actor`（账号）、`action`（方法与路径）、`target`（请求参数，服务端脱敏后）、`ip`（代理头优先）、`result`（成功/拒绝/失败）和 `traceId`。响应同时回写 `X-Request-ID`，便于前端报错时按链路检索。
 
 审计台账自身读取不会产生递归记录；凭据字段无条件打码，PII 按策略打码。
 

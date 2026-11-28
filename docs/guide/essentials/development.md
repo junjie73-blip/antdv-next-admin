@@ -8,12 +8,10 @@
 | --- | --- | --- |
 | `VITE_NAMESPACE` | `.env` | 缓存 key / localStorage 的命名空间前缀 |
 | `VITE_APP_TITLE` | `.env` | 标题与 app-loading 文案 |
-| `VITE_MOCK` | 三份都有 | dev 打开、生产关掉；关掉时 `/api` 不再代理到 Nitro |
 | `VITE_MICRO_APP` | `.env` | 微前端开关，**默认关**（见下） |
 | `VITE_WS_URL` | `.env` | 顶栏实时通知的 WebSocket 地址，留空 = 不连接 |
 | `VITE_PORT` | 模式文件 | dev 6080 / prod 9080 |
 | `VITE_APP_BASE_API` | `.env.development` | 接口前缀（`/api`），代码里不要写死完整域名 |
-| `VITE_MOCK_SERVER` | `.env.development` | Nitro mock 地址（`http://localhost:5320`） |
 | `VITE_INJECT_APP_LOADING` | 模式文件 | 首屏 app-loading 注入 |
 | `VITE_DEVTOOLS` | `.env.development` | vue devtools |
 | `VITE_PWA` | `.env.production` | 生成 manifest + service worker |
@@ -30,7 +28,7 @@
 ::: warning 两个默认关掉的开关是有原因的
 
 - `VITE_MICRO_APP=false`：子应用要真的跑在注册表配的端口上（`src/config/micro-app.ts`），否则「微前端」菜单页会去连不通的地址。
-- `VITE_WS_URL=`（空）：Nitro mock 没有 `/ws` 处理器，而重连是**无限**的 —— 在没有后端的情况下发起连接，只会把控制台和端到端用例淹掉。接真实后端时填完整地址（如 `ws://localhost:8080/ws`），token 由前端自动附加。
+- `VITE_WS_URL=`（空）：留空即**不连接**，避免无限重连把控制台与端到端用例淹掉。后端服务的 WebSocket 端点是 `/_ws`：dev 同源填 `ws://localhost:6080/_ws`，prod 按实际域名填；token 由前端自动附加。
 
 `VITE_DEV_POLLING` 也在 `.env.development` 里注释着：仓库放在映射盘（本机是 `J:`）时 inotify 事件不送达，看起来该开。实测**开了也救不回来** —— 配置确实拿到了 `server.watch.usePolling`，用 chokidar 直接轮询同目录能收到 change，但 dev server 的模块图始终不失效（旧模块一直服务到重启）。白烧 CPU 换不到 HMR，所以保持注释，改完共享包按 [快速开始](/guide/introduction/quick-start#_3-改了共享包却没生效) 的流程重新构建 + 重启。
 

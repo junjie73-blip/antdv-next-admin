@@ -29,11 +29,9 @@
     "docs:preview": "pnpm --filter @antdv/docs preview",
     "format": "vsh lint --format",
     "lint": "vsh lint",
-    "mock:fixtures": "pnpm --filter @antdv/web run mock:fixtures",
-    "mock:seed": "pnpm --filter @antdv/web run mock:seed",
-    "mock:reset": "pnpm --filter @antdv/web run mock:reset",
-    "mock:db:info": "pnpm --filter @antdv/web run mock:db:info",
-    "verify:environments": "pnpm --filter @antdv/web run verify:environments",
+    "server": "pnpm --filter @antdv/web run server",
+    "server:build": "pnpm --filter @antdv/web run server:build",
+    "server:start": "pnpm --filter @antdv/web run server:start",
     "postinstall": "pnpm -r --filter \"./internal/**\" --filter \"./scripts/**\" run --if-present build",
     "preinstall": "npx only-allow pnpm",
     "prepare": "is-ci || pnpm exec lefthook install",
@@ -67,6 +65,10 @@
     "@changesets/changelog-git": "catalog:",
     "@changesets/cli": "catalog:",
     "@commitlint/cli": "catalog:",
+    "@tanstack/eslint-config": "^0.5.0",
+    "@tanstack/oxfmt-config": "^0.1.0",
+    "@tanstack/oxlint-config": "^0.2.0",
+    "@tanstack/vite-config": "^0.6.0",
     "@types/node": "catalog:",
     "@vitest/eslint-plugin": "catalog:",
     "@vue/eslint-config-typescript": "catalog:",
@@ -89,5 +91,10 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@10.12.4"
+  "packageManager": "pnpm@10.12.4",
+  "intent": {
+    "skills": [
+      "*"
+    ]
+  }
 }

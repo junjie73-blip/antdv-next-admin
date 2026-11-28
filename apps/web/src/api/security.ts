@@ -23,7 +23,7 @@ export function getSecurityEvents(params?: Record<string, unknown>) {
   return get<{
     list: SecurityEvent[];
     total: number;
-  }>('/security/events/list', params);
+  }>('/security/events', params);
 }
 
 // ======================== 安全统计 ========================
@@ -44,7 +44,7 @@ export function getSecurityStats() {
 /** 告警列表 */
 export function getAlertList(params?: Record<string, unknown>) {
   return get<{ list: AlertItem[]; total: number }>(
-    '/security/alerts/list',
+    '/security/alerts',
     params,
   );
 }
@@ -59,7 +59,7 @@ export function handleAlert(alertId: string, action: string) {
 /** 审计台账（响应内容已由服务端脱敏） */
 export function getAuditList(params?: Record<string, unknown>) {
   return get<{ list: AuditRecord[]; total: number }>(
-    '/security/audit/list',
+    '/security/audit',
     params,
   );
 }
@@ -72,11 +72,11 @@ export function getAuditStats() {
 // ======================== 脱敏策略 ========================
 
 export function getMaskPolicyList() {
-  return get<MaskPolicy[]>('/security/mask-policy/list');
+  return get<MaskPolicy[]>('/security/mask-policy');
 }
 
 export function saveMaskPolicy(data: Record<string, unknown>) {
-  return post<MaskPolicy>('/security/mask-policy/save', data);
+  return post<MaskPolicy>('/security/mask-policy', data);
 }
 
 export function deleteMaskPolicy(id: number) {
@@ -86,11 +86,11 @@ export function deleteMaskPolicy(id: number) {
 // ======================== AI 安全 ========================
 
 export function getAiPolicyList() {
-  return get<AiPolicy[]>('/security/ai-policy/list');
+  return get<AiPolicy[]>('/security/ai-policy');
 }
 
 export function saveAiPolicy(data: Record<string, unknown>) {
-  return post<AiPolicy>('/security/ai-policy/save', data);
+  return post<AiPolicy>('/security/ai-policy', data);
 }
 
 export function deleteAiPolicy(id: number) {
@@ -99,7 +99,7 @@ export function deleteAiPolicy(id: number) {
 
 export function getAiCallList(params?: Record<string, unknown>) {
   return get<{ list: AiCallRecord[]; total: number }>(
-    '/security/ai-calls/list',
+    '/security/ai-calls',
     params,
   );
 }

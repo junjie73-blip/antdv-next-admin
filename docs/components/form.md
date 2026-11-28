@@ -288,5 +288,5 @@ schema 上这些字段是死的 `subLabel`、`emptySpan`、`disabledLabelWidth`�
 
 - [组件示例](/components/)
 - [表格](/components/table)
-- [Mock 服务（Nitro）](/guide/essentials/mock)
+- [后端服务（Hono）](/guide/essentials/backend)
 - [国际化](/guide/in-depth/internationalization) —— 表单模块没有任何 i18n 调用（全包搜 `useI18n` / `t(` 零命中）：自动 placeholder 模板（`helper.ts:42-58`）、必填与类型文案（`helper.ts:185`、`rule-registry.ts:86-143`）、按钮默认文案（`helpers/buttons.ts:4-31`）全是写死的中文。

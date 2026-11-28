@@ -7,7 +7,7 @@ hero:
     alt: Antdv Admin
   name: Antdv Admin
   text: Enterprise admin dashboard template
-  tagline: Vue 3 · antdv-next · Tailwind CSS v4 · pnpm Monorepo · in-process Nitro Mock · end-to-end tests on three engines
+  tagline: Vue 3 · antdv-next · Tailwind CSS v4 · pnpm Monorepo · built-in Hono backend service · end-to-end tests on three engines
   actions:
     - theme: brand
       text: Quick start
@@ -59,10 +59,10 @@ features:
     link: /en/guide/in-depth/access
     linkText: Permissions and directives
   - icon: 🚀
-    title: Runs with zero backend
-    details: The dev process spins up Nitro Mock in-process (5320), so the 30+ example pages, login, upload, and scheduled jobs all have data — and you can tune latency and failure rate live.
-    link: /en/guide/essentials/mock
-    linkText: Mock server
+    title: Backend included
+    details: A real Hono + SQLite backend ships in the repo. In dev the Hono dev server plugin serves /api/** and /_ws on the same Vite dev server port; in production the Node service serves the frontend and the API from the same origin, so the example pages, login and upload all have data.
+    link: /en/guide/essentials/backend
+    linkText: Backend service
   - icon: ✅
     title: End-to-end on three engines
     details: Playwright runs against a real dev server on Chromium / Firefox / WebKit, plus 250+ unit tests and a few "source contract" guards. Merge only when it's all green.
@@ -93,7 +93,7 @@ features:
 | Want to know which components exist and how to use them | [Component examples](/en/components/), [Shared components](/en/components/common-ui) |
 | Want to know why the code is arranged this way | [Core concepts](/en/guide/essentials/concepts), [Directory structure](/en/guide/project/dir) |
 | Adding a page / a menu entry | [Routes and menu](/en/guide/essentials/route), [Layout, menu, and tab pages](/en/guide/in-depth/layout) |
-| Calling an API or adding a field | [Request layer and API contract](/en/guide/essentials/request), [Data mocking](/en/guide/essentials/mock) |
+| Calling an API or adding a field | [Request layer and API contract](/en/guide/essentials/request), [Backend service](/en/guide/essentials/backend) |
 | Keeping state that outlives one page | [State management](/en/guide/essentials/stores) |
 | Writing styles or hunting an icon | [Design tokens and global styles](/en/guide/essentials/design) |
 | Changing the primary color or adding a preference switch | [Theme and preferences](/en/guide/in-depth/theme) |

@@ -14,7 +14,7 @@ export function useCopilotChat(options: UseCopilotChatOptions) {
   return useChat({
     id: 'antdv-copilot',
     provider: options.provider,
-    model: 'copilot-mock',
+    model: 'copilot-local',
     system: options.system,
     tools: options.tools,
     maxToolRoundtrips: 3,

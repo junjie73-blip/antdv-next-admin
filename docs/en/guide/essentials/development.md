@@ -8,12 +8,10 @@ Three files, merged per Vite mode (`.env` as the base, `.env.development` / `.en
 | --- | --- | --- |
 | `VITE_NAMESPACE` | `.env` | namespace prefix for cache keys / localStorage |
 | `VITE_APP_TITLE` | `.env` | the title and the app-loading text |
-| `VITE_MOCK` | all three files | on in dev, off in production; when off, `/api` is no longer proxied to Nitro |
 | `VITE_MICRO_APP` | `.env` | micro-frontend switch, **off by default** (see below) |
 | `VITE_WS_URL` | `.env` | WebSocket address of the header's live notifications, empty = don't connect |
 | `VITE_PORT` | mode files | dev 6080 / prod 9080 |
-| `VITE_APP_BASE_API` | `.env.development` | endpoint prefix (`/api`); don't hardcode a full domain in code |
-| `VITE_MOCK_SERVER` | `.env.development` | Nitro mock address (`http://localhost:5320`) |
+| `VITE_APP_BASE_API` | `.env.development` | endpoint prefix (`/api`), same origin in dev and prod; don't hardcode a full domain in code |
 | `VITE_INJECT_APP_LOADING` | mode files | first-paint app-loading injection |
 | `VITE_DEVTOOLS` | `.env.development` | vue devtools |
 | `VITE_PWA` | `.env.production` | generate the manifest + service worker |
@@ -32,7 +30,7 @@ Use `isEnvEnabled` for boolean switches, don't write `=== true` `VITE_*` values 
 The two switches that default to off are off for a reason
 
 - `VITE_MICRO_APP=false`: the child app has to actually run on the port configured in the registry (`src/config/micro-app.ts`), otherwise the "Micro frontend" menu page tries to connect to an address that isn't reachable.
-- `VITE_WS_URL=` (empty): the Nitro mock has no `/ws` handler, and reconnection is **unlimited** — starting a connection with no backend only floods the console and the end-to-end cases. When you hook up a real backend, fill in the full address (for example `ws://localhost:8080/ws`); the frontend attaches the token automatically.
+- `VITE_WS_URL=` (empty): the backend exposes realtime over `/_ws`, not `/ws`, and reconnection is **unlimited** — pointing at a nonexistent endpoint only floods the console and the end-to-end cases. Set the full address when you want notifications (for example `ws(s)://<host>/_ws`); the frontend attaches the token automatically.
 
 `VITE_DEV_POLLING` is also left commented out in `.env.development`: when the repo sits on a mapped drive (`J:` here) inotify events never arrive, so it looks like it should be enabled. Measured in practice **enabling it doesn't save it either** — the config does get `server.watch.usePolling`, and polling the same directory directly with chokidar does deliver change events, but the dev server's module graph never invalidates (stale modules keep being served until a restart). You burn CPU and still get no HMR, so it stays commented; after changing a shared package, rebuild and restart following [Getting started](/en/guide/introduction/quick-start#_3-you-changed-a-shared-package-but-nothing-took-effect).
 
@@ -55,7 +53,7 @@ pnpm check           # the five checks: circular + dep + type + builds + cspell
 pnpm publint         # are the sub-package build outputs publishable
 ```
 
-`check:type` currently has **253 pre-existing errors** (`api/mock.ts`, `security/dashboard/**`, `form/validation`, etc. — the app-side `components/business/**` that used to top that list now lives in the UI packages). In CI it runs as "continue but don't block"; the reasoning and the convergence plan are in [CI and deployment](/en/guide/essentials/deploy#why-type-check-is-non-blocking-at-first).
+`check:type` currently has **253 pre-existing errors** (`views/screen/**`, `views/system/**`, `security/dashboard/**`, etc. — the app-side `components/business/**` that used to top that list now lives in the UI packages). In CI it runs as "continue but don't block"; the reasoning and the convergence plan are in [CI and deployment](/en/guide/essentials/deploy#why-type-check-is-non-blocking-at-first).
 
 ## One build standard for every package
 

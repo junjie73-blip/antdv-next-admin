@@ -1,56 +1,78 @@
-import type { Plugin, PluginOption } from 'vite';
-
 import { defineApplicationConfig } from '@antdv/vite-config';
-import { nitro } from 'nitro/vite';
+import type { Plugin } from 'vite';
 
 /**
- * Nitro 官方 Vite 插件只在 `vite dev` 期间启用：
- * 前端模块继续走 Vite HMR，`server/**` 的 API / WebSocket 由同一个 dev server 提供，
- * 不再另起 5320 端口、也不再配置 `/api` 反向代理。
+ * 开发期把 Hono 后端挂到 Vite dev server（同端口），无需独立进程。
+ * /api/** 与 /health 交给 Hono 处理，其余交给 Vite 提供前端页面与 HMR。
  *
- * 不能简单写 `apply: 'serve'`：Nitro 自带的 `nitro:preview` 插件正是靠
- * `apply: (_config, env) => !!env.isPreview` 启用的，强制覆盖后 `vite preview`
- * 也会命中它，进而读取纯静态构建里不存在的 `.output/nitro.json` 并启动失败。
- * 所以这里保留每个插件自身的 apply 判定，只叠加「dev 且非 preview」这一层。
- * 生产 `dist` 仍沿用仓库既有的浏览器内 mock；vitest 侧按插件名剔除。
+ * 使用动态 import 是为了避免 vite 配置阶段就触发后端模块副作用（DB 初始化等），
+ * 只在第一个请求到达时懒加载 app。
  */
-function serveOnlyNitro(): PluginOption[] {
-  const wrap = (option: PluginOption): PluginOption[] => {
-    if (!option) return [];
-    if (Array.isArray(option)) return option.flatMap(wrap);
-    if (typeof option !== 'object' || !('name' in option)) return [option];
+function honoDevServer(): Plugin {
+  type FetchApp = { fetch: (req: Request) => Promise<Response> };
+  let cachedApp: FetchApp | null = null;
 
-    const plugin = option as Plugin;
-    const originalApply = plugin.apply;
-    return [
-      {
-        ...plugin,
-        apply: (config, env) =>
-          env.command === 'serve' &&
-          !env.isPreview &&
-          (typeof originalApply === 'function'
-            ? originalApply(config, env)
-            : originalApply !== 'build'),
-      },
-    ];
+  async function resolveApp(): Promise<FetchApp> {
+    if (!cachedApp) {
+      // 与生产入口 server/index.ts 保持同一套初始化：先建库播种，再建 app。
+      // 必须串行：app 的 handler 在模块求值时就会 defineCollection → getDb()，
+      // 若与 db-init 并发 import，旧结构库会先建新索引而报 no such column。
+      const dbInit = await import('./server/db-init');
+      dbInit.initializeDatabase();
+      // 与生产入口一致的底座初始化：日志钩子 + 定时任务调度器
+      const [loggingSetup, jobBootstrap] = await Promise.all([
+        import('./server/logging-setup'),
+        import('./server/job-bootstrap'),
+      ]);
+      loggingSetup.installLogHooks();
+      jobBootstrap.startJobScheduler();
+      const mod = await import('./server/app');
+      cachedApp = mod.createApp() as unknown as FetchApp;
+    }
+    return cachedApp;
+  }
+
+  return {
+    name: 'hono-dev-server',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = req.url ?? '/';
+        if (!url.startsWith('/api/') && url !== '/health' && !url.startsWith('/_ws')) {
+          return next();
+        }
+        try {
+          const app = await resolveApp();
+          const host = req.headers.host ?? 'localhost';
+          const request = new Request(`http://${host}${url}`, {
+            method: req.method,
+            headers: Object.entries(req.headers).flatMap(([k, v]) =>
+              v === undefined
+                ? []
+                : [[k, Array.isArray(v) ? v.join(', ') : v] as [string, string]],
+            ),
+            body: (['GET', 'HEAD'].includes(req.method ?? '')
+              ? undefined
+              : await new Promise<Uint8Array>((resolve, reject) => {
+                  const chunks: Buffer[] = [];
+                  req.on('data', (c: Buffer) => chunks.push(c));
+                  req.on('end', () => resolve(new Uint8Array(Buffer.concat(chunks))));
+                  req.on('error', reject);
+                })) as BodyInit | undefined,
+          });
+          const response = await app.fetch(request);
+          res.statusCode = response.status;
+          response.headers.forEach((v, k) => res.setHeader(k, v));
+          const body = Buffer.from(await response.arrayBuffer());
+          res.end(body);
+        } catch (error) {
+          next(error as Error);
+        }
+      });
+    },
   };
-
-  return nitro().flatMap(wrap);
 }
 
-/**
- * 应用侧只保留「这个项目独有」的东西，其余全在 `@antdv/vite-config`：
- *
- * - 别名（`~` → src、`#` → types）与 vue 单例 dedupe → common
- * - 插件装配（vue/jsx、auto-import、svg-icons、PWA、压缩、app-loading…）→ application
- * - dev server 端口与用户自定义代理 → application + VITE_* 环境变量
- * - 分包策略与 dropConsole/dropDebugger → application
- * - `__APP_INFO__`（构建时间 + 依赖清单）→ application（读本目录 package.json）
- * - Nitro mock 服务 → 本文件内联的官方 `nitro/vite` 插件（仅 dev）
- *
- * 需要偏离默认时走 `overrides`，最后一层深合并，不会顶掉共享插件。
- */
 export default defineApplicationConfig({
   base: './',
-  plugins: serveOnlyNitro(),
+  plugins: [honoDevServer()],
 });

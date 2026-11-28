@@ -9,10 +9,11 @@ import type {
 import type { FormSchema } from '@antdv/form-ui';
 import type { AiOverview } from '~/api/ai';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 
-import { DataPage } from '@antdv/common-ui';
+import { Card, DataPage } from '@antdv/common-ui';
 import { message } from '@antdv/popup-ui';
+import { Icon } from '@iconify/vue';
 import {
   deleteAiAgent,
   getAiAgentList,
@@ -118,7 +119,13 @@ function handleError(error: unknown): void {
 
 async function loadOverview() {
   try {
-    overview.value = await getAiOverview();
+    const data = await getAiOverview();
+    // 延后一拍再回填：页面首次挂载时 DataPage/BasicTable 正在做首轮取数与
+    // deep watcher 初始化，此刻同步写 overview 会让统计卡与表格在同一渲染
+    // 周期内互相触发，连续导航复用组件实例时表现为 BasicTable 递归更新。
+    await nextTick();
+    await new Promise<void>((resolve) => setTimeout(resolve, 120));
+    overview.value = data;
   } catch (error) {
     handleError(error);
   }
@@ -167,7 +174,6 @@ const config = computed<DataPageProps>(() => ({
   onRemove,
   primaryKey: 'id',
   showDelete: true,
-  stats: statsCards.value,
   statusColors: STATUS_COLORS,
   statusLabels: STATUS_LABELS,
   statusKey: 'status',
@@ -178,5 +184,28 @@ onMounted(loadOverview);
 </script>
 
 <template>
-  <DataPage v-bind="config" />
+  <div class="space-y-4">
+    <!-- 统计卡由页面自行渲染：overview 异步回填时只更新这段 DOM，
+         不触发 DataPage/BasicTable 重渲染（否则 its deep watchers 会连锁成递归更新）。 -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Card v-for="stat in statsCards" :key="stat.label" class="shadow-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="truncate text-xs text-muted-foreground">
+              {{ stat.label }}
+            </p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums">
+              {{ stat.value }}
+            </p>
+          </div>
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+          >
+            <Icon :icon="stat.icon || 'carbon:data-vis-4'" class="size-5" />
+          </div>
+        </div>
+      </Card>
+    </div>
+    <DataPage v-bind="config" />
+  </div>
 </template>

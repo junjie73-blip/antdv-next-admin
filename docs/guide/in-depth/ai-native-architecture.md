@@ -271,12 +271,12 @@ const chat = useChat({ provider, model, system, tools, onToolCall });
 | 上下文引擎 | `apps/web/src/composables/ai/use-ai-context.ts` |
 | Copilot 工作台 | `apps/web/src/components/ai-assistant/**` |
 | Control Plane 页面 | `apps/web/src/views/ai/control-plane/**` |
-| Control Plane API | `apps/backend-mock/server/api/ai/control-plane/**`（数据层 `db/ai-control-plane.ts`，4 张 SQLite 表） |
+| Control Plane API | `apps/web/server/api/ai/control-plane/**`（数据层 `db/ai-control-plane.ts`，4 张 SQLite 表） |
 | LLM Provider 适配 | `apps/web/src/components/ai-assistant/provider.ts`（接真模型只换此文件） |
 | HITL 确认卡片 | `apps/web/src/components/ai-assistant/components/ConfirmActionCard.vue` |
 | 工具进度 Generative UI | `apps/web/src/components/ai-assistant/components/ToolProgress.vue` |
 | 表格/表单句柄注入 | `apps/web/src/composables/ai/page-registry.ts` |
-| 安全工具（脱敏/审计） | `apps/backend-mock/server/utils/security/**` |
+| 安全工具（脱敏/审计） | `apps/web/server/utils/security/**` |
 
 ### 落地进度
 

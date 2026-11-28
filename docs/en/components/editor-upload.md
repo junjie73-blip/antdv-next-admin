@@ -5,8 +5,8 @@ This page covers two example routes: `/components/editor` (Editor) and `/compone
 ::: tip Three things to remember
 
 1. **The editor's two tabs are two separate implementations**, not two modes of one component: the Markdown tab is a hand-written `textarea` + renderer, while the Rich Text tab is the library's `MarkdownEditor` (tiptap).
-2. **Every "upload succeeded" is a mock fake success.** The returned inline SVG data URL is a placeholder image, not your file. Nothing is written to disk.
-3. **The large-file card sends no requests at all** — progress is computed from local chunking. Real chunked / instant upload needs a real backend.
+2. **Every "upload succeeded" returns a placeholder response.** The backend's inline SVG data URL is a placeholder image, not your file; nothing is written to disk.
+3. **The large-file card sends no requests at all** — progress is computed from local chunking. The full chunked / instant-upload chain needs its own endpoints added to the backend.
 
 :::
 
@@ -84,7 +84,7 @@ The `@antdv/form-ui` componentMap maps `MarkdownEditor: FMarkdown`. `FMarkdown.v
 
 ### Where the editor's built-in upload goes
 
-Toolbar "Upload image / Upload video" uses `uploadFile` with default endpoint `/upload/file`, prefixed by `VITE_APP_BASE_API=/api` in the request layer — the actual request is **`POST /api/upload/file`**. The mock catch-all variant handler returns an inline SVG data URL, and the component only checks that a `url` exists in the response.
+Toolbar "Upload image / Upload video" uses `uploadFile` with default endpoint `/upload/file`, prefixed by `VITE_APP_BASE_API=/api` in the request layer — the actual request is **`POST /api/upload/file`**. The catch-all variant handler returns an inline SVG data URL, and the component only checks that a `url` exists in the response.
 
 ---
 
@@ -94,28 +94,27 @@ Toolbar "Upload image / Upload video" uses `uploadFile` with default endpoint `/
 
 | Card | Implementation | Backend |
 | --- | --- | --- |
-| Basic upload | `uploadRequest('')` + `:drag="true"` | mock fake success |
-| Image wall | `uploadRequest('image')`, jpg/png/gif, `maxCount: 8`, <2MB each | mock fake success |
-| Avatar (generic Upload) | `uploadRequest('avatar')`, images <5MB | mock fake success |
-| Custom upload button | `uploadRequest('custom')` + `:drag="true"` | mock fake success |
+| Basic upload | `uploadRequest('')` + `:drag="true"` | `POST /upload` |
+| Image wall | `uploadRequest('image')`, jpg/png/gif, `maxCount: 8`, <2MB each | `POST /upload/image` |
+| Avatar (generic Upload) | `uploadRequest('avatar')`, images <5MB | `POST /upload/avatar` |
+| Custom upload button | `uploadRequest('custom')` + `:drag="true"` | `POST /upload/custom` |
 | Upload statuses | Three **hard-coded** records showing uploading/error/done | none |
-| Pre-upload validation | Allow-list + 10MB, `uploadRequest('validate')` | mock fake success |
-| Manual upload | `:auto-upload="false"` + exposed `upload()`, `uploadRequest('manual')` | mock fake success |
+| Pre-upload validation | Allow-list + 10MB, `uploadRequest('validate')` | `POST /upload/validate` |
+| Manual upload | `:auto-upload="false"` + exposed `upload()`, `uploadRequest('manual')` | `POST /upload/manual` |
 | Avatar (in-house) | `AvatarUploader` component — see below | multipart `POST /upload/avatar` |
 | Large files | `useChunkUpload` local queue — see below | **no requests at all** |
 
 ::: warning Where progress and failure come from
 
-The first seven cards used to point at `action="/api/upload"` (antd `a-upload`'s own XHR): progress came from browser progress events and it **bypassed the project request wrapper** (no token / tenant headers). They now all use `customRequest` → `http` (ofetch → fetch), for two reasons:
+The first seven cards used to point at `action="/api/upload"` (antd `a-upload`'s own XHR): progress came from browser progress events and it **bypassed the project request wrapper** (no token / tenant headers). They now all use `customRequest` → `http` (ofetch → fetch), so requests carry the standard headers and go through the unified envelope, retries and 401 handling.
 
-- `/api` is a dev-only prefix and is empty in production builds, so the request would hit a non-existent `/api/upload`;
-- the in-package browser mock hijacks `globalThis.fetch`; XHR walks past it, so every upload on a static deployment was a real 404.
+`/api` is no longer a dev-only prefix: the `hono-dev-server` plugin serves it on the same dev port, and the production Node service serves it from the same origin alongside the static frontend. In both cases the handlers in `apps/web/server/api/upload.post.ts` and `apps/web/server/api/upload/[variant].post.ts` answer the request.
 
 **Trade-off**: `uploadRequest` fires `onProgress({ percent: 100 })` only once when the reply arrives, so the bar jumps 0 → 100; "failure" now means the interceptor rejected the request rather than a non-2xx status.
 
 :::
 
-"Success" is still entirely mock-supplied: in dev Nitro handlers answer it, in production `apps/web/src/mock/dynamic.ts` builds an isomorphic envelope on the spot (`/upload` and `/upload/:variant` are deliberately absent from fixtures — multipart cannot be captured and replies must be unique per call). Both sides return `data.url` as an inline SVG data URL.
+"Success" is returned by the real backend handlers: `POST /upload` and `POST /upload/:variant` build a unified envelope and return `data.url` as an inline SVG data URL. The same handlers run in development and in the production Node service.
 
 ::: tip Image-wall preview and drag-sorting
 
@@ -133,13 +132,13 @@ The last card uses `useChunkUpload` from `@antdv/hooks`. Its boundary is **slici
 
 `common-ui/src/components/chunk-upload/` is the complete implementation: `ChunkUpload.vue` + `useChunkUploader.ts` + `api.ts`. Flow: compute hash → `POST /upload/check` for instant upload → `GET /upload/check` for existing chunks → concurrent `POST /upload/chunk` (with retry) → `POST /upload/merge` → poll `GET /upload/merge/status`.
 
-::: danger Do not expect it to work against the mock
+::: danger Do not expect the demo backend to support this
 
 1. `ChunkUpload` / `Upload` are **not referenced by any example page** — none of the nine cards use them; import them yourself.
-2. The mock has only two POST handlers; `GET /upload/check` and `GET /upload/merge/status` **have no handler**.
+2. The built-in backend only implements `POST /upload` and `POST /upload/:variant`; `GET /upload/check` and `GET /upload/merge/status` **have no handler**.
 3. The variant handler's `data` lacks `hit` (instant upload) and `taskId` / `status` (merge) — even if you mount it, instant upload never hits, resumable checks fail, and merge polling gets no state.
 
-Real chunked / instant upload needs a real backend; the example environment cannot prove this chain works.
+Real chunked / instant upload needs those endpoints added to `apps/web/server/api/upload/`; the example environment cannot prove this chain works as-is.
 
 :::
 
@@ -164,14 +163,14 @@ Flow: `useFileDialog` → format & size validation → `useFileReader` to DataUR
 | URL | What to try |
 | --- | --- |
 | `http://localhost:6080/#/components/editor` | Markdown tab: insert syntax, switch `marked` / `markdown-it`, copy HTML. Rich Text tab: switch Edit / Split / Preview, insert text / HTML / image, undo / redo, export Markdown (logged to console) |
-| `http://localhost:6080/#/components/upload` | Image wall: pick a jpg and open the large preview. Validation card: try oversized or non-allow-listed files. Manual card: select then click "Start upload". Large-file card **finishes even offline**. In-house avatar card: select → crop → fill url all works against the mock |
+| `http://localhost:6080/#/components/upload` | Image wall: pick a jpg and open the large preview. Validation card: try oversized or non-allow-listed files. Manual card: select then click "Start upload". Large-file card **finishes even offline**. In-house avatar card: select → crop → fill url against the backend service |
 
 ## Related pages
 
 - [Examples overview](/en/components/)
 - [Table](/en/components/table) · [Form](/en/components/form)
 - [Requests](/en/guide/essentials/request) — `/api` prefix, timeouts, interceptors
-- [Mock](/en/guide/essentials/mock) — fake-success envelopes and variant handlers
+- [Backend service](/en/guide/essentials/backend) — unified envelopes and upload handlers
 
 ---
 
@@ -187,8 +186,7 @@ Flow: `useFileDialog` → format & size validation → `useFileReader` to DataUR
 | `AvatarUploader` | `packages/core/ui-kit/common-ui/src/components/avatar-uploader/AvatarUploader.vue` |
 | `ChunkUpload` | `packages/core/ui-kit/common-ui/src/components/chunk-upload/` |
 | `useChunkUpload` | `packages/core/hooks/src/use-chunk-upload.ts` |
-| Mock handlers | `apps/backend-mock/server/api/upload.post.ts`, `upload/[variant].post.ts`, `server/utils/upload.ts` |
-| Production mock envelope | `apps/web/src/mock/dynamic.ts` |
-| Menu nodes | `apps/backend-mock/server/api/menus.get.ts` |
+| Upload handlers | `apps/web/server/api/upload.post.ts`, `apps/web/server/api/upload/[variant].post.ts`, `apps/web/server/utils/upload.ts` |
+| Menu nodes | `apps/web/server/api/menus.get.ts` |
 
 </details>

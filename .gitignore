@@ -48,21 +48,12 @@ dev-list
 
 # Monorepo 构建产物与任务缓存
 .turbo
-apps/backend-mock/.nitro
-apps/backend-mock/.output
-apps/backend-mock/.data
-# 验证脚本在 web 侧生成的临时 SQLite 库
+# Hono 服务端构建产物
+apps/web/.hono
+# 后端服务的本地 SQLite 库状态（seed-data.sql 是入库的初始化真源）
 apps/web/.data
-# 历史 Netlify 方案留下的构建产物；现在的生产包不再依赖它们
-apps/backend-mock/.netlify
-apps/web/netlify/functions
 
 # VitePress 本地缓存（dist 已被上面的 `dist` 规则覆盖）
 docs/.vitepress/cache
 
-# Mock 运行时本地配置（开关 / 延迟 / 失败率 / 面板生成接口），不入库
-# 名字不带路径：Nitro mock 现在由 apps/web 的 dev 进程在进程内拉起，
-# persist 文件落在启动它的 cwd（apps/web/.mock-state.json），而不是 apps/backend-mock/。
-.mock-state.json
-mock/.runtime.json
 .workbuddy

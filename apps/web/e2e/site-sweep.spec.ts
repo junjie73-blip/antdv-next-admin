@@ -11,7 +11,7 @@ import { go, HOME_PATH, navigate, signIn, watchErrors } from './utils/app';
  * 控制台有没有本站错误、接口有没有 4xx/5xx、页面有没有真的渲染出来。
  *
  * 为什么单独成一条而不是塞进冒烟：冒烟验的是"架构拼装对不对"（守卫/登录/外壳/联动），
- * 这里验的是"每一页自己有没有坏"。菜单是从 Nitro 的 `/api/menus` 现取的，
+ * 这里验的是"每一页自己有没有坏"。菜单是从 Hono 的 `/api/menus` 现取的，
  * 所以清单也在那里读一次，避免"用例里写死 21 条路径、后端加页面却没人发现"。
  *
  * 实现上刻意用**一个用例串行走完**：登录一次、在同一 SPA 会话里换 hash，
@@ -120,6 +120,12 @@ async function collectLeaves(page: Page): Promise<LeafMenu[]> {
         if (children.length > 0) {
           walk(children);
         } else if (path.startsWith('/')) {
+          /**
+           * `/system/settings` 是 hidden 的兼容壳：settings/index.vue 在 onMounted
+           * 里 replace 到 `/system/config`，标签栏因此不会出现它自己的 tag，
+           * 按 tag 激活等待必然超时。它不是可直达的独立页面，单独排除。
+           */
+          if (path === '/system/settings') continue;
           /**
            * 这里**不**跳过 `hidden` 节点。
            *

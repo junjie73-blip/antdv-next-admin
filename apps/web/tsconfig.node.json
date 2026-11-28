@@ -21,6 +21,7 @@
     "vitest.config.*",
     "cypress.config.*",
     "playwright.config.*",
-    "types/**/*.d.ts"
+    "types/**/*.d.ts",
+    "server/**/*.ts"
   ]
 }

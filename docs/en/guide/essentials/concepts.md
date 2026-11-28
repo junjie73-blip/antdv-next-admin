@@ -6,7 +6,7 @@ This page answers "why the code sits where it sits": which layer an artifact bel
 
 ```
 apps/web/          @antdv/web — the admin app, the only entry the browser executes
-apps/backend-mock/ Nitro mock, started in-process during dev; API handlers and menu seed data
+apps/web/server/ — Hono backend source; served by the Hono dev server plugin on the app's dev port; API handlers and menu seed data
 docs/              the VitePress site (@antdv/docs), a sibling of apps/, not part of the app build
 packages/          21 runtime packages: they end up inside the browser bundle
 internal/          build-time tooling: runs only in Node, never shipped (vite-config / lint-configs / tsconfig / node-utils)

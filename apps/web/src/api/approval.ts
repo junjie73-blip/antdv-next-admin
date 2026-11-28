@@ -1,7 +1,7 @@
 import { del, get, post } from './request';
 
 /**
- * 审批流接口层（对应 backend-mock 的 `server/api/approval/**`）。
+ * 审批流接口层（对应 后端服务 的 `server/api/approval/**`）。
  *
  * 三页共用一份 SQLite 数据：单据状态流转、分组启停都在后端完成，
  * 前端只负责发请求与 reload，不在本地改数字或状态。
@@ -150,13 +150,13 @@ export function getApprovalMineList(params?: Params) {
       context: ApprovalContext;
       stats: ApprovalStats;
     }
-  >('/approval/mine/list', params);
+  >('/approval/mine', params);
 }
 export function getApprovalDetail(id: number) {
   return get<ApprovalRecord>(`/approval/mine/${id}`);
 }
 export function saveApprovalRecord(data: Params) {
-  return post<ApprovalRecord>('/approval/mine/save', data);
+  return post<ApprovalRecord>('/approval/mine', data);
 }
 export function deleteApprovalRecord(id: number) {
   return del<null>(`/approval/mine/${id}`);
@@ -206,10 +206,10 @@ export function scanApprovalTimeouts() {
 /* ------------------------------- 层级规则 ------------------------------- */
 
 export function getApprovalLevelList(params?: Params) {
-  return get<ListResult<ApprovalLevelRule>>('/approval/level/list', params);
+  return get<ListResult<ApprovalLevelRule>>('/approval/level', params);
 }
 export function saveApprovalLevel(data: Params) {
-  return post<ApprovalLevelRule>('/approval/level/save', data);
+  return post<ApprovalLevelRule>('/approval/level', data);
 }
 export function deleteApprovalLevel(id: number) {
   return del<null>(`/approval/level/${id}`);
@@ -222,10 +222,10 @@ export function getApprovalGroupList(params?: Params) {
     ListResult<ApprovalGroup> & {
       stats: ApprovalGroupStats;
     }
-  >('/approval/group/list', params);
+  >('/approval/group', params);
 }
 export function saveApprovalGroup(data: Params) {
-  return post<ApprovalGroup>('/approval/group/save', data);
+  return post<ApprovalGroup>('/approval/group', data);
 }
 export function deleteApprovalGroup(id: number) {
   return del<null>(`/approval/group/${id}`);
@@ -234,7 +234,7 @@ export function deleteApprovalGroup(id: number) {
 /* ------------------------------- 流程监控 ------------------------------- */
 
 export function getApprovalInstanceList(params?: Params) {
-  return get<ListResult<ApprovalInstance>>('/approval/monitor/list', params);
+  return get<ListResult<ApprovalInstance>>('/approval/monitor', params);
 }
 export function getApprovalMonitorSummary() {
   return get<ApprovalInstanceSummary>('/approval/monitor/summary');
