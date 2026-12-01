@@ -1,5 +1,21 @@
 # @antdv/stores
 
+## 1.0.0
+
+### Major Changes
+
+- df04f65:
+
+### Patch Changes
+
+- Updated dependencies [df04f65]
+  - @antdv/enums@1.0.0
+  - @antdv/preferences@1.0.0
+  - @antdv/request@1.0.0
+  - @antdv/shared@1.0.0
+  - @antdv/types@1.0.0
+  - @antdv/utils@1.0.0
+
 ## 0.2.0
 
 ### Patch Changes

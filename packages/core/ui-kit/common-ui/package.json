@@ -1,6 +1,6 @@
 {
   "name": "@antdv/common-ui",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "公共组件层：通用展示件 + AI 对话 / 数据工作台封装 + 四个业务域能力（ai-flow / im / lowcode / report）。基础控件全部来自 @antdv/shadcn-ui；重依赖按域走独立子路径导出，宿主只为自己用到的域付出解析成本；不依赖 pinia / vue-router / 应用配置，宿主能力一律走注入或 props。",
   "private": true,
   "type": "module",

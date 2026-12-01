@@ -1,5 +1,37 @@
 # @antdv/web
 
+## 1.0.0
+
+### Major Changes
+
+- df04f65:
+
+### Patch Changes
+
+- Updated dependencies [df04f65]
+  - @antdv/ai-tools@1.0.0
+  - @antdv/common-ui@1.0.0
+  - @antdv/design@1.0.0
+  - @antdv/directives@1.0.0
+  - @antdv/enums@1.0.0
+  - @antdv/form-ui@1.0.0
+  - @antdv/hooks@1.0.0
+  - @antdv/icons@1.0.0
+  - @antdv/layout-ui@1.0.0
+  - @antdv/layouts@1.0.0
+  - @antdv/menu-ui@1.0.0
+  - @antdv/popup-ui@1.0.0
+  - @antdv/preferences@1.0.0
+  - @antdv/request@1.0.0
+  - @antdv/router@1.0.0
+  - @antdv/shadcn-ui@1.0.0
+  - @antdv/shared@1.0.0
+  - @antdv/stores@1.0.0
+  - @antdv/table-ui@1.0.0
+  - @antdv/tabs-ui@1.0.0
+  - @antdv/types@1.0.0
+  - @antdv/utils@1.0.0
+
 ## 0.2.0
 
 ### Patch Changes

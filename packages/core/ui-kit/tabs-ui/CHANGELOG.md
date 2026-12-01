@@ -1,5 +1,20 @@
 # @antdv/tabs-ui
 
+## 1.0.0
+
+### Major Changes
+
+- df04f65:
+
+### Patch Changes
+
+- Updated dependencies [df04f65]
+  - @antdv/common-ui@1.0.0
+  - @antdv/icons@1.0.0
+  - @antdv/shadcn-ui@1.0.0
+  - @antdv/shared@1.0.0
+  - @antdv/types@1.0.0
+
 ## 0.2.0
 
 ### Patch Changes

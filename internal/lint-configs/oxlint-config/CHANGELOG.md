@@ -1,5 +1,16 @@
 # @antdv/oxlint-config
 
+## 1.0.0
+
+### Major Changes
+
+- df04f65:
+
+### Patch Changes
+
+- Updated dependencies [df04f65]
+  - @antdv/tsconfig@1.0.0
+
 ## 0.2.0
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @antdv/common-ui
 
+## 1.0.0
+
+### Major Changes
+
+- df04f65:
+
+### Patch Changes
+
+- Updated dependencies [df04f65]
+  - @antdv/form-ui@1.0.0
+  - @antdv/graph@1.0.0
+  - @antdv/icons@1.0.0
+  - @antdv/popup-ui@1.0.0
+  - @antdv/request@1.0.0
+  - @antdv/shadcn-ui@1.0.0
+  - @antdv/shared@1.0.0
+  - @antdv/table-ui@1.0.0
+
 ## 0.2.0
 
 ### Minor Changes
