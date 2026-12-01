@@ -2,7 +2,7 @@ import { ALL_DEPTS_FLAT } from '../../../../utils/db/dept';
 import { FILE_DB } from '../../../../utils/db/file';
 import { OPER_LOG_DB } from '../../../../utils/db/log';
 import { LOGIN_LOG_DB } from '../../../../utils/db/login-log';
-import { FIELD_LABELS, RECORD_MODULES } from '../../../../utils/db/monitor';
+import { getFieldLabels, getRecordModules } from '../../../../utils/db/monitor';
 import { NOTICE_DB } from '../../../../utils/db/notice';
 import { ONLINE_DB } from '../../../../utils/db/online';
 import { POST_DB } from '../../../../utils/db/post';
@@ -27,7 +27,7 @@ export default defineRoute({
   handler({ params }) {
     const moduleKey = String(params.module ?? '');
     const id = String(params.id ?? '');
-    const meta = RECORD_MODULES[moduleKey];
+    const meta = getRecordModules()[moduleKey];
     if (!meta) return bizError(404, `未知的详情模块：${moduleKey}`);
 
     const sources: Record<string, Array<Record<string, unknown>>> = {
@@ -68,7 +68,7 @@ export default defineRoute({
         title: '完整记录',
         fields: Object.keys(record)
           .filter((key) => key !== 'avatar')
-          .map((key) => ({ key, label: FIELD_LABELS[key] ?? key })),
+          .map((key) => ({ key, label: getFieldLabels()[key] ?? key })),
       },
     ];
 

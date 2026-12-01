@@ -2,13 +2,18 @@
 /**
  * Copilot 工作台：从「独立聊天框」升级为上下文感知的全局助手。
  *
- * - 全局入口：右下角悬浮按钮 + Cmd/Ctrl+K 命令面板
+ * - 全局入口：可拖拽的悬浮按钮 + Cmd/Ctrl+K 命令面板（按钮与面板整体移动，位置持久化）
  * - 上下文：只读快照来自 route.meta.aiContext 与页面注册的表格句柄
  * - 交互：Generative UI（缩略表）+ 工具进度折叠 + HITL 确认卡片
  */
 import type { AiContextSnapshot } from '@antdv/ai-tools';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  useEventListener,
+  useLocalStorage,
+  useWindowSize,
+} from '@vueuse/core';
 import { usePrompt } from 'vue-llm';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -26,7 +31,7 @@ import {
 } from '@antdv/shadcn-ui';
 import { Icon } from '@iconify/vue';
 import { uploadFile } from '~/api/system';
-import FilePreviewDialog from '~/components/file-preview/FilePreviewDialog.vue';
+import { FilePreviewDialog } from '@antdv/common-ui/file-preview';
 import {
   metaOf,
   pageForm,
@@ -47,6 +52,194 @@ const router = useRouter();
 const open = ref(false);
 const commandOpen = ref(false);
 const draft = ref('');
+
+/* ============================================================
+ * 全局拖拽定位
+ * ============================================================
+ * 悬浮按钮与工作台面板共用同一份「锚点」坐标（按钮左上角在视口中的位置）：
+ * - 没拖过时坐标为哨兵值，模板继续走原来 `right-4 bottom-4` 的 CSS 定位；
+ * - 拖过之后改为 inline `left/top`，面板也由锚点推导，跟着一起走；
+ * - 用 `useLocalStorage` 持久化位置，`useWindowSize` 在窗口缩放后重新夹到可视区，
+ *   避免缩小浏览器后按钮被挤到屏幕外再也点不回来。
+ */
+interface AssistantPosition {
+  x: number;
+  y: number;
+}
+
+const TRIGGER_SIZE = 44; // size-11 = 2.75rem
+const VIEWPORT_GAP = 8;
+const PANEL_MAX_WIDTH = 392;
+const PANEL_MAX_HEIGHT = 620;
+const DRAG_THRESHOLD = 4;
+const NO_POSITION: AssistantPosition = { x: -1, y: -1 };
+
+const savedPosition = useLocalStorage<AssistantPosition>(
+  'antdv:ai-assistant:position',
+  { ...NO_POSITION },
+  { mergeDefaults: true },
+);
+const { height: viewportHeight, width: viewportWidth } = useWindowSize();
+const position = ref<AssistantPosition>({ ...savedPosition.value });
+const isCustomPosition = computed(
+  () => position.value.x >= 0 && position.value.y >= 0,
+);
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
+
+function clampPosition(next: AssistantPosition): AssistantPosition {
+  return {
+    x: clamp(
+      next.x,
+      VIEWPORT_GAP,
+      viewportWidth.value - TRIGGER_SIZE - VIEWPORT_GAP,
+    ),
+    y: clamp(
+      next.y,
+      VIEWPORT_GAP,
+      viewportHeight.value - TRIGGER_SIZE - VIEWPORT_GAP,
+    ),
+  };
+}
+
+/** 默认锚点：右下角，与原 CSS 的 `right-4 bottom-4` 视觉一致 */
+function defaultPosition(): AssistantPosition {
+  return clampPosition({
+    x: viewportWidth.value - TRIGGER_SIZE - 16,
+    y: viewportHeight.value - TRIGGER_SIZE - 16,
+  });
+}
+
+function anchor(): AssistantPosition {
+  return isCustomPosition.value
+    ? clampPosition(position.value)
+    : defaultPosition();
+}
+
+const triggerStyle = computed(() =>
+  isCustomPosition.value
+    ? {
+        bottom: 'auto',
+        left: `${clampPosition(position.value).x}px`,
+        right: 'auto',
+        top: `${clampPosition(position.value).y}px`,
+      }
+    : {},
+);
+
+/**
+ * 面板跟随锚点：优先浮在按钮上方、右边缘对齐；上方放不下就翻到下方。
+ * 宽高沿用原来的 `min(392px, 100vw-2rem)` / `min(620px, 100vh-7rem)` 约束，
+ * 只是把「贴右下角」换成「贴锚点」，拖拽到任何角落都不会溢出视口。
+ */
+const panelStyle = computed(() => {
+  if (!isCustomPosition.value) return {};
+  const point = anchor();
+  const width = Math.min(
+    PANEL_MAX_WIDTH,
+    Math.max(240, viewportWidth.value - VIEWPORT_GAP * 2),
+  );
+  const height = Math.min(
+    PANEL_MAX_HEIGHT,
+    Math.max(240, viewportHeight.value - 112),
+  );
+  const left = clamp(
+    point.x + TRIGGER_SIZE - width,
+    VIEWPORT_GAP,
+    viewportWidth.value - width - VIEWPORT_GAP,
+  );
+  const above = point.y - height - 12;
+  const below = point.y + TRIGGER_SIZE + 12;
+  const top = clamp(
+    above >= VIEWPORT_GAP ? above : below,
+    VIEWPORT_GAP,
+    viewportHeight.value - height - VIEWPORT_GAP,
+  );
+  return {
+    bottom: 'auto',
+    height: `${height}px`,
+    left: `${left}px`,
+    right: 'auto',
+    top: `${top}px`,
+    width: `${width}px`,
+  };
+});
+
+interface DragState {
+  moved: boolean;
+  origin: AssistantPosition;
+  pointerX: number;
+  pointerY: number;
+}
+
+const dragState = ref<DragState | null>(null);
+const justDragged = ref(false);
+
+function startDrag(event: PointerEvent): void {
+  if (typeof event.button === 'number' && event.button > 0) return;
+  dragState.value = {
+    moved: false,
+    origin: anchor(),
+    pointerX: event.clientX ?? 0,
+    pointerY: event.clientY ?? 0,
+  };
+}
+
+function onDragMove(event: PointerEvent): void {
+  const state = dragState.value;
+  if (!state) return;
+  const dx = (event.clientX ?? 0) - state.pointerX;
+  const dy = (event.clientY ?? 0) - state.pointerY;
+  // 小于阈值只算点击：避免手抖把「打开面板」吃掉
+  if (!state.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+  state.moved = true;
+  position.value = clampPosition({
+    x: state.origin.x + dx,
+    y: state.origin.y + dy,
+  });
+}
+
+function endDrag(): void {
+  const state = dragState.value;
+  dragState.value = null;
+  if (!state?.moved) return;
+  // pointerup 之后浏览器还会派发一次 click，这里把它标成「拖拽尾巴」吞掉；
+  // 定时器兜底是为了面板标题栏拖拽（那里没有 click 处理器）也能复位标记。
+  justDragged.value = true;
+  window.setTimeout(() => {
+    justDragged.value = false;
+  }, 0);
+}
+
+useEventListener(window, 'pointermove', onDragMove);
+useEventListener(window, 'pointerup', endDrag);
+useEventListener(window, 'pointercancel', endDrag);
+
+function toggleOpen(): void {
+  if (justDragged.value) {
+    justDragged.value = false;
+    return;
+  }
+  open.value = !open.value;
+}
+
+/** 双保险：拖到奇怪的位置后，面板标题栏上可以随时一键复位 */
+function resetPosition(): void {
+  position.value = { ...NO_POSITION };
+}
+
+watch(position, (value) => {
+  savedPosition.value = { ...value };
+});
+
+watch([viewportWidth, viewportHeight], () => {
+  if (!isCustomPosition.value) return;
+  const next = clampPosition(position.value);
+  if (next.x !== position.value.x || next.y !== position.value.y)
+    position.value = next;
+});
 
 /** 附件：本地 File 直接给通用预览组件用，同时登记到文件库便于审计 */
 interface Attachment {
@@ -247,10 +440,13 @@ onBeforeUnmount(() => {
     variant="default"
     size="icon"
     data-ai-assistant-trigger
-    title="AI 助手（⌘K）"
+    :data-ai-assistant-dragged="isCustomPosition ? 'true' : 'false'"
+    title="AI 助手（⌘K，可拖拽移动）"
     aria-label="打开 AI 助手"
-    class="fixed right-4 bottom-4 z-30 size-11 rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:right-5 sm:bottom-5"
-    @click="open = !open"
+    :style="triggerStyle"
+    class="fixed right-4 bottom-4 z-30 size-11 touch-none cursor-move select-none rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:right-5 sm:bottom-5"
+    @pointerdown="startDrag"
+    @click="toggleOpen"
   >
     <Icon :icon="open ? 'carbon:close' : 'carbon:chat'" class="text-xl" />
   </Button>
@@ -265,11 +461,15 @@ onBeforeUnmount(() => {
     <section
       v-if="open"
       data-copilot-panel
+      :style="panelStyle"
       class="fixed right-4 bottom-20 z-30 flex h-[min(620px,calc(100vh-7rem))] w-[min(392px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl backdrop-blur-xl sm:right-5"
       aria-label="Copilot 工作台"
     >
       <header
-        class="flex items-center gap-2 border-b border-border/70 px-3 py-2.5"
+        data-ai-assistant-drag-handle
+        class="flex touch-none cursor-move select-none items-center gap-2 border-b border-border/70 px-3 py-2.5"
+        title="按住拖动可移动 AI 助手"
+        @pointerdown="startDrag"
       >
         <span
           class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary"
@@ -284,6 +484,18 @@ onBeforeUnmount(() => {
             {{ meta.title }} · {{ meta.entity }}
           </p>
         </div>
+        <Button
+          v-if="isCustomPosition"
+          variant="ghost"
+          size="sm"
+          data-ai-assistant-reset
+          class="h-7 px-2 text-xs"
+          title="恢复默认位置"
+          aria-label="恢复默认位置"
+          @click="resetPosition"
+        >
+          <Icon icon="carbon:restart" class="size-3.5" />
+        </Button>
         <Button
           variant="ghost"
           size="sm"

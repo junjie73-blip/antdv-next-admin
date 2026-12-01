@@ -16,7 +16,8 @@ defineOptions({ name: 'LayoutHeader' });
 
 /**
  * 顶栏内容完全由形态蓝图决定（`lead` 就是蓝图的 `headerLead`）：
- * - `breadcrumb`：左侧给面包屑（垂直 / 双列），Logo 让位；
+ * - `breadcrumb`：左侧预留面包屑位（现在只有垂直侧边导航会真的渲染面包屑，
+ *   双列菜单沿用这一行的结构但插槽为空），Logo 让位；
  * - `logo`：左侧是品牌位 + 可选的横向导航（水平 / 混合 / 侧边导航）。
  *
  * 组件不接收 `show-collapse-trigger` 之外的形态开关，也不写 `layout === 'xxx'` 分支。
@@ -90,7 +91,7 @@ const triggerLabel = computed(() =>
         @click="emit('toggleSidebar')"
       />
 
-      <!-- 面包屑形态（垂直 / 双列）：标题区给面包屑 -->
+      <!-- 面包屑位：仅垂直侧边导航由装配层提供内容，其余形态为空且不产生 DOM -->
       <slot name="breadcrumb" v-if="props.lead === 'breadcrumb'"></slot>
 
       <!-- Logo 形态（水平 / 侧边导航 / 混合）：品牌位 + 可选的横向导航 -->

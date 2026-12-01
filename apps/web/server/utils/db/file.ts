@@ -2,6 +2,10 @@
  * 文件管理内存库（基于 SQLite 的真实数据层）
  */
 
+import { EXTENSION_MAP } from '../../constants/business';
+
+import { USER_DB } from './user';
+
 import { defineCollection, nextBizId } from './sqlite';
 
 export type FileType =
@@ -30,56 +34,14 @@ export interface FileRecord {
   uploaderId: number;
 }
 
-export const UPLOADERS = [
-  { id: 1, name: '超级管理员' },
-  { id: 2, name: '张三' },
-  { id: 3, name: '李四' },
-  { id: 6, name: '孙七' },
-  { id: 9, name: '郑十' },
-  { id: 12, name: '黄三' },
-];
-const EXTENSION_MAP: Record<string, { type: FileType; mimeType: string }> = {
-  jpg: { type: 'image', mimeType: 'image/jpeg' },
-  jpeg: { type: 'image', mimeType: 'image/jpeg' },
-  png: { type: 'image', mimeType: 'image/png' },
-  gif: { type: 'image', mimeType: 'image/gif' },
-  svg: { type: 'image', mimeType: 'image/svg+xml' },
-  webp: { type: 'image', mimeType: 'image/webp' },
-  doc: { type: 'document', mimeType: 'application/msword' },
-  docx: {
-    type: 'document',
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  },
-  pdf: { type: 'document', mimeType: 'application/pdf' },
-  xls: { type: 'document', mimeType: 'application/vnd.ms-excel' },
-  xlsx: {
-    type: 'document',
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  },
-  ppt: { type: 'document', mimeType: 'application/vnd.ms-powerpoint' },
-  pptx: {
-    type: 'document',
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  },
-  txt: { type: 'document', mimeType: 'text/plain' },
-  md: { type: 'document', mimeType: 'text/markdown' },
-  mp4: { type: 'video', mimeType: 'video/mp4' },
-  avi: { type: 'video', mimeType: 'video/x-msvideo' },
-  mov: { type: 'video', mimeType: 'video/quicktime' },
-  mkv: { type: 'video', mimeType: 'video/x-matroska' },
-  mp3: { type: 'audio', mimeType: 'audio/mpeg' },
-  wav: { type: 'audio', mimeType: 'audio/wav' },
-  flac: { type: 'audio', mimeType: 'audio/flac' },
-  zip: { type: 'archive', mimeType: 'application/zip' },
-  rar: { type: 'archive', mimeType: 'application/x-rar-compressed' },
-  '7z': { type: 'archive', mimeType: 'application/x-7z-compressed' },
-  tar: { type: 'archive', mimeType: 'application/x-tar' },
-  gz: { type: 'archive', mimeType: 'application/gzip' },
-};
-
+/** 默认上传人：从 SQLite 的 tb_user 派生（管理员优先，退化取首个用户） */
+export function getDefaultUploader(): { id: number; name: string } {
+  const users = [...USER_DB].filter((user) => user.status !== 0);
+  const admin =
+    users.find((user) => user.roles?.includes('超级管理员') || user.username === 'admin') ??
+    users[0];
+  return { id: admin?.id ?? 0, name: admin?.nickname ?? '' };
+}
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];

@@ -5,7 +5,7 @@ import { projectConfig } from '~/config/project';
 import { configureLayoutsHost } from '~/plugins/layouts-host';
 
 /**
- * 顶栏小部件（通知铃铛、账户页、语言候选、滚动条偏好）搬进 `@antdv/layouts` 之后
+ * 顶栏小部件（通知铃铛、语言候选、滚动条偏好）搬进 `@antdv/layouts` 之后
  * 不能再反向 import 应用，这五件事全靠这里注入。
  *
  * 用例读的是包那边的 `layoutHost`，而不是断言 `configureLayoutHost` 被调用过 ——
@@ -58,14 +58,6 @@ describe('configureLayoutsHost', () => {
     expect(layoutHost.nativeScrollbar).toBe(
       projectConfig.scrollbar?.native ?? false,
     );
-  });
-
-  it('账户页是两个各自独立的块（异步分块，抽屉打开才下载，不进首屏）', () => {
-    const { center, settings } = layoutHost.accountViews;
-
-    expect(center).toBeTruthy();
-    expect(settings).toBeTruthy();
-    expect(center).not.toBe(settings);
   });
 
   it('通知中心的地址与三个接口都接到应用的 api 上', async () => {

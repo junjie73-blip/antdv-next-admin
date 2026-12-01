@@ -9,33 +9,14 @@ packages:
   - docs
   - scripts/*
 
-publicHoistPattern:
-  - lefthook
-  - eslint
-  - oxfmt
-  - oxlint
-  - stylelint
-  - '*postcss*'
-  - '@commitlint/*'
-  - czg
-
-strictPeerDependencies: false
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  esbuild: true
+  lefthook: true
+  vue-demi: true
 
 autoInstallPeers: true
-
-dedupePeerDependents: true
-
-verifyDepsBeforeRun: false
-overrides:
-  '@ast-grep/napi': 'catalog:'
-  '@ctrl/tinycolor': 'catalog:'
-  clsx: 'catalog:'
-  fast-uri: ^3.1.9
-  node-forge: ^1.4.1
-  pinia: 'catalog:'
-  postcss-selector-parser: ^6.1.5
-  serialize-javascript: ^7.1.3
-  vue: 'catalog:'
 
 catalog:
   '@ast-grep/napi': ^0.51.1
@@ -63,7 +44,7 @@ catalog:
   '@iconify-json/lucide': ^1.2.151
   '@iconify-json/mdi': ^1.2.3
   '@iconify/vue': ^5.0.5
-  '@internationalized/date': ^3.12.4
+  '@internationalized/date': 3.12.4
   '@intlify/core-base': ^11.4.18
   '@intlify/unplugin-vue-i18n': ^11.2.8
   '@json-render/core': ^0.22.0
@@ -226,7 +207,7 @@ catalog:
   publint: ^0.3.25
   qrcode: ^1.5.4
   qs: ^6.17.1
-  reka-ui: 2.11.0
+  reka-ui: 2.12.0
   resize-observer-polyfill: ^1.5.1
   rimraf: ^6.1.4
   rolldown: ^1.3.0
@@ -263,7 +244,6 @@ catalog:
   unplugin-vue-components: ^31.1.0
   vee-validate: 4.15.1
   video.js: ^8.24.1
-  # KV 层要求 >= 2.0.0-alpha.10；db0 仍用 1.x，由 pnpm 各自隔离
   unstorage: 2.0.0-alpha.11
   vite: ^8.3.6
   vite-bundle-analyzer: ^1.3.9
@@ -320,12 +300,7 @@ catalogs:
   conflicts_hono_4_13_22:
     hono: 4.13.22
 
-allowBuilds:
-  '@parcel/watcher': true
-  core-js: true
-  esbuild: true
-  lefthook: true
-  vue-demi: true
+dedupePeerDependents: true
 
 ignoredBuiltDependencies:
   - core-js
@@ -348,3 +323,28 @@ onlyBuiltDependencies:
   - '@vue-office/excel'
   - '@vue-office/pdf'
   - '@vue-office/pptx'
+
+overrides:
+  '@ast-grep/napi': 'catalog:'
+  '@ctrl/tinycolor': 'catalog:'
+  clsx: 'catalog:'
+  fast-uri: ^3.1.9
+  node-forge: ^1.4.1
+  pinia: 'catalog:'
+  postcss-selector-parser: ^6.1.5
+  serialize-javascript: ^7.1.3
+  vue: 'catalog:'
+
+publicHoistPattern:
+  - lefthook
+  - eslint
+  - oxfmt
+  - oxlint
+  - stylelint
+  - '*postcss*'
+  - '@commitlint/*'
+  - czg
+
+strictPeerDependencies: false
+
+verifyDepsBeforeRun: false

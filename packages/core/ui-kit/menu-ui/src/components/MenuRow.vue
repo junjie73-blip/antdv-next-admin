@@ -9,15 +9,21 @@ import { IconifyIcon as Icon } from '@antdv/icons/icon';
 import { useMenuContext } from '../context';
 import { isBranchSelected } from '../menu-tree';
 import MenuLabel from './MenuLabel.vue';
+import { MenuRowAction, MenuText } from './structure';
 
 defineOptions({ name: 'MenuRow' });
 
-const props = defineProps<{
-  /** 浮层里的缩进基准：面板内第一级不再叠加外层深度 */
-  baseDepth?: number;
-  node: MenuNode;
-  variant: MenuVariant;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** 浮层里的缩进基准：面板内第一级不再叠加外层深度 */
+    baseDepth?: number;
+    node: MenuNode;
+    /** 展开动作交给外层 AccordionTrigger 时关闭本组件的 toggle */
+    toggleOnClick?: boolean;
+    variant: MenuVariant;
+  }>(),
+  { baseDepth: undefined, toggleOnClick: true },
+);
 
 const context = useMenuContext();
 
@@ -61,14 +67,15 @@ function onClick() {
     context.select(props.node);
     return;
   }
-  if (props.variant === 'popup') return;
+  // AccordionTrigger 已经接管了目录的开合，这里不能再 toggle 一次
+  if (props.variant === 'popup' || !props.toggleOnClick) return;
   context.toggle(props.node);
 }
 </script>
 
 <template>
-  <component
-    :is="node.external ? 'a' : 'button'"
+  <MenuRowAction
+    :external="node.external"
     :aria-current="selected ? 'page' : undefined"
     :aria-expanded="hasChildren ? expanded : undefined"
     :class="
@@ -104,12 +111,12 @@ function onClick() {
       leave-active-class="transition-[transform,opacity,scale] duration-150 ease-in"
       leave-to-class="opacity-0 scale-y-0"
     >
-      <span
+      <MenuText
         v-if="selected && variant !== 'bar'"
         :class="context.style.activeBarClass()"
         aria-hidden="true"
         data-menu-active-bar
-      ></span>
+      />
     </Transition>
 
     <MenuLabel
@@ -135,5 +142,5 @@ function onClick() {
       aria-hidden="true"
       data-menu-arrow
     />
-  </component>
+  </MenuRowAction>
 </template>

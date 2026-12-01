@@ -39,7 +39,7 @@ afterEach(() => {
   configureMenu({ t: (key: string) => key });
 });
 
-/** reka 的 Collapsible 首帧会关掉动画（避免挂载即播放），动画开关要等一帧才就位 */
+/** reka 的 Accordion 首帧会关掉动画（避免挂载即播放），动画开关要等一帧才就位 */
 const nextFrame = () =>
   new Promise((resolve) => {
     requestAnimationFrame(() => resolve(null));
@@ -58,25 +58,48 @@ async function hover(row: {
 
 describe('basicMenu —— 动效', () => {
   /**
-   * 就地展开的子树必须是 reka 的 Collapsible 容器：高度动画的尺寸由它算，
-   * 类名里的 `animate-collapsible-*` 是动画生效的唯一开关（CSS 侧没有兜底规则）。
+   * 就地展开的子树走 shadcn Accordion：高度动画的尺寸由 reka 算，
+   * 类名里的 `animate-accordion-*` 是动画生效的唯一开关（CSS 侧没有兜底规则）。
    */
-  it('展开的目录走 Collapsible，带上下收放的动画类', async () => {
+  it('展开的目录走 Accordion，带上下收放的动画类', async () => {
     const wrapper = mountMenu();
     await nextFrame();
     await wrapper.setProps({ openKeys: ['Demo'] });
     await nextTick();
 
-    expect(wrapper.find('[data-slot="collapsible"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="accordion-trigger"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="accordion-content"]').exists()).toBe(true);
     const content = wrapper.find('[data-menu-submenu]');
     expect(content.attributes('data-state')).toBe('open');
     expect(content.classes()).toContain('overflow-hidden');
     expect(
-      content.classes().some((c) => c.includes('animate-collapsible-down')),
+      content.classes().some((c) => c.includes('animate-accordion-down')),
     ).toBe(true);
     expect(
-      content.classes().some((c) => c.includes('animate-collapsible-up')),
+      content.classes().some((c) => c.includes('animate-accordion-up')),
     ).toBe(true);
+  });
+
+  /**
+   * AccordionTrigger 的默认值（items-start / justify-between / gap-4 / py-4）
+   * 不能透传到整行 MenuRow，否则图标、标题和箭头会一起偏上。
+   * hover 也只能走中性 accent，不能拿主色把普通目录染成"半选中"。
+   */
+  it('内联目录行保持居中，hover 用中性 accent', () => {
+    const wrapper = mountMenu();
+    const row = wrapper
+      .findAll('[data-menu-key]')
+      .find((item) => item.attributes('data-menu-key') === 'Demo')!;
+    const classes = row.classes();
+
+    expect(classes).toContain('items-center');
+    expect(classes).toContain('justify-start');
+    expect(classes).toContain('gap-2');
+    expect(classes).not.toContain('items-start');
+    expect(classes).not.toContain('justify-between');
+    expect(classes).not.toContain('gap-4');
+    expect(classes).toContain('hover:bg-sidebar-accent');
+    expect(classes).not.toContain('hover:bg-primary/5');
   });
 
   /**

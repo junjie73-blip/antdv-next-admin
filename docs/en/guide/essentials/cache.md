@@ -17,15 +17,16 @@ Persistence here is **hand-written**: there is no `pinia-plugin-persistedstate` 
 
 ### Interface shape
 
-`CacheInstance` (`types.ts:38-57`) has nine methods: `getItem` / `setItem` / `removeItem` / `hasItem` / `clear` / `keys` / `getExpire` / `setExpire` / `touch`. `clear()` and `keys()` are scoped to **the current prefix**, not to all of localStorage (`index.ts:136-150`).
+`CacheInstance` (`types.ts:38-58`) has ten methods: `getItem` / `setItem` / `removeItem` / `hasItem` / `prune` / `clear` / `keys` / `getExpire` / `setExpire` / `touch`. `prune()` / `clear()` / `keys()` are all scoped to **the current prefix**, not to all of localStorage (`index.ts:136-180`).
 
 `CacheStorage` (`types.ts:29-35`) declares `T | Promise<T>` returns to leave room for an async adapter, but **all three existing adapters are synchronous**; the `isPromise` checks at `index.ts:97-101,138-149` are purely defensive.
 
 ### TTL and serialization
 
-- What lands on disk is not the bare value but an envelope `CacheItem`: `{ value, expire, createTime, time }` (`types.ts:17-26`, built at `index.ts:123-133`; `time` is a `@deprecated` compatibility field).
-- In `setItem(key, value, expire?)` the **`expire` unit is seconds**; only `> 0` becomes `createTime + expire * 1000`, anything else is stored as `0` = never expires (`index.ts:127`).
-- Expiry is **decided on read**, not by a timer: `getItem` finds `Date.now() > item.expire`, deletes the key and returns `null` (`index.ts:115-118`). `touch()` only extends entries that already had a deadline, defaulting to 3600 seconds (`index.ts:171-181`).
+- What lands on disk is not the bare value but an envelope `CacheItem`: `{ value, expire, createTime, time, noExpire }` (`types.ts:17-36`, built at `index.ts:170-184`; `time` is a `@deprecated` compatibility field, `noExpire` marks an explicit "never expires" entry).
+- In `setItem(key, value, expire?)` the **`expire` unit is seconds**, defaulting to `DEFAULT_EXPIRE = 7 * 60 * 60` (7 hours); only an explicit `0` writes `expire: 0, noExpire: true` = never expires (`index.ts:58,170-184`). `createCache({ expire })` overrides the instance default.
+- Expiry is **decided on read plus pruned at startup**: `getItem` deletes the key and returns `null` once `Date.now() >= expireAt`; `keys()` / `getExpire()` / `touch()` also clean up on the way. Legacy entries without `expire` / `noExpire` fall back to `createTime` + the default TTL (`index.ts:114-148`). The app calls `cache.prune()` once in `main.ts` to remove expired entries nobody will ever read again.
+- `touch()` only extends entries that already had a deadline, defaulting to 3600 seconds.
 - The write chain is: `JSON.stringify(envelope)` → SM4 on top when encryption is on (a hex string) → handed to the adapter (`index.ts:82-85`). Any failure while reading is `catch`-ed into `null` (`index.ts:88-95`).
 
 ## Where keys come from: prefix + enum + each one's own literal
@@ -56,11 +57,11 @@ Keys that really exist on disk:
 | Real key (without prefix) | Written by | How | Source |
 | --- | --- | --- | --- |
 | `auth_token` | user store | Both login and refresh go through `setToken`; the value passes through `encryptToken` (JWE) before it enters the cache, with the default `TOKEN_EXPIRE` TTL (24h). **It only falls back to plaintext when encryption itself throws** (`:143-144`) | `packages/stores/src/user.ts:56,60,136,144` |
-| `user_info` | user store | `cache.setItem`, no TTL | `user.ts:14,65` |
-| `refresh_token` | **the request layer only** | `cache.setItem`, **unencrypted, no TTL** (unlike the access token) | `apps/web/src/plugins/request-runtime.ts:24`; the name is `CacheKey.REFRESH_TOKEN` (`packages/enums/src/cache.ts`) |
-| `tabsState` | tabs store | full write-back inside a `watch` | `packages/stores/src/tabs.ts:16,42-51` |
-| `antdv_dict_data` | dict store | goes through `localStorageCacheStorage`, and **adds a second** `loadedAt` 1-hour check on top of the envelope | `apps/web/src/stores/modules/dict.ts:35,48-49`, `packages/enums/src/cache.ts` |
-| `appSetting` | preferences (its own `createCache`) | `PREFERENCES_CACHE_KEY`; with `options.expire` left out it never expires | `packages/core/preferences/src/constants.ts:11`, `preferences.ts:31-32,71-73` |
+| `user_info` | user store | `cache.setItem`, default 7-hour TTL | `user.ts:14,65` |
+| `refresh_token` | **the request layer only** | `cache.setItem`, **unencrypted, default 7-hour TTL** (unlike the access token) | `apps/web/src/plugins/request-runtime.ts:24`; the name is `CacheKey.REFRESH_TOKEN` (`packages/enums/src/cache.ts`) |
+| `tabsState` | tabs store | full write-back inside a `watch`, default 7-hour TTL | `packages/stores/src/tabs.ts:16,42-51` |
+| `antdv_dict_data` | dict store | goes through `localStorageCacheStorage`, and **adds a second** `loadedAt` 1-hour check on top of the envelope; expired data is actively removed | `apps/web/src/stores/modules/dict.ts:35,48-49`, `packages/enums/src/cache.ts` |
+| `appSetting` | preferences (its own `createCache`) | `PREFERENCES_CACHE_KEY`; with `options.expire` left out it uses the 7-hour default; pass `0` explicitly to keep it forever | `packages/core/preferences/src/constants.ts:11`, `preferences.ts:31-32,71-73` |
 | `xy-menu-hidden-overrides` | route store | **bare `localStorage` + bare JSON**, no cache, no prefix | `packages/stores/src/route.ts:26,30,42` |
 | `chunk-upload:<hash>` | upload component | **bare `localStorage`**, its own `updatedAt` with a 7-day window | `packages/core/ui-kit/common-ui/src/components/chunk-upload/constants.ts:8-9`, `packages/core/ui-kit/common-ui/src/components/chunk-upload/utils.ts:50-52,56-60` |
 

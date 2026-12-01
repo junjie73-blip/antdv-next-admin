@@ -5,6 +5,8 @@ export type {
   AiChatTransport,
   UseAiChatOptions,
 } from './components/ai-chat';
+export { Affix } from './components/affix';
+export type { AffixEmits, AffixProps } from './components/affix';
 export { Alert } from './components/alert';
 export {
   AuthColorPresets,
@@ -25,6 +27,26 @@ export { Badge } from './components/badge';
 export { BorderBeam } from './components/border-beam';
 export type { BorderBeamProps } from './components/border-beam';
 export { Card } from './components/card';
+export { Carousel } from './components/carousel';
+export type {
+  CarouselEmits,
+  CarouselItemData,
+  CarouselProps,
+} from './components/carousel';
+export { Cascader } from './components/cascader';
+export type {
+  CascaderEmits,
+  CascaderKey,
+  CascaderOption,
+  CascaderProps,
+  CascaderSearchResult,
+} from './components/cascader';
+export { ColorPicker } from './components/color-picker';
+export type {
+  ColorFormat,
+  ColorPickerEmits,
+  ColorPickerProps,
+} from './components/color-picker';
 export {
   ConfigProvider,
   DEFAULT_GLOBAL_CONFIG,
@@ -55,6 +77,12 @@ export type {
   CronField,
   CronPreset,
 } from './components/cron-editor';
+export { DatePicker } from './components/date-picker';
+export type {
+  DatePickerEmits,
+  DatePickerProps,
+  DatePickerValue,
+} from './components/date-picker';
 export { DataPage } from './components/data-page';
 export type {
   DataColumn,
@@ -140,6 +168,12 @@ export type {
 } from './components/page-toolbar';
 export { Popconfirm } from './components/popconfirm';
 export { ReloadPrompt } from './components/reload-prompt';
+export { RangePicker } from './components/range-picker';
+export type {
+  RangePickerEmits,
+  RangePickerProps,
+  RangePickerValue,
+} from './components/range-picker';
 export { Result } from './components/result';
 export { Scrollbar } from './components/scrollbar';
 export type {
@@ -156,7 +190,18 @@ export { Steps } from './components/steps';
 export { TabPane, Tabs } from './components/tabs';
 export type { TabPaneProps } from './components/tabs';
 export { Tag } from './components/tag';
+export { TimePicker } from './components/time-picker';
+export type { TimePickerEmits, TimePickerProps } from './components/time-picker';
 export { Timeline, TimelineItem } from './components/timeline';
+export { TreeSelect } from './components/tree-select';
+export type {
+  TreeSelectEmits,
+  TreeSelectFieldNames,
+  TreeSelectKey,
+  TreeSelectNode,
+  TreeSelectProps,
+  TreeSelectValue,
+} from './components/tree-select';
 export { Toaster } from './components/toast';
 export type { ToasterProps } from './components/toast';
 export { Tooltip } from './components/tooltip';

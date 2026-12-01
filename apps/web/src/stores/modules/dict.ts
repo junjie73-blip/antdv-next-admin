@@ -35,10 +35,15 @@ function loadFromStorage(): Record<string, DictItem[]> {
     const raw = localStorageCacheStorage.getItem(CacheKey.DICT_DATA);
     if (!raw) return {};
     const data: StoredDictData = JSON.parse(raw);
-    // 数据超过1小时视为过期
-    if (Date.now() - data.loadedAt > 3600 * 1000) return {};
-    return data.dicts;
+    // 数据超过1小时视为过期；不能只返回 {}，否则过期信封会一直留在 storage 里
+    if (!Number.isFinite(data.loadedAt) || Date.now() - data.loadedAt > 3600 * 1000) {
+      localStorageCacheStorage.removeItem(CacheKey.DICT_DATA);
+      return {};
+    }
+    return data.dicts ?? {};
   } catch {
+    // 坏数据同样没有保留价值，避免每次启动都读一份解析不了的残留
+    localStorageCacheStorage.removeItem(CacheKey.DICT_DATA);
     return {};
   }
 }

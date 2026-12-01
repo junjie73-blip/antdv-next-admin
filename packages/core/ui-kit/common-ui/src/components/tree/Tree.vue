@@ -8,7 +8,10 @@ import type {
 
 import { computed, ref } from 'vue';
 
-import TreeNodes from './TreeNodes.vue';
+import { Check, ChevronRight, Minus } from '@lucide/vue';
+import { cn } from '@antdv/shared/utils/cn';
+import { CheckboxIndicator, CheckboxRoot, TreeItem, TreeRoot } from 'reka-ui';
+
 import { treeKey } from './types';
 
 defineOptions({ name: 'Tree' });
@@ -214,10 +217,112 @@ const context = computed<TreeContext>(() => ({
   selectable: props.selectable,
   selectedKeys: selectedSet.value,
 }));
+
+/** reka-ui TreeRoot 用字符串 key 与 getChildren 展平数据；model-value 传的是节点对象，选中态比较时 getKey 也会收到裸 key */
+const getKey = (node: NormalTreeNode | TreeKey) =>
+  treeKey(typeof node === 'object' && node !== null ? node.key : node);
+const getChildren = (node: NormalTreeNode) =>
+  node.hasChildren ? node.children : undefined;
+
+/** reka 只读这些受控值来决定展开哪些节点、哪一行处于选中态；状态写入全由本组件的 click handler 驱动，避免与 reka 内部状态机互相触发 */
+const rekaExpanded = computed(() => expandedList.value.map(treeKey));
+function flattenNodes(nodes: NormalTreeNode[]): NormalTreeNode[] {
+  return nodes.flatMap((node) => [node, ...flattenNodes(node.children)]);
+}
+
+const rekaSelected = computed(() => {
+  if (selectedList.value.length === 0) return undefined;
+  const key = treeKey(selectedList.value[0]!);
+  return flattenNodes(roots.value).find((node) => treeKey(node.key) === key);
+});
 </script>
 
 <template>
-  <div data-common-tree class="w-full text-sm">
-    <TreeNodes :context="context" :depth="0" :nodes="roots" />
-  </div>
+  <TreeRoot
+    :expanded="rekaExpanded"
+    :get-children="getChildren"
+    :get-key="getKey"
+    :items="roots"
+    :model-value="rekaSelected"
+    data-common-tree
+    class="w-full text-sm"
+  >
+    <template #default="{ flattenItems }">
+      <div class="flex flex-col">
+        <TreeItem
+          v-for="item in flattenItems"
+          :key="item._id"
+          v-bind="item.bind"
+          :level="item.level"
+          :disabled="item.value.disabled"
+          data-common-tree-node
+          :data-key="treeKey(item.value.key)"
+          :class="
+            cn(
+              'flex items-center gap-1 rounded-sm py-1 pr-2 text-sm outline-none',
+              props.blockNode ? 'w-full' : '',
+              props.selectable && !item.value.disabled
+                ? 'hover:bg-muted cursor-pointer'
+                : '',
+              selectedSet.has(treeKey(item.value.key))
+                ? 'bg-primary/10 text-primary'
+                : '',
+            )
+          "
+          :style="{ paddingLeft: `${item.level * 16 + 4}px` }"
+          @click="onSelect(item.value)"
+        >
+          <button
+            v-if="item.hasChildren"
+            type="button"
+            aria-label="展开/收起"
+            data-common-tree-switcher
+            class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted"
+            @click.stop="onExpand(item.value)"
+          >
+            <ChevronRight
+              :class="
+                cn(
+                  'size-3.5 transition-transform',
+                  expandedSet.has(treeKey(item.value.key)) && 'rotate-90',
+                )
+              "
+            />
+          </button>
+          <span v-else class="size-5 shrink-0"></span>
+
+          <span
+            v-if="props.checkable"
+            data-common-tree-checkbox
+            class="shrink-0"
+            @click.stop
+          >
+            <CheckboxRoot
+              :model-value="
+                context.halfCheckedKeys.has(treeKey(item.value.key))
+                  ? 'indeterminate'
+                  : context.checkedKeys.has(treeKey(item.value.key))
+              "
+              :disabled="item.value.disabled"
+              data-slot="checkbox"
+              class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+              @update:model-value="
+                (value: any) => onCheck(item.value, value === true)
+              "
+            >
+              <CheckboxIndicator
+                data-slot="checkbox-indicator"
+                class="grid size-full place-content-center text-current"
+              >
+                <Minus v-if="context.halfCheckedKeys.has(treeKey(item.value.key))" class="size-3" />
+                <Check v-else class="size-3.5" />
+              </CheckboxIndicator>
+            </CheckboxRoot>
+          </span>
+
+          <span class="min-w-0 truncate">{{ item.value.title }}</span>
+        </TreeItem>
+      </div>
+    </template>
+  </TreeRoot>
 </template>

@@ -2,7 +2,7 @@ import type { CacheInstance } from '@antdv/shared/cache';
 
 import { effectScope, isRef, nextTick } from 'vue';
 
-import { buildStorageKey, cache } from '@antdv/shared/cache';
+import { buildStorageKey, cache, DEFAULT_EXPIRE } from '@antdv/shared/cache';
 import { configureSharedEnv } from '@antdv/shared/utils/env';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -211,5 +211,55 @@ describe('useCache', () => {
     expect(left).not.toBeNull();
     expect(left as number).toBeGreaterThan(50);
     expect(left as number).toBeLessThanOrEqual(60);
+  });
+
+  it('不传 expire 时按默认 7 小时落盘', () => {
+    const { value, getExpire } = run(() => useCache<string>('default-ttl'));
+    value.value = 'x';
+
+    const left = getExpire('default-ttl');
+    expect(left as number).toBeGreaterThan(DEFAULT_EXPIRE - 5);
+    expect(left as number).toBeLessThanOrEqual(DEFAULT_EXPIRE);
+
+    const raw = JSON.parse(localStorage.getItem(buildStorageKey('default-ttl'))!);
+    expect(raw.expire).toBeGreaterThan(0);
+  });
+
+  it('默认 TTL 到期后从 storage 删除，间隔多天也不会读到旧值', () => {
+    vi.useFakeTimers();
+    try {
+      const typed = cache as CacheInstance<string>;
+      typed.setItem('days', 'alive');
+      const { value } = run(() =>
+        useCache<string>('days', { defaultValue: 'gone' }),
+      );
+      expect(value.value).toBe('alive');
+
+      vi.advanceTimersByTime(6 * 60 * 60 * 1000);
+      expect(cache.getItem('days')).toBe('alive');
+
+      vi.advanceTimersByTime(2 * 60 * 60 * 1000);
+      expect(cache.getItem('days')).toBeNull();
+      expect(localStorage.getItem(buildStorageKey('days'))).toBeNull();
+
+      // 重新挂载等同刷新页面：注册表里不会留下多天前的旧值
+      const reloaded = run(() =>
+        useCache<string>('days', { defaultValue: 'gone' }),
+      );
+      expect(reloaded.value.value).toBe('gone');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('prune 暴露给业务层，能清掉没人再读的过期键', () => {
+    const store = run(() => useCache<string>('prune-host'));
+    localStorage.setItem(
+      buildStorageKey('orphan'),
+      JSON.stringify({ value: 'gone', expire: Date.now() - 1000, createTime: 1 }),
+    );
+
+    expect(store.prune()).toBe(1);
+    expect(localStorage.getItem(buildStorageKey('orphan'))).toBeNull();
   });
 });

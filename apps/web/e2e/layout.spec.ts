@@ -27,9 +27,8 @@ import {
 
 interface Regions {
   /**
-   * 面包屑出现的次数。
-   * 蓝图里 `headerLead` 决定它住顶栏还是内容列第一行，两种住法都算 1；
-   * `chromeless`（内容全屏）才是 0。
+   * 面包屑出现的次数：只有垂直侧边导航是 1，其余六种形态全局禁用（0）。
+   * 禁用时连 `#breadcrumb` 插槽都不挂，DOM 里不留空壳。
    */
   breadcrumb: number;
   headerNav: number;
@@ -41,20 +40,20 @@ interface Regions {
 }
 
 const CASES: Array<[string, Regions]> = [
-  // sidebarSource: 'tree'，一棵完整树常驻；headerLead 'breadcrumb' 让 Logo 让位
+  // 唯一保留面包屑的形态：sidebarSource 'tree'，面包屑住顶栏
   [
     'vertical',
     { breadcrumb: 1, headerNav: 0, navRail: 0, sidebar: 1, tabs: true },
   ],
-  // navRailVisible + sidebarSource 'active-top'，顶栏leading 也是面包屑
+  // navRailVisible + sidebarSource 'active-top'，顶栏沿用面包屑系结构但插槽不挂
   [
     'two-column',
-    { breadcrumb: 1, headerNav: 0, navRail: 1, sidebar: 1, tabs: true },
+    { breadcrumb: 0, headerNav: 0, navRail: 1, sidebar: 1, tabs: true },
   ],
-  // headerNavVisible + sidebarSource 'none'：面包屑退到内容列第一行
+  // headerNavVisible + sidebarSource 'none'：没有面包屑
   [
     'horizontal',
-    { breadcrumb: 1, headerNav: 1, navRail: 0, sidebar: 0, tabs: true },
+    { breadcrumb: 0, headerNav: 1, navRail: 0, sidebar: 0, tabs: true },
   ],
   /*
    * 侧边导航：曾经的缺陷是蓝图写了 `sidebarPresentation: 'drawer'`，
@@ -63,12 +62,12 @@ const CASES: Array<[string, Regions]> = [
    */
   [
     'side-nav',
-    { breadcrumb: 1, headerNav: 0, navRail: 0, sidebar: 1, tabs: true },
+    { breadcrumb: 0, headerNav: 0, navRail: 0, sidebar: 1, tabs: true },
   ],
   // headerNavDepth 1 + sidebarSource 'active-top'：两级同时在
   [
     'mixed-vertical',
-    { breadcrumb: 1, headerNav: 1, navRail: 0, sidebar: 1, tabs: true },
+    { breadcrumb: 0, headerNav: 1, navRail: 0, sidebar: 1, tabs: true },
   ],
   /*
    * headerNav + rail(二级) + sidebar(三级)。
@@ -77,7 +76,7 @@ const CASES: Array<[string, Regions]> = [
    */
   [
     'mixed-two-column',
-    { breadcrumb: 1, headerNav: 1, navRail: 1, sidebar: 0, tabs: true },
+    { breadcrumb: 0, headerNav: 1, navRail: 1, sidebar: 0, tabs: true },
   ],
   // chromeless：外壳全隐，标签栏也折叠
   [
@@ -95,9 +94,8 @@ test.describe('布局形态', () => {
     test(`${mode}：区域开关与蓝图一致`, async ({ page }) => {
       const errors = watchErrors(page);
       /**
-       * 先落到二级菜单页再切形态：面包屑默认开了"仅一级时隐藏"，
-       * 虽然修好数据源之后首页也是两级（见下面"首次进入页面"那条用例），
-       * 但二级页在每个形态下的格子数最稳定，用它对账不受首页归属变化的影响。
+       * 先落到二级菜单页再切形态：垂直形态的面包屑默认开了"仅一级时隐藏"，
+       * 二级页下链稳定有两格；其余形态对账的是"一条都不能出现"，同样不受首页归属影响。
        */
       await go(page, '/system/user');
       await setLayout(page, mode);
@@ -122,17 +120,16 @@ test.describe('布局形态', () => {
    * 现在三处 Logo（侧栏 / 图标栏 / 顶栏）与顶栏都吃同一个 `LAYOUT_HEADER_ROW_STYLE`，
    * 断言也就从"看起来对齐"升级成"盒子的实际渲染位置与高度相等"。
    *
-   * 外壳里 Logo 与顶栏只有三种几何关系（由蓝图的 `headerLead` / 导航是否入流决定）：
+   * 外壳里 Logo 与顶栏只有两种几何关系（由蓝图的 `headerLead` / 导航是否入流决定）：
    * - `column-top`：Logo 在左列、与顶栏并排（垂直 / 双列）—— 顶边 y 与高度都相等；
-   * - `under-header`：顶栏横贯全宽，图标栏从下一行开始（混合双列）—— 只比高度，
-   *   行与行之间还有 `gap-4` 的外壳留白，这是设计的一部分，不该当成错位；
-   * - `inside-header`：Logo 就住在顶栏里（水平 / 侧边导航 / 混合）—— 盒子必须被顶栏包住。
+   * - `inside-header`：Logo 就住在顶栏里（水平 / 侧边导航 / 混合 / 混合双列）——
+   *   盒子必须被顶栏包住。混合双列的侧边栏区域已完全移除 Logo，只剩顶栏这一处。
    *
    * 三种形态都容 1px：flex 居中 + `line-height` 排版会产生半像素，
    * 拿精确相等去卡等于给渲染引擎挑刺，真正要防的是 56/64 这种量级的错位。
    */
   const LOGO_CASES: Array<{
-    geometry: 'column-top' | 'inside-header' | 'under-header';
+    geometry: 'column-top' | 'inside-header';
     logo: string;
     mode: string;
   }> = [
@@ -147,8 +144,8 @@ test.describe('布局形态', () => {
       mode: 'two-column',
     },
     {
-      geometry: 'under-header',
-      logo: '[data-layout-logo="rail"]',
+      geometry: 'inside-header',
+      logo: '[data-layout-logo="header"]',
       mode: 'mixed-two-column',
     },
     {
@@ -168,8 +165,7 @@ test.describe('布局形态', () => {
     },
   ];
 
-  /** 外壳行间距（`layoutClassName` 的 `gap-4`），混合形态下顶栏与下一行之间就有这一段 */
-  const SHELL_GAP = 16;
+  /** 设计值 56 的容差：flex 居中 + line-height 排版会产生半像素 */
   const TOL = 1;
 
   for (const { geometry, logo, mode } of LOGO_CASES) {
@@ -210,15 +206,6 @@ test.describe('布局形态', () => {
           Math.abs(box!.y - headerBox!.y),
           '左列 Logo 与顶栏不在同一水平线上',
         ).toBeLessThanOrEqual(TOL);
-      } else if (geometry === 'under-header') {
-        const gap = box!.y - (headerBox!.y + headerBox!.height);
-        expect(gap, '图标栏的 Logo 应紧接顶栏下一行').toBeGreaterThanOrEqual(
-          -TOL,
-        );
-        expect(
-          gap,
-          `Logo 掉到顶栏下 ${gap}px，超出外壳留白`,
-        ).toBeLessThanOrEqual(SHELL_GAP + TOL);
       } else {
         expect(box!.y, 'Logo 顶出顶栏了').toBeGreaterThanOrEqual(
           headerBox!.y - TOL,
@@ -229,6 +216,29 @@ test.describe('布局形态', () => {
       }
     });
   }
+
+  test('混合双列：侧边栏区域只保留导航菜单，无 Logo / 面包屑 / 冗余栏', async ({
+    page,
+  }) => {
+    await go(page, '/components/table/basic');
+    await setLayout(page, 'mixed-two-column');
+
+    await expect(page.locator('[data-layout-logo="header"]')).toHaveCount(1);
+    await expect(page.locator('[data-layout-logo="rail"]')).toHaveCount(0);
+    await expect(page.locator('[data-layout-logo="sidebar"]')).toHaveCount(0);
+    await expect(region(page, 'breadcrumb')).toHaveCount(0);
+
+    await expect(
+      region(page, 'nav-rail').locator('[data-rail-item]').first(),
+      '图标栏导航仍在',
+    ).toBeVisible();
+    await expect(
+      region(page, 'sidebar').locator('.menu-item').first(),
+      '侧栏导航菜单仍在',
+    ).toBeVisible();
+    await expect(region(page, 'sidebar').locator('[data-layout-sidebar-collapse]')).toHaveCount(0);
+    await expect(page.locator('[data-layout-sidebar-drag]')).toHaveCount(0);
+  });
 
   test('side-nav：侧栏里的菜单树真的有条目，且能展开跳转', async ({ page }) => {
     await setLayout(page, 'side-nav');
@@ -383,10 +393,10 @@ test.describe('面包屑 · 首次进入', () => {
 /**
  * 面包屑。
  *
- * 原缺陷是"设置里明明开了面包屑，顶栏却什么都不显示"：
- * 渲染分支只有一条 `headerLead === 'breadcrumb'` 的路径（垂直 / 双列），
- * 其余形态的顶栏被 Logo 与横向菜单占着，`showBreadcrumb` 这个偏好就没有归宿。
- * 现在蓝图把两种"住法"都安排上了：顶栏leading 的形态住顶栏，其余住内容列第一行。
+ * 规则已收口到蓝图表：只有垂直侧边导航在顶栏渲染面包屑；
+ * 其余六种形态连 `#breadcrumb` 插槽都不挂，彻底没有面包屑 DOM / 状态 / 订阅。
+ * 下面的用例都在垂直形态下验交互（链接、图标、偏好开关），
+ * 另有一条专门逐形态对账「一条都不许出现」。
  */
 test.describe('面包屑', () => {
   test.beforeEach(async ({ page }) => {
@@ -519,22 +529,37 @@ test.describe('面包屑', () => {
     ).toBe(true);
   });
 
-  test('Logo 系形态：面包屑落到内容列第一行，不跟横向菜单抢顶栏', async ({
+  test('除垂直以外所有形态：面包屑完全不渲染，切回垂直才回来', async ({
     page,
   }) => {
-    for (const mode of ['horizontal', 'side-nav', 'mixed-vertical']) {
+    const disabledModes = [
+      'two-column',
+      'horizontal',
+      'side-nav',
+      'mixed-vertical',
+      'mixed-two-column',
+      'full-content',
+    ];
+    for (const mode of disabledModes) {
       await setLayout(page, mode);
       await expect(
         region(page, 'breadcrumb'),
-        `${mode} 下面包屑应当出现`,
-      ).toHaveCount(1);
+        `${mode} 下不该出现面包屑`,
+      ).toHaveCount(0);
       await expect(
-        page.locator(
-          '[data-layout-region="header"] [data-layout-region="breadcrumb"]',
-        ),
-        `${mode} 下面包屑不该挤进顶栏`,
+        page.locator('[data-breadcrumb-item]'),
+        `${mode} 下不该残留面包屑条目`,
       ).toHaveCount(0);
     }
+
+    await setLayout(page, 'vertical');
+    await expect(region(page, 'breadcrumb')).toHaveCount(1);
+    await expect(
+      page.locator(
+        '[data-layout-region="header"] [data-layout-region="breadcrumb"]',
+      ),
+      '切回垂直后面包屑必须回到顶栏',
+    ).toHaveCount(1);
   });
 
   test('面包屑图标开关：关掉后每一级只剩文字', async ({ page }) => {

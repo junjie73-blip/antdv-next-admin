@@ -65,6 +65,7 @@
     "@changesets/changelog-git": "catalog:",
     "@changesets/cli": "catalog:",
     "@commitlint/cli": "catalog:",
+    "@internationalized/date": "catalog:",
     "@tanstack/eslint-config": "^0.5.0",
     "@tanstack/oxfmt-config": "^0.1.0",
     "@tanstack/oxlint-config": "^0.2.0",

@@ -296,6 +296,8 @@ export function sidebarMenusOf(
 }
 
 export interface LayoutRegionFlags {
+  /** 面包屑是否允许渲染：全站只有垂直侧边导航为 true */
+  breadcrumbVisible: ComputedRef<boolean>;
   /** 内容全屏形态：导航外壳整体隐去 */
   chromeless: ComputedRef<boolean>;
   /** 底栏是否渲染 */
@@ -312,6 +314,10 @@ export interface LayoutRegionFlags {
   railActiveKey: ComputedRef<MenuKey | undefined>;
   railMenus: ComputedRef<MenuConfig[]>;
   sidebarMenus: ComputedRef<MenuConfig[]>;
+  /** 侧边栏只留导航菜单（混合双列） */
+  sidebarMenuOnly: ComputedRef<boolean>;
+  /** 侧边栏区域（图标栏 + 主栏）是否渲染 Logo */
+  sidebarLogoVisible: ComputedRef<boolean>;
   sidebarPresentation: ComputedRef<'drawer' | 'inline'>;
   /** 侧栏是否占位（图标栏 / 主栏 / 抽屉） */
   sidebarVisible: ComputedRef<boolean>;
@@ -376,6 +382,9 @@ export function useLayoutRegions(options: {
   );
 
   return {
+    breadcrumbVisible: computed(
+      () => !collapsed.value && blueprint.value.breadcrumbVisible,
+    ),
     chromeless: computed(() => blueprint.value.chromeless),
     footerVisible: computed(() => !collapsed.value),
     headerLead: computed(() => blueprint.value.headerLead),
@@ -393,6 +402,12 @@ export function useLayoutRegions(options: {
       computed(() => blueprint.value.railDepth),
     ),
     sidebarMenus,
+    sidebarMenuOnly: computed(
+      () => !collapsed.value && blueprint.value.sidebarMenuOnly,
+    ),
+    sidebarLogoVisible: computed(
+      () => !collapsed.value && blueprint.value.sidebarLogoVisible,
+    ),
     sidebarPresentation: computed(() => blueprint.value.sidebarPresentation),
     sidebarVisible,
     tabsVisible: computed(() => !blueprint.value.chromeless),

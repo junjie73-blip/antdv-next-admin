@@ -54,7 +54,7 @@ const emit = defineEmits<{
 // ============ 组件自身状态（跨 hook 共享的三份） ============
 /** 实际参与渲染的 schema，命令式增删改都落在这里，不回写 `props.schemas` */
 const schemaRef = ref<FormSchema[]>([]);
-/** 表单根节点：`scrollToField` 从它往下找字段 */
+/** 表单根节点：原生 form，scrollToField 从它往下找字段 */
 const rootRef = ref<HTMLFormElement>();
 /**
  * 对外实例的引用。
@@ -183,7 +183,7 @@ defineExpose(formActionType);
 </script>
 
 <template>
-  <form ref="rootRef" @submit.prevent="handleSubmit">
+  <form ref="rootRef" data-slot="form" @submit.prevent="handleSubmit">
     <div
       v-for="(row, rowIndex) in rowsWithActions"
       :key="`row-${rowIndex}`"

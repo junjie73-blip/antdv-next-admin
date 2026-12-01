@@ -1,8 +1,8 @@
--- server 数据库初始化脚本（由 .tmp-gen-schema-sql.mjs 生成，勿手改）
+-- server 数据库初始化脚本（由 server/generate-schema-sql.mjs 生成，勿手改）
 -- 单一真源：server/utils/db/sqlite/schema.ts
 -- 执行方式：Hono 启动时由 db-init.ts 执行 SCHEMA_SQL
 -- 全部语句可重复执行（CREATE IF NOT EXISTS / INSERT OR REPLACE）
--- seed_version = 11
+-- seed_version = 12
 
 -- ========== 建库级 PRAGMA ==========
 PRAGMA journal_mode = WAL;
@@ -10,13 +10,13 @@ PRAGMA busy_timeout = 5000;
 -- 外键声明用于表达模型关联；运行时关闭强制，因业务删除为软删除、写入经仓储层。
 PRAGMA foreign_keys = OFF;
 
--- ---- __meta ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS __meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
 
--- ---- tb_user ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_user (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -49,7 +49,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_user_deptid ON tb_user("deptId");
 CREATE INDEX IF NOT EXISTS idx_tb_user_status ON tb_user("status");
 CREATE INDEX IF NOT EXISTS idx_tb_user_username ON tb_user("username");
 
--- ---- tb_dept ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_dept (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -79,7 +79,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_dept_code ON tb_dept("code");
 CREATE INDEX IF NOT EXISTS idx_tb_dept_parentid ON tb_dept("parentId");
 CREATE INDEX IF NOT EXISTS idx_tb_dept_status ON tb_dept("status");
 
--- ---- tb_role ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_role (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -105,7 +105,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_role_tenant ON tb_role(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_role_code ON tb_role("code");
 CREATE INDEX IF NOT EXISTS idx_tb_role_status ON tb_role("status");
 
--- ---- tb_post ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_post (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -135,7 +135,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_post_code ON tb_post("code");
 CREATE INDEX IF NOT EXISTS idx_tb_post_deptid ON tb_post("deptId");
 CREATE INDEX IF NOT EXISTS idx_tb_post_status ON tb_post("status");
 
--- ---- tb_dict_type ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_dict_type (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -158,7 +158,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_dict_type_created ON tb_dict_type(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_dict_type_tenant ON tb_dict_type(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_dict_type_status ON tb_dict_type("status");
 
--- ---- tb_dict_item ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_dict_item (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -174,7 +174,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_dict_item_biz ON tb_dict_item(biz_id);
 CREATE INDEX IF NOT EXISTS idx_tb_dict_item_created ON tb_dict_item(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_dict_item_tenant ON tb_dict_item(tenant_id);
 
--- ---- tb_notice ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_notice (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -201,7 +201,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_notice_tenant ON tb_notice(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_notice_status ON tb_notice("status");
 CREATE INDEX IF NOT EXISTS idx_tb_notice_type ON tb_notice("type");
 
--- ---- tb_file ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_file (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -233,7 +233,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_file_tenant ON tb_file(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_file_parentid ON tb_file("parentId");
 CREATE INDEX IF NOT EXISTS idx_tb_file_type ON tb_file("type");
 
--- ---- tb_online ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_online (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -262,7 +262,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_online_tenant ON tb_online(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_online_status ON tb_online("status");
 CREATE INDEX IF NOT EXISTS idx_tb_online_username ON tb_online("username");
 
--- ---- tb_oper_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_oper_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -295,7 +295,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_oper_log_created ON tb_oper_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_oper_log_tenant ON tb_oper_log(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_oper_log_status ON tb_oper_log("status");
 
--- ---- tb_login_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_login_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -325,7 +325,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_login_log_tenant ON tb_login_log(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_login_log_status ON tb_login_log("status");
 CREATE INDEX IF NOT EXISTS idx_tb_login_log_username ON tb_login_log("username");
 
--- ---- tb_client_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_client_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -352,7 +352,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_client_log_level ON tb_client_log("level");
 CREATE INDEX IF NOT EXISTS idx_tb_client_log_traceid ON tb_client_log("traceId");
 CREATE INDEX IF NOT EXISTS idx_tb_client_log_username ON tb_client_log("username");
 
--- ---- tb_captcha_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_captcha_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -379,7 +379,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_captcha_log_tenant ON tb_captcha_log(tenant_id
 CREATE INDEX IF NOT EXISTS idx_tb_captcha_log_code ON tb_captcha_log("code");
 CREATE INDEX IF NOT EXISTS idx_tb_captcha_log_type ON tb_captcha_log("type");
 
--- ---- tb_settings ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_settings (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -406,7 +406,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_settings_created ON tb_settings(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_settings_tenant ON tb_settings(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_settings_type ON tb_settings("type");
 
--- ---- tb_config ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_config (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -424,7 +424,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_config_biz ON tb_config(biz_id);
 CREATE INDEX IF NOT EXISTS idx_tb_config_created ON tb_config(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_config_tenant ON tb_config(tenant_id);
 
--- ---- tb_task ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_task (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -451,7 +451,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_task_created ON tb_task(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_task_tenant ON tb_task(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_task_status ON tb_task("status");
 
--- ---- tb_approval ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -482,7 +482,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_code ON tb_approval("code");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_status ON tb_approval("status");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_type ON tb_approval("type");
 
--- ---- tb_approval_group ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval_group (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -508,7 +508,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_group_tenant ON tb_approval_group(ten
 CREATE INDEX IF NOT EXISTS idx_tb_approval_group_code ON tb_approval_group("code");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_group_status ON tb_approval_group("status");
 
--- ---- tb_approval_instance ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval_instance (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -537,7 +537,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_instance_tenant ON tb_approval_instan
 CREATE INDEX IF NOT EXISTS idx_tb_approval_instance_code ON tb_approval_instance("code");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_instance_status ON tb_approval_instance("status");
 
--- ---- tb_approval_level ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval_level (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -553,7 +553,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_level_biz ON tb_approval_level(biz_id
 CREATE INDEX IF NOT EXISTS idx_tb_approval_level_created ON tb_approval_level(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_approval_level_tenant ON tb_approval_level(tenant_id);
 
--- ---- tb_ai_agent ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_agent (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -579,7 +579,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_agent_tenant ON tb_ai_agent(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_agent_code ON tb_ai_agent("code");
 CREATE INDEX IF NOT EXISTS idx_tb_ai_agent_status ON tb_ai_agent("status");
 
--- ---- tb_ai_provider ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_provider (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -607,7 +607,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_provider_tenant ON tb_ai_provider(tenant_id
 CREATE INDEX IF NOT EXISTS idx_tb_ai_provider_code ON tb_ai_provider("code");
 CREATE INDEX IF NOT EXISTS idx_tb_ai_provider_status ON tb_ai_provider("status");
 
--- ---- tb_ai_model ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_model (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -635,7 +635,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_model_tenant ON tb_ai_model(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_model_code ON tb_ai_model("code");
 CREATE INDEX IF NOT EXISTS idx_tb_ai_model_status ON tb_ai_model("status");
 
--- ---- tb_ai_knowledge ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_knowledge (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -663,7 +663,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_knowledge_tenant ON tb_ai_knowledge(tenant_
 CREATE INDEX IF NOT EXISTS idx_tb_ai_knowledge_code ON tb_ai_knowledge("code");
 CREATE INDEX IF NOT EXISTS idx_tb_ai_knowledge_status ON tb_ai_knowledge("status");
 
--- ---- tb_ai_flow ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_flow (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -689,7 +689,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_flow_tenant ON tb_ai_flow(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_flow_code ON tb_ai_flow("code");
 CREATE INDEX IF NOT EXISTS idx_tb_ai_flow_status ON tb_ai_flow("status");
 
--- ---- tb_table_demo ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_table_demo (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -714,7 +714,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_table_demo_created ON tb_table_demo(created_at
 CREATE INDEX IF NOT EXISTS idx_tb_table_demo_tenant ON tb_table_demo(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_table_demo_status ON tb_table_demo("status");
 
--- ---- tb_security_event ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_event (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -742,7 +742,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_event_level ON tb_security_event("lev
 CREATE INDEX IF NOT EXISTS idx_tb_security_event_status ON tb_security_event("status");
 CREATE INDEX IF NOT EXISTS idx_tb_security_event_type ON tb_security_event("type");
 
--- ---- tb_security_alert ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_alert (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -765,7 +765,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_alert_created ON tb_security_alert(cr
 CREATE INDEX IF NOT EXISTS idx_tb_security_alert_tenant ON tb_security_alert(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_security_alert_level ON tb_security_alert("level");
 
--- ---- tb_security_audit ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_audit (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -794,7 +794,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_audit_tenant ON tb_security_audit(ten
 CREATE INDEX IF NOT EXISTS idx_tb_security_audit_action ON tb_security_audit("action");
 CREATE INDEX IF NOT EXISTS idx_tb_security_audit_traceid ON tb_security_audit("traceId");
 
--- ---- tb_security_mask_policy ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_mask_policy (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -819,7 +819,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_mask_policy_created ON tb_security_ma
 CREATE INDEX IF NOT EXISTS idx_tb_security_mask_policy_tenant ON tb_security_mask_policy(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_security_mask_policy_type ON tb_security_mask_policy("type");
 
--- ---- tb_security_ai_policy ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_ai_policy (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -844,7 +844,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_ai_policy_created ON tb_security_ai_p
 CREATE INDEX IF NOT EXISTS idx_tb_security_ai_policy_tenant ON tb_security_ai_policy(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_security_ai_policy_action ON tb_security_ai_policy("action");
 
--- ---- tb_security_ai_call ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_security_ai_call (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -871,7 +871,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_security_ai_call_action ON tb_security_ai_call
 CREATE INDEX IF NOT EXISTS idx_tb_security_ai_call_level ON tb_security_ai_call("level");
 CREATE INDEX IF NOT EXISTS idx_tb_security_ai_call_traceid ON tb_security_ai_call("traceId");
 
--- ---- tb_ai_cp_provider ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_cp_provider (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -896,7 +896,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_provider_biz ON tb_ai_cp_provider(biz_id
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_provider_created ON tb_ai_cp_provider(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_provider_tenant ON tb_ai_cp_provider(tenant_id);
 
--- ---- tb_ai_cp_prompt ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_cp_prompt (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -920,7 +920,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_prompt_biz ON tb_ai_cp_prompt(biz_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_prompt_created ON tb_ai_cp_prompt(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_prompt_tenant ON tb_ai_cp_prompt(tenant_id);
 
--- ---- tb_ai_cp_context ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_cp_context (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -943,7 +943,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_context_biz ON tb_ai_cp_context(biz_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_context_created ON tb_ai_cp_context(created_at);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_context_tenant ON tb_ai_cp_context(tenant_id);
 
--- ---- tb_ai_cp_trace ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_ai_cp_trace (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -969,7 +969,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_trace_created ON tb_ai_cp_trace(created_
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_trace_tenant ON tb_ai_cp_trace(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_ai_cp_trace_traceid ON tb_ai_cp_trace("traceId");
 
--- ---- tb_permission ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_permission (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1001,7 +1001,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_permission_type ON tb_permission("type");
 CREATE INDEX IF NOT EXISTS idx_tb_permission_action ON tb_permission("action");
 CREATE INDEX IF NOT EXISTS idx_tb_permission_status ON tb_permission("status");
 
--- ---- tb_approval_template ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval_template (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1029,7 +1029,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_template_tenant ON tb_approval_templa
 CREATE INDEX IF NOT EXISTS idx_tb_approval_template_code ON tb_approval_template("code");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_template_status ON tb_approval_template("status");
 
--- ---- tb_approval_task ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_approval_task (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1063,7 +1063,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_approval_task_assignee ON tb_approval_task("as
 CREATE INDEX IF NOT EXISTS idx_tb_approval_task_status ON tb_approval_task("status");
 CREATE INDEX IF NOT EXISTS idx_tb_approval_task_action ON tb_approval_task("action");
 
--- ---- tb_job ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_job (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1096,7 +1096,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_job_tenant ON tb_job(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_job_code ON tb_job("code");
 CREATE INDEX IF NOT EXISTS idx_tb_job_status ON tb_job("status");
 
--- ---- tb_job_run ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_job_run (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1124,7 +1124,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_job_run_tenant ON tb_job_run(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_job_run_jobid ON tb_job_run("jobId");
 CREATE INDEX IF NOT EXISTS idx_tb_job_run_status ON tb_job_run("status");
 
--- ---- tb_upload_session ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_upload_session (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1153,7 +1153,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_upload_session_created ON tb_upload_session(cr
 CREATE INDEX IF NOT EXISTS idx_tb_upload_session_tenant ON tb_upload_session(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_upload_session_status ON tb_upload_session("status");
 
--- ---- tb_request_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_request_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1187,7 +1187,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_request_log_status ON tb_request_log("status")
 CREATE INDEX IF NOT EXISTS idx_tb_request_log_code ON tb_request_log("code");
 CREATE INDEX IF NOT EXISTS idx_tb_request_log_level ON tb_request_log("level");
 
--- ---- tb_error_log ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_error_log (
   _pk        TEXT PRIMARY KEY,
   biz_id     TEXT UNIQUE,
@@ -1217,7 +1217,24 @@ CREATE INDEX IF NOT EXISTS idx_tb_error_log_traceid ON tb_error_log("traceId");
 CREATE INDEX IF NOT EXISTS idx_tb_error_log_level ON tb_error_log("level");
 CREATE INDEX IF NOT EXISTS idx_tb_error_log_code ON tb_error_log("code");
 
--- ---- tb_user_dept ----
+-- ---- DDL ----
+CREATE TABLE IF NOT EXISTS tb_app_data (
+  _pk        TEXT PRIMARY KEY,
+  biz_id     TEXT UNIQUE,
+  tenant_id  TEXT NOT NULL DEFAULT 'default',
+  "id"                TEXT,
+  data       TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tb_app_data_deleted ON tb_app_data(deleted);
+CREATE INDEX IF NOT EXISTS idx_tb_app_data_biz ON tb_app_data(biz_id);
+CREATE INDEX IF NOT EXISTS idx_tb_app_data_created ON tb_app_data(created_at);
+CREATE INDEX IF NOT EXISTS idx_tb_app_data_tenant ON tb_app_data(tenant_id);
+
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_user_dept (
   _pk        TEXT PRIMARY KEY,
   tenant_id  TEXT NOT NULL DEFAULT 'default',
@@ -1235,7 +1252,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_user_dept_right ON tb_user_dept("dept_id");
 CREATE INDEX IF NOT EXISTS idx_tb_user_dept_deleted ON tb_user_dept(deleted);
 CREATE INDEX IF NOT EXISTS idx_tb_user_dept_tenant ON tb_user_dept(tenant_id);
 
--- ---- tb_user_role ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_user_role (
   _pk        TEXT PRIMARY KEY,
   tenant_id  TEXT NOT NULL DEFAULT 'default',
@@ -1253,7 +1270,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_user_role_right ON tb_user_role("role_id");
 CREATE INDEX IF NOT EXISTS idx_tb_user_role_deleted ON tb_user_role(deleted);
 CREATE INDEX IF NOT EXISTS idx_tb_user_role_tenant ON tb_user_role(tenant_id);
 
--- ---- tb_user_post ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_user_post (
   _pk        TEXT PRIMARY KEY,
   tenant_id  TEXT NOT NULL DEFAULT 'default',
@@ -1271,7 +1288,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_user_post_right ON tb_user_post("post_id");
 CREATE INDEX IF NOT EXISTS idx_tb_user_post_deleted ON tb_user_post(deleted);
 CREATE INDEX IF NOT EXISTS idx_tb_user_post_tenant ON tb_user_post(tenant_id);
 
--- ---- tb_role_menu ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_role_menu (
   _pk        TEXT PRIMARY KEY,
   tenant_id  TEXT NOT NULL DEFAULT 'default',
@@ -1288,7 +1305,7 @@ CREATE INDEX IF NOT EXISTS idx_tb_role_menu_right ON tb_role_menu("menu_id");
 CREATE INDEX IF NOT EXISTS idx_tb_role_menu_deleted ON tb_role_menu(deleted);
 CREATE INDEX IF NOT EXISTS idx_tb_role_menu_tenant ON tb_role_menu(tenant_id);
 
--- ---- tb_role_permission ----
+-- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_role_permission (
   _pk        TEXT PRIMARY KEY,
   tenant_id  TEXT NOT NULL DEFAULT 'default',

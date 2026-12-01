@@ -43,7 +43,7 @@ pnpm dev              # 管理后台 http://localhost:6080
 
 后端源码在 `apps/web/server/`，共 169 个 RESTful 接口：`GET/POST /system/user` 为列表与新增，`GET/PUT/DELETE /system/user/:id` 为详情、更新与删除；`/tree`、`/options`、`/stats` 等动作型或子资源路径单独声明。响应固定 `{ code, data, message }`，业务失败仍为 HTTP 200，以 `code` 区分；链路号与耗时通过 `x-request-id` / `x-trace-id` / `x-response-time` 响应头下发。
 
-DDL 单一真源是 `server/utils/db/sqlite/schema.ts`（50 张表），生成 `server/db/schema.sql` 与 `schema-sql.generated.ts`；内置数据唯一真源是 `server/db/seed-data.sql`（含 53 个权限点）。`server/db-init.ts` 按 `SEED_VERSION = 11` 幂等初始化：版本一致时保留业务数据，版本变化时清表重建并重新播种。运行期只经 `utils/db/**` 读写，强类型列与 `data` JSON 兜底并存，外键显式声明关联（运行时关闭约束以兼容软删除与批量回灌）。
+DDL 单一真源是 `server/utils/db/sqlite/schema.ts`（51 张表），生成 `server/db/schema.sql` 与 `schema-sql.generated.ts`；内置数据唯一真源是 `server/db/seed-data.sql`（含 53 个权限点）。`server/db-init.ts` 按 `SEED_VERSION = 12` 幂等初始化：版本一致时保留业务数据，版本变化时清表重建并重新播种。配置 / 元数据（报表数据集、图表组件、监控快照、配置面板、详情分组、字段标签、内置权限码）统一存于 `tb_app_data`，`utils/db/**` 只做仓储与查询、不再内嵌记录型数据。运行期只经 `utils/db/**` 读写，强类型列与 `data` JSON 兜底并存，外键显式声明关联（运行时关闭约束以兼容软删除与批量回灌）。
 
 | 模块     | 能力                                                                                           |
 | -------- | ---------------------------------------------------------------------------------------------- |

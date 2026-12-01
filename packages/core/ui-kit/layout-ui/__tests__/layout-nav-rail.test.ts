@@ -94,6 +94,13 @@ describe('layoutNavRail - 品牌位与配色', () => {
     );
   });
 
+  it('showLogo=false 时整格品牌位让位，图标列表照常渲染', async () => {
+    const wrapper = mountRail({ logo: '/logo.svg', showLogo: false });
+    await nextTick();
+    expect(wrapper.find('[data-layout-logo="rail"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-rail-item]').length).toBeGreaterThan(0);
+  });
+
   it('深色侧栏偏好下选中项仍然只用主色淡底 + 主色文字', async () => {
     const wrapper = mountRail({
       activeKey: 'System',

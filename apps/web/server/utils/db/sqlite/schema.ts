@@ -13,7 +13,7 @@
  */
 
 /** 播种版本戳：DDL 或种子规则变更后 +1，服务启动检测不匹配会自动重建 */
-export const SEED_VERSION = 11;
+export const SEED_VERSION = 12;
 
 /** 元数据表：存放 seed_version 等 */
 export const META_TABLE = '__meta';
@@ -72,6 +72,9 @@ export const ENTITY_TABLES = [
   // 统一日志：全链路请求日志、错误异常日志
   'tb_request_log',
   'tb_error_log',
+  // 应用数据：报表数据集 / 图表组件 / 监控快照 / 配置面板与默认值 / 详情元数据 / 字段标签
+  // 统一以 JSON 落到 key → data，源码侧不再内嵌任何记录型数据
+  'tb_app_data',
 ] as const;
 
 export type EntityTable = (typeof ENTITY_TABLES)[number];
@@ -614,6 +617,10 @@ export const ENTITY_FIELDS: Record<string, FieldDef[]> = {
     { name: 'actor', kind: 'text' },
     { name: 'source', kind: 'text' },
     { name: 'updatedAt', kind: 'text' },
+  ],
+  // 应用数据：key 存 biz_id，完整业务对象存 data JSON；value 不单独建列
+  'tb_app_data': [
+    { name: 'id', kind: 'text' },
   ],
 };
 

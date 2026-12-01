@@ -118,6 +118,19 @@ describe('layoutSider - Logo 位', () => {
       '控制台',
     );
   });
+
+  it('menuOnly 下品牌位、底部折叠条与拖拽条全撤，菜单仍在', () => {
+    const wrapper = mountSider({
+      logo: '/logo.svg',
+      menuOnly: true,
+      showLogo: true,
+      title: '控制台',
+    });
+    expect(wrapper.find('[data-layout-logo="sidebar"]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-sidebar-collapse]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-sidebar-drag]').exists()).toBe(false);
+    expect(wrapper.find('[data-menu-root]').exists()).toBe(true);
+  });
 });
 
 describe('layoutSider - 菜单交互', () => {

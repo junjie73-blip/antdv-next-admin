@@ -25,37 +25,47 @@ interface KvRow<T extends object> {
 
 export function defineKVMap<T extends object>(
   table: string,
-  defaults: Record<string, T>,
+  defaults: Record<string, T> | (() => Record<string, T>),
 ): Record<string, T> {
-  const store: DataStore = getStore();
-
-  // 逐个面板补齐（而非只看 count），避免中途失败留下的半空表
-  for (const [key, value] of Object.entries(defaults)) {
-    if (!store.getById(table, key)) {
-      store.insert(table, { id: key, values: structuredClone(value) });
+  // 惰性：defaults 可能是从 SQLite 读取的函数，模块顶层求值时数据库尚未初始化。
+  // 首次真正读写时才解析默认值并补齐面板。
+  let store: DataStore | undefined;
+  let resolved: Record<string, T> | undefined;
+  const ensure = (): DataStore => {
+    if (!store) store = getStore();
+    if (!resolved) {
+      const source = typeof defaults === 'function' ? defaults() : defaults;
+      resolved = source;
+      // 逐个面板补齐（而非只看 count），避免中途失败留下的半空表
+      for (const [key, value] of Object.entries(source)) {
+        if (!store.getById(table, key)) {
+          store.insert(table, { id: key, values: structuredClone(value) });
+        }
+      }
     }
-  }
+    return store;
+  };
 
   return new Proxy({} as Record<string, T>, {
     get(target, prop) {
       if (typeof prop === 'symbol') return Reflect.get(target, prop);
-      return store.getById<KvRow<T>>(table, prop)?.values;
+      return ensure().getById<KvRow<T>>(table, prop)?.values;
     },
     set(target, prop, value) {
       if (typeof prop === 'symbol') return Reflect.set(target, prop, value);
-      if (store.getById(table, prop))
-        store.update(table, prop, { values: value });
-      else store.insert(table, { id: prop, values: value });
+      const s = ensure();
+      if (s.getById(table, prop)) s.update(table, prop, { values: value });
+      else s.insert(table, { id: prop, values: value });
       return true;
     },
     has(_target, prop) {
-      return typeof prop === 'string' && Boolean(store.getById(table, prop));
+      return typeof prop === 'string' && Boolean(ensure().getById(table, prop));
     },
     ownKeys() {
-      return store.list<KvRow<T>>(table).list.map((row) => String(row.id));
+      return ensure().list<KvRow<T>>(table).list.map((row) => String(row.id));
     },
     getOwnPropertyDescriptor(target, prop) {
-      if (typeof prop === 'string' && store.getById(table, prop)) {
+      if (typeof prop === 'string' && ensure().getById(table, prop)) {
         return { configurable: true, enumerable: true, writable: true };
       }
       return Reflect.getOwnPropertyDescriptor(target, prop);

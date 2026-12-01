@@ -28,7 +28,7 @@ import {
 } from '@antdv/shadcn-ui';
 import { cn } from '@antdv/shared/utils/cn';
 import { Icon } from '@iconify/vue';
-import FilePreview from '~/components/file-preview/FilePreview.vue';
+import { FilePreview } from '@antdv/common-ui/file-preview';
 import { http } from '~/composables';
 
 /**

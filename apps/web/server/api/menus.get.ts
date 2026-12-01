@@ -25,7 +25,7 @@ import { defineRoute } from '../runtime';
  * `hidden: true` 现在只剩两类用途：
  * 1. 「组件示例」里**收敛掉的冗余示例**：页面保留、路由保留、总览卡片墙保留，
  *    只是不占侧栏位置（侧栏只留表单/表格/弹窗抽屉/上传/图标选择器等重要示例）；
- * 2. 「个人中心」「组件文档」这类有**专属入口**的页面：头像下拉抽屉 / 顶栏文档
+ * 2. 「个人中心」「组件文档」这类有**专属入口**的页面：头像下拉 / 顶栏文档
  *    中心下拉，导航里再挂一份就是重复入口。
  *
  * 之所以是标 hidden 而不是删节点：这份菜单同时是**权限来源**
@@ -439,6 +439,21 @@ const list: BackendMenu[] = [
         path: '/components/listy',
         hidden: true,
       },
+      {
+        menuName: '表单增强组件',
+        name: 'DemoFormEnhanced',
+        icon: 'carbon:checkbox',
+        path: '/components/form-enhanced',
+      },
+      {
+        // 组件示例里撤掉「菜单与侧栏」入口：页面、路由、权限节点仍保留，
+        // 只是不再占侧栏一格（文档站与直达链接照旧可达）。
+        menuName: '菜单与侧栏',
+        name: 'DemoMenuSidebar',
+        icon: 'carbon:menu',
+        path: '/components/menu-sidebar',
+        hidden: true,
+      },
     ],
   },
   {
@@ -565,8 +580,8 @@ const list: BackendMenu[] = [
     name: 'Account',
     icon: 'carbon:user-avatar',
     path: '',
-    // 入口改到顶栏头像下拉 → AccountDrawer（抽屉内切「个人主页 / 账户设置」），
-    // 导航里不再占一格；/account/* 两个页面保留记录，直达链接与标签页标题还要靠它。
+    // 入口改到顶栏头像下拉 → 直接跳 /account/* 独立页面，
+    // 导航里不再占一格；两个页面保留记录，直达链接与标签页标题还要靠它。
     hidden: true,
     children: [
       {

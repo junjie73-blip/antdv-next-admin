@@ -34,6 +34,14 @@ interface ImportMetaEnv {
    * token 由前端自动附加。
    */
   readonly VITE_WS_URL: string
+  /**
+   * 开发期后端：由 web/vite.config.ts 的官方 `nitro/vite` 插件与前端共用同一端口，
+   * 接口实现在 apps/web/server，SQLite 数据在 apps/web/.data。
+   */
+  readonly VITE_APP_BASE_API: string
+  readonly VITE_DEVTOOLS: boolean
+  readonly VITE_INJECT_APP_LOADING: boolean
+  readonly VITE_PORT: number
 }
 
 interface ImportMeta {

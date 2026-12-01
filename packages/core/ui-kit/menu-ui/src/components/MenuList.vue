@@ -4,6 +4,7 @@ import type { MenuVariant } from '../useMenuStyle';
 
 import { useMenuContext } from '../context';
 import MenuItem from './MenuItem.vue';
+import { MenuGroup } from './structure';
 
 defineOptions({ name: 'MenuList' });
 
@@ -19,15 +20,14 @@ const context = useMenuContext();
 
 <template>
   <!--
-    用 ul/li + role="menubar"：菜单是可键盘遍历的导航，不是列表卡片。
-    `variant` 决定排向（横向条 flex-row、内联与浮层 flex-column），
+    一层菜单统一用 `MenuGroup` 承载（内部仍是语义 ul[role=menubar]）。
+    variant 决定排向（横向条 flex-row、内联与浮层 flex-column），
     三处共用一份 DOM 结构，样式差异全部来自 `useMenuStyle`。
+    父级传下来的 `[data-menu-tree]` 由属性透传落到这同一个 ul。
   -->
-  <ul
+  <MenuGroup
     :class="context.style.listClass(props.variant)"
     :data-menu-variant="props.variant"
-    role="menubar"
-    data-menu-list
   >
     <MenuItem
       v-for="node in props.nodes"
@@ -36,5 +36,5 @@ const context = useMenuContext();
       :node="node"
       :variant="props.variant"
     />
-  </ul>
+  </MenuGroup>
 </template>

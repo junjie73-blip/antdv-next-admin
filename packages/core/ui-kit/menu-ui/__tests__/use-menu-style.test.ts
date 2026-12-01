@@ -40,18 +40,19 @@ describe('useMenuStyle —— 与迁移前 antd 排版的对齐口径', () => {
     expect(cls).not.toContain('text-primary');
   });
 
-  it('hover：浅色叠主色 5%，深色叠白色 6%', () => {
-    expect(styles().rowClass({}, 'inline')).toContain('hover:bg-primary/5');
+  it('hover：统一走中性 sidebar-accent，普通行不叠主色', () => {
+    expect(styles().rowClass({}, 'inline')).toContain('hover:bg-sidebar-accent');
     expect(styles({ theme: 'dark' }).rowClass({}, 'inline')).toContain(
-      'hover:bg-white/6',
+      'hover:bg-sidebar-accent',
     );
+    expect(styles().rowClass({}, 'inline')).not.toContain('hover:bg-primary/5');
   });
 
   it('禁用：不给 hover，光标与透明度换掉', () => {
     const cls = styles().rowClass({ disabled: true }, 'inline');
     expect(cls).toContain('cursor-not-allowed');
     expect(cls).toContain('opacity-60');
-    expect(cls).not.toContain('hover:bg-primary/5');
+    expect(cls).not.toContain('hover:bg-sidebar-accent');
     expect(cls).toContain('hover:bg-transparent');
   });
 

@@ -26,8 +26,8 @@ function canvas(page: Page): Locator {
 /**
  * 页面本体：一律从内容区往下找。
  *
- * 「个人中心」这类抽屉是 force-mount 的，关掉后 DOM 还在（见仓库记忆），
- * 里面也挂着 `[data-slot="card"]` —— 直接按全页数卡片会把抽屉里的算进来，
+ * 弹层 / 抽屉是 force-mount 的，关掉后 DOM 可能还在（见仓库记忆），
+ * 里面也挂着 `[data-slot="card"]` —— 直接按全页数卡片会把浮层里的算进来，
  * 首/末元素根本不是这页的左树与右表。
  */
 function view(page: Page): Locator {
@@ -279,7 +279,7 @@ test.describe('外壳约定全站巡检', () => {
  * 改版式时顺手抓到的一类缺陷：按钮看着能点，点了什么都不发生。
  *
  * 「个人中心」原来靠 `inject('switchAccountTab')` 跳转，而全站没有任何组件
- * `provide` 过这个 key —— 于是"前往修改"永远只是按一下亮一下。
+ * `provide` 过这个 key —— 于是"前往修改"永远只是按一下亮一下（现已改成路由跳转）。
  * 这类静默失效只有真点一下才发现，所以留成一条用例。
  */
 test.describe('个人中心的跳转是真的', () => {

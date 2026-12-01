@@ -1,4 +1,4 @@
-import { DEPT_MAP, POST_DB } from '../../../utils/db/post';
+import { getDeptName, POST_DB } from '../../../utils/db/post';
 import { bizError, success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -17,7 +17,7 @@ export default defineRoute({
       ...(data.code !== undefined && { code: String(data.code) }),
       ...(data.deptId !== undefined && {
         deptId: Number(data.deptId),
-        deptName: DEPT_MAP[Number(data.deptId)] || '',
+        deptName: getDeptName(data.deptId),
       }),
       ...(data.sortOrder !== undefined && {
         sortOrder: Number(data.sortOrder),

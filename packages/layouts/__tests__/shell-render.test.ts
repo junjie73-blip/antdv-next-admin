@@ -148,7 +148,7 @@ function presentRegions(wrapper: {
   );
 }
 
-/** 面包屑住在哪一行：顶栏里（垂直 / 双列），还是内容列第一行（Logo 系形态） */
+/** 面包屑住在哪一行：只有垂直侧边导航允许渲染，且只允许在顶栏 */
 function breadcrumbRow(wrapper: {
   find: (selector: string) => { exists: () => boolean };
 }) {
@@ -184,7 +184,7 @@ describe('布局外壳渲染 —— 各形态的区域构成', () => {
     expect(breadcrumbRow(wrapper)).toBe('header');
   });
 
-  it('双列菜单：多一列图标栏，侧栏仍在', async () => {
+  it('双列菜单：多一列图标栏，侧栏仍在，面包屑已禁用', async () => {
     const { wrapper } = await mountLayout({ layout: 'two-column' });
     expect(presentRegions(wrapper)).toEqual([
       'header',
@@ -193,16 +193,16 @@ describe('布局外壳渲染 —— 各形态的区域构成', () => {
       'tabs',
       'footer',
     ]);
-    expect(breadcrumbRow(wrapper)).toBe('header');
+    expect(breadcrumbRow(wrapper)).toBe('none');
   });
 
-  it('水平：只剩顶栏，侧栏与图标栏都不占位，面包屑退到内容列首行', async () => {
+  it('水平：只剩顶栏，侧栏与图标栏都不占位，面包屑已禁用', async () => {
     const { wrapper } = await mountLayout({ layout: 'horizontal' });
     expect(presentRegions(wrapper)).toEqual(['header', 'tabs', 'footer']);
-    expect(breadcrumbRow(wrapper)).toBe('content');
+    expect(breadcrumbRow(wrapper)).toBe('none');
   });
 
-  it('混合双列：顶栏 + 图标栏 + 侧栏三列并存，面包屑同属顶栏外壳', async () => {
+  it('混合双列：三列并存，侧边栏区域只保留导航菜单', async () => {
     const { wrapper } = await mountLayout({ layout: 'mixed-two-column' });
     expect(presentRegions(wrapper)).toEqual([
       'header',
@@ -211,7 +211,57 @@ describe('布局外壳渲染 —— 各形态的区域构成', () => {
       'tabs',
       'footer',
     ]);
-    expect(breadcrumbRow(wrapper)).toBe('content');
+    expect(breadcrumbRow(wrapper)).toBe('none');
+
+    // 品牌位只在顶栏；图标栏 Logo / 侧栏 Logo / 标题栏一律不残留
+    expect(wrapper.find('[data-layout-logo="header"]').exists()).toBe(true);
+    expect(wrapper.find('[data-layout-logo="rail"]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-logo="sidebar"]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-region="breadcrumb"]').exists()).toBe(
+      false,
+    );
+
+    // 折叠条与宽度拖拽条属于冗余外壳，menuOnly 下都不该出现；菜单本身必须还在
+    const sidebar = wrapper.get('[data-layout-region="sidebar"]');
+    expect(sidebar.text()).toContain('用户列表');
+    expect(sidebar.find('[data-layout-sidebar-collapse]').exists()).toBe(false);
+    expect(sidebar.find('[data-layout-sidebar-drag]').exists()).toBe(false);
+  });
+
+  it('全模式切换：面包屑只在垂直出现，来回切换无残留、无报错', async () => {
+    const { appStore, wrapper } = await mountLayout({ layout: 'vertical' });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      expect(breadcrumbRow(wrapper)).toBe('header');
+
+      const otherModes: LayoutMode[] = [
+        'two-column',
+        'horizontal',
+        'side-nav',
+        'mixed-vertical',
+        'mixed-two-column',
+        'full-content',
+      ];
+      for (const mode of otherModes) {
+        appStore.updateSetting({ layout: mode });
+        await flushPromises();
+        expect(
+          wrapper.find('[data-layout-region="breadcrumb"]').exists(),
+        ).toBe(false);
+      }
+
+      // 切回垂直必须能重新长出来，说明不是被一次性缓存关死
+      appStore.updateSetting({ layout: 'vertical' });
+      await flushPromises();
+      expect(breadcrumbRow(wrapper)).toBe('header');
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(warnSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
   });
 
   /**

@@ -51,7 +51,7 @@ Requests pass through this middleware chain: `trace → timing → IP rules → 
 
 ## Data access
 
-SQLite is the only storage. The DDL source of truth is `apps/web/server/utils/db/sqlite/schema.ts` (50 tables), which generates `server/db/schema.sql` and `server/db/schema-sql.generated.ts`. Built-in data comes solely from `server/db/seed-data.sql` (including 53 permission codes) and its generated constant. `server/db-init.ts` initializes idempotently against `SEED_VERSION = 11`: matching versions execute `SCHEMA_SQL` and keep business data; a version change drops, recreates and reseeds the tables.
+SQLite is the only storage. The DDL source of truth is `apps/web/server/utils/db/sqlite/schema.ts` (51 tables), which generates `server/db/schema.sql` and `server/db/schema-sql.generated.ts`. Built-in data comes solely from `server/db/seed-data.sql` (including 53 permission codes) and its generated constant. `server/db-init.ts` initializes idempotently against `SEED_VERSION = 12`: matching versions execute `SCHEMA_SQL` and keep business data; a version change drops, recreates and reseeds the tables.Config/metadata lives in `tb_app_data` and is read via `readAppData<T>(key)`; `utils/db/**` no longer embeds record data.
 
 The schema follows `backend/prisma/schema.prisma`: strongly typed business columns plus a `data` JSON fallback, `tenant_id`, soft-delete and audit fields, with relationships declared as explicit foreign keys (constraints are disabled at runtime for soft deletes and bulk reloads) and indexes on frequently filtered columns. All reads and writes go through `utils/db/**`, which keeps the typed column mirror in sync on every write.
 

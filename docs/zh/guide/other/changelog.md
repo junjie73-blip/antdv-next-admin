@@ -25,13 +25,14 @@
 
 | 版本 | 状态 | 说明 |
 | --- | --- | --- |
-| 0.1.0 | 当前版本，34 个包同号 | 2026-10-23 第一次真跑通 `version` + `tag`：消费 38 条 changeset（18 条含 `minor`、20 条纯 `patch`），34 个成员各生成一份 `CHANGELOG.md`，锁步落到 0.1.0 |
+| 0.2.0 | 当前版本，35 个包同号 | 2026-11-14 第二轮锁步发版：消费 `common-ui-selection-hover-tokens`、`design-source-block-restore`、`type-check-gate-chain` 三条 changeset，新增 AI 聊天组件与多个 UI 组件。此后到 2026-11-29 的 10 个提交**尚未发版**（见「待发布」） |
+| 0.1.0 | 已发版，**本地无 tag** | 2026-10-23 第一次真跑通 `version`：消费 38 条 changeset（18 条含 `minor`、20 条纯 `patch`），34 个成员各生成一份 `CHANGELOG.md`，锁步落到 0.1.0 |
 | 0.0.3 | 已打 tag（`v0.0.3` → `de5f7b14`，2026-09-25） | 提交说明 `chore(release): 0.0.3` |
-| 0.0.1 / 0.0.0 | 见根目录 `CHANGELOG.md`（2026-06-05） | 仓库早期用 standard-version 生成的历史，`CHANGELOG.md` 开头那句"See standard-version"说的就是它。改用 changesets 之后根目录这份文件不再被任何链路更新（成品住在**各包**的 `CHANGELOG.md`），留着当考古（顺带一提：里面 `## 0.0.0 (2026-06-05)` 出现了两次，standard-version 的产物本来就别当权威） |
+| 0.0.1 / 0.0.0 | 见根目录 `CHANGELOG.md`（2026-06-05） | 仓库早期用 standard-version 生成的历史。根目录 `CHANGELOG.md` 现已重建为**仓库级总账**（覆盖 0.0.0 → 0.2.0 与未发布区），不再只是考古；各包 `CHANGELOG.md` 仍是 changesets 生成的发版成品 |
 
-0.0.3 到 0.1.0 之间没有 tag：那一段是 monorepo 改造期（子包拆出去、请求层换掉、文档站建起来），期间没走过完整的 `version` + `tag`，只有手工写死的版本号在动。另外仓库里还有一个误操作留下的 `vnull` tag（→ `3d54de9b`，2026-09-25，提交说明为「📦 准备提交」），它不参与任何构建或发布逻辑，看到时不必当真。
+0.0.3 到 0.1.0 之间没有 tag：那一段是 monorepo 改造期（子包拆出去、请求层换掉、文档站建起来），期间没走过完整的 `version` + `tag`，只有手工写死的版本号在动。另外仓库里还有一个误操作留下的 `vnull` tag（→ `3d54de9b`，2026-09-25，提交说明为「📦 准备提交」），它不参与任何构建或发布逻辑，看到时不必当真。**0.1.0 与 0.2.0 虽然跑过 `version`，本地同样没有对应 tag**（`git tag -l` 只有 `v0.0.3` 与 `vnull`），下次发版后记得 `pnpm exec changeset tag` 并 `git push --follow-tags`。
 
-根 `package.json`（`antdv-next-admin`）**不是 workspace 成员**，changesets 不碰它的 `version`，跟着整套走是手工的事；本轮已手工对齐到 0.1.0，下轮发版记得一起改。
+根 `package.json`（`antdv-next-admin`）**不是 workspace 成员**，changesets 不碰它的 `version`，跟着整套走是手工的事；它目前停在 0.1.0，落后于各包的 0.2.0，下轮发版记得一起改。`@antdv/ai-tools` 是 0.2.0 之后新增的包，仍是 0.1.0，尚未进入 `fixed` 锁步组，发版前需确认它会被一起抬版本。
 
 ### 锁步落点是怎么算的
 
@@ -65,7 +66,22 @@ CI 里没有任何 job 跑 changesets（`.github/workflows/` 只有 `docs.yml`�
 
 ## 待发布
 
-`.changeset/` 现在只剩 `config.json`：38 条登记已全部被 0.1.0 消费。下一轮从 `pnpm changeset` 开始重新登记。
+`.changeset/` 现在只剩 `config.json`：38 条登记被 0.1.0 消费，3 条被 0.2.0 消费。0.2.0 之后（2026-11-14 ~ 2026-11-29）有 **10 个提交尚未登记 changeset**，其中包含后端 Hono + SQLite 全量迁移这类破坏性改动。下一轮发版前先逐条 `pnpm changeset` 补登记，再 `pnpm version`。
+
+| 日期 | 提交 | 说明 |
+| --- | --- | --- |
+| 2026-11-29 | `76a53ccc` | 后端全量迁移至 Hono v4 + 原生 SQLite，适配 TanStack 生态 |
+| 2026-11-26 | `ee45bf0f` | 修复 `vite preview` 被 Nitro 插件拦截 |
+| 2026-11-25 | `504c6549` | 后端 Mock 迁为 web 内置模块并新增大量接口 |
+| 2026-11-25 | `c8bbe3d4` | 启用生产环境 Mock 数据 |
+| 2026-11-25 | `51e9a4f2` | 处理接口返回 `null` 异常并添加 Vercel API 代理 |
+| 2026-11-25 | `24b264f5` | 审批重构：新增驳回重提，优化菜单与表格细节 |
+| 2026-11-25 | `ea477c6a` | 新增安全中心模块与 AI 工具包 |
+| 2026-11-24 | `d6c52d23` | 新增项目管理 Mock API 与 UI 组件导出 |
+| 2026-11-19 | `fb63200d` | 后端存储收敛为单一 SQLite |
+| 2026-11-18 | `74842f6b` | 后端 Mock 改为 SQLite 持久化 |
+
+完整条目见根目录 `CHANGELOG.md` 的 `[Unreleased]` 段。
 
 ## 这一页怎么维护
 

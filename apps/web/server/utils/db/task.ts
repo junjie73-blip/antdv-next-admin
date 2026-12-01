@@ -10,6 +10,10 @@
  * 内置数据由 SQL 种子在启动时灌入 `tb_task`，分页与增删改都基于这份持久化数据。
  */
 
+import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '../../constants/business';
+
+export { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS };
+
 import { defineCollection, nextBizId } from './sqlite';
 
 export type TaskPriority = 'high' | 'low' | 'middle';
@@ -28,23 +32,6 @@ export interface TaskRecord {
   title: string;
   updatedAt: string;
 }
-
-export const TASK_STATUS_OPTIONS: Array<{ label: string; value: TaskStatus }> =
-  [
-    { label: '待处理', value: 'pending' },
-    { label: '进行中', value: 'running' },
-    { label: '已完成', value: 'done' },
-    { label: '被阻塞', value: 'blocked' },
-  ];
-
-export const TASK_PRIORITY_OPTIONS: Array<{
-  label: string;
-  value: TaskPriority;
-}> = [
-  { label: '低', value: 'low' },
-  { label: '中', value: 'middle' },
-  { label: '高', value: 'high' },
-];
 
 export const TASK_DB: TaskRecord[] = defineCollection<TaskRecord>({
   table: 'tb_task',

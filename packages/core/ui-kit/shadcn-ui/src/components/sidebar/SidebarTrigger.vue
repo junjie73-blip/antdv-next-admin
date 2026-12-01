@@ -5,13 +5,14 @@ import { PanelLeft } from '@lucide/vue';
 import { cn } from 'cn';
 
 import { Button } from '../button';
+import { createFallbackSidebarContext } from './fallback';
 import { useSidebar } from './utils';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];
 }>();
 
-const { toggleSidebar } = useSidebar();
+const { toggleSidebar } = useSidebar(createFallbackSidebarContext());
 </script>
 
 <template>

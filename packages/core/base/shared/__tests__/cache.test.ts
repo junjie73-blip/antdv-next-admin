@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { cache, createCache } from '../src/cache';
+import { cache, createCache, DEFAULT_EXPIRE } from '../src/cache';
 import { configureSharedEnv } from '../src/utils/env';
 
 const PREFIX = 'unit_cache';
@@ -42,7 +42,7 @@ describe('createCache 明文模式', () => {
     expect(remain!).toBeGreaterThan(590);
     expect(remain!).toBeLessThanOrEqual(600);
 
-    store.setItem('forever', { id: 10 });
+    store.setItem('forever', { id: 10 }, 0);
     expect(store.getExpire('forever')).toBeNull();
   });
 
@@ -61,7 +61,7 @@ describe('createCache 明文模式', () => {
     expect(store.touch('lease', 3600)).toBe(true);
     expect(store.getExpire('lease')! > 3000).toBe(true);
 
-    store.setItem('forever', { id: 4 });
+    store.setItem('forever', { id: 4 }, 0);
     expect(store.touch('forever')).toBe(true);
     expect(store.getExpire('forever')).toBeNull();
 
@@ -84,6 +84,96 @@ describe('createCache 明文模式', () => {
     expect(store.getItem('broken')).toBeNull();
     expect(store.hasItem('broken')).toBe(false);
     expect(store.setExpire('broken', 10)).toBe(false);
+  });
+});
+
+describe('过期清理与默认 TTL', () => {
+  it('默认 7 小时过期，显式 0 才永不过期', () => {
+    const store = makeStore<string>({ encrypt: false });
+    store.setItem('default', 'v');
+
+    const left = store.getExpire('default');
+    expect(left).toBeGreaterThan(DEFAULT_EXPIRE - 5);
+    expect(left).toBeLessThanOrEqual(DEFAULT_EXPIRE);
+
+    const raw = JSON.parse(rawOf(`${PREFIX}_default`));
+    expect(raw.expire).toBeGreaterThan(0);
+    expect(raw.noExpire).toBeUndefined();
+
+    store.setItem('forever', 'v', 0);
+    expect(store.getExpire('forever')).toBeNull();
+    expect(JSON.parse(rawOf(`${PREFIX}_forever`)).noExpire).toBe(true);
+  });
+
+  it('createCache 的 expire 选项覆盖默认 TTL', () => {
+    const store = createCache<string>({
+      encrypt: false,
+      prefix: PREFIX,
+      type: 'local',
+      expire: 10,
+    });
+    store.setItem('custom', 'v');
+    expect(store.getExpire('custom')!).toBeLessThanOrEqual(10);
+  });
+
+  it('老版本无 expire 的条目按创建时间兜底，过期后从 storage 删除', () => {
+    const store = makeStore<string>({ encrypt: false });
+    const old = Date.now() - 8 * 60 * 60 * 1000;
+    localStorage.setItem(
+      `${PREFIX}_legacy`,
+      JSON.stringify({ value: 'old', createTime: old, time: old }),
+    );
+
+    expect(store.getItem('legacy')).toBeNull();
+    expect(localStorage.getItem(`${PREFIX}_legacy`)).toBeNull();
+  });
+
+  it('显式 noExpire 的老条目即使创建很久也不会被清掉', () => {
+    const store = makeStore<string>({ encrypt: false });
+    const old = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    localStorage.setItem(
+      `${PREFIX}_forever`,
+      JSON.stringify({ value: 'keep', expire: 0, createTime: old, noExpire: true }),
+    );
+
+    expect(store.getItem('forever')).toBe('keep');
+    expect(localStorage.getItem(`${PREFIX}_forever`)).not.toBeNull();
+  });
+
+  it('prune 只清过期项，保留未过期与显式永不过期条目', () => {
+    const store = makeStore<string>({ encrypt: false });
+    store.setItem('fresh', 'v', 600);
+    store.setItem('forever', 'v', 0);
+    localStorage.setItem(
+      `${PREFIX}_expired`,
+      JSON.stringify({ value: 'gone', expire: Date.now() - 1000, createTime: 1 }),
+    );
+
+    expect(store.prune()).toBe(1);
+    expect(localStorage.getItem(`${PREFIX}_expired`)).toBeNull();
+    expect(store.getItem('fresh')).toBe('v');
+    expect(store.getItem('forever')).toBe('v');
+  });
+
+  it('keys / getExpire / touch 都会顺手清掉过期条目', () => {
+    const store = makeStore<string>({ encrypt: false });
+    const expired = JSON.stringify({
+      value: 'gone',
+      expire: Date.now() - 1000,
+      createTime: 1,
+    });
+
+    localStorage.setItem(`${PREFIX}_a`, expired);
+    expect(store.keys()).toEqual([]);
+    expect(localStorage.getItem(`${PREFIX}_a`)).toBeNull();
+
+    localStorage.setItem(`${PREFIX}_b`, expired);
+    expect(store.getExpire('b')).toBeNull();
+    expect(localStorage.getItem(`${PREFIX}_b`)).toBeNull();
+
+    localStorage.setItem(`${PREFIX}_c`, expired);
+    expect(store.touch('c')).toBe(false);
+    expect(localStorage.getItem(`${PREFIX}_c`)).toBeNull();
   });
 });
 

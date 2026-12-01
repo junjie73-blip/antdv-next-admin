@@ -8,7 +8,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import UserDropdown from '../src/widgets/user-dropdown/index.vue';
 import {
@@ -17,6 +17,9 @@ import {
 } from '../src/widgets/user-dropdown/lock-password';
 import LockScreen from '../src/widgets/user-dropdown/lock-screen.vue';
 import { useLockScreen } from '../src/widgets/user-dropdown/use-lock-screen';
+
+/** 个人中心改走路由：本文件只测锁屏，给 useRouter 一个空壳避免 injection 警告 */
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 /**
  * 头像下拉新增的「锁屏」与密码保护流程。

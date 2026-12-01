@@ -8,6 +8,8 @@
  */
 import type { Component } from 'vue';
 
+import type { FilePreviewExpose, FilePreviewProps } from './types';
+
 import {
   computed,
   defineAsyncComponent,
@@ -24,15 +26,7 @@ import '@vue-office/excel/lib/index.css';
 
 defineOptions({ name: 'FilePreview' });
 
-const props = withDefaults(
-  defineProps<{
-    /** 本地文件或远程 URL */
-    source: File | string;
-    /** 文件名为空时从 File.name / URL 末段推断 */
-    name?: string;
-  }>(),
-  { name: '' },
-);
+const props = withDefaults(defineProps<FilePreviewProps>(), { name: '' });
 
 type PreviewKind =
   | 'audio'
@@ -270,8 +264,9 @@ watch(
       else if (current === 'legacy')
         text.value = extractLegacyText(await sourceBuffer());
       else officeBuffer.value = await sourceBuffer();
-    } catch (error) {
-      error.value = error instanceof Error ? error.message : '文件读取失败';
+    } catch (cause) {
+      // catch 参数不能叫 error：会遮蔽同名 ref，赋值落到异常对象上而不是状态里
+      error.value = cause instanceof Error ? cause.message : '文件读取失败';
     } finally {
       loading.value = false;
     }
@@ -285,7 +280,7 @@ function revoke() {
 }
 onBeforeUnmount(revoke);
 
-defineExpose({
+defineExpose<FilePreviewExpose>({
   /** 供外层「下载」按钮复用，避免重复创建 Object URL */
   getUrl: () =>
     props.source instanceof File

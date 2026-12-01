@@ -344,7 +344,7 @@ function handleDeleteDevice(device: LoginDevice) {
                     :style="{ width: `${securityInfo.passwordStrength}%` }"
                   ></div>
                 </div>
-                <!-- 原来 inject('switchAccountTab') 没有任何组件 provide，这颗按钮点了没反应 -->
+                <!-- 个人中心已是独立页面，「前往修改」直接跳账户设置路由 -->
                 <Button
                   size="sm"
                   variant="outline"

@@ -615,3 +615,92 @@ describe('layoutShell - 配色与插槽的分发', () => {
     ).toBe(true);
   });
 });
+
+describe('layoutShell - 面包屑与侧栏品牌位的蓝图开关', () => {
+  it('breadcrumbVisible=false 时两个落脚点都不挂插槽', async () => {
+    // 顶栏嵌在内容列：面包屑原本住顶栏
+    const column = mountShell(
+      regions({
+        breadcrumbVisible: false,
+        headerVisible: true,
+        sidebarVisible: true,
+      }),
+      { logo: '/logo.svg', sider: siderProps },
+      { breadcrumb: breadcrumbSlot },
+    );
+    await nextTick();
+    expect(column.find('[data-layout-region="breadcrumb"]').exists()).toBe(
+      false,
+    );
+    expect(column.find('[data-layout-shell="header-column"]').exists()).toBe(
+      true,
+    );
+
+    // 顶栏横贯全宽：面包屑原本退到内容列第一行
+    const full = mountShell(
+      regions({
+        breadcrumbVisible: false,
+        headerLead: 'logo',
+        headerNavVisible: true,
+        headerVisible: true,
+      }),
+      { logo: '/logo.svg', nav: navProps, title: '控制台' },
+      { breadcrumb: breadcrumbSlot },
+    );
+    await nextTick();
+    expect(full.find('[data-layout-region="breadcrumb"]').exists()).toBe(false);
+    expect(full.find('[data-layout-shell="header-full"]').exists()).toBe(true);
+
+    // 显式打开则照常渲染
+    const enabled = mountShell(
+      regions({
+        breadcrumbVisible: true,
+        headerLead: 'logo',
+        headerVisible: true,
+      }),
+      { logo: '/logo.svg', title: '控制台' },
+      { breadcrumb: breadcrumbSlot },
+    );
+    await nextTick();
+    expect(enabled.find('[data-layout-region="breadcrumb"]').exists()).toBe(
+      true,
+    );
+  });
+
+  it('混合双列：sidebarLogoVisible=false + sidebarMenuOnly=true 只留导航菜单', async () => {
+    const wrapper = mountShell(
+      regions({
+        breadcrumbVisible: false,
+        headerLead: 'logo',
+        headerNavVisible: true,
+        headerVisible: true,
+        navRailVisible: true,
+        sidebarLogoVisible: false,
+        sidebarMenuOnly: true,
+        sidebarVisible: true,
+      }),
+      {
+        logo: '/logo.svg',
+        nav: navProps,
+        rail: railProps,
+        sider: { ...siderProps, showLogo: true },
+        title: '控制台',
+      },
+      { breadcrumb: breadcrumbSlot },
+    );
+    await nextTick();
+
+    // 品牌位只剩顶栏这一处
+    expect(wrapper.find('[data-layout-logo="header"]').exists()).toBe(true);
+    expect(wrapper.find('[data-layout-logo="rail"]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-logo="sidebar"]').exists()).toBe(false);
+    expect(wrapper.find('[data-layout-region="breadcrumb"]').exists()).toBe(
+      false,
+    );
+
+    const sidebar = wrapper.get('[data-layout-region="sidebar"]');
+    expect(sidebar.find('[data-menu-root]').exists()).toBe(true);
+    expect(sidebar.find('[data-layout-sidebar-collapse]').exists()).toBe(false);
+    expect(sidebar.find('[data-layout-sidebar-drag]').exists()).toBe(false);
+  });
+});

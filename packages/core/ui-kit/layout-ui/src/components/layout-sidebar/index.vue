@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { Scrollbar } from '@antdv/common-ui';
 import { IconifyIcon as Icon } from '@antdv/icons/icon';
 import { BasicMenu } from '@antdv/menu-ui';
+import { Sidebar } from '@antdv/shadcn-ui';
 import { cn } from '@antdv/shared/utils/cn';
 
 import { useLayoutStyle } from '../../hooks/use-layout';
@@ -27,6 +28,7 @@ const props = withDefaults(defineProps<LayoutSiderConfig>(), {
   collapsed: false,
   keepIconSlot: true,
   logo: undefined,
+  menuOnly: false,
   openKeys: () => [],
   overlay: false,
   selectedKeys: () => [],
@@ -74,7 +76,9 @@ const {
 /** 浮层里永远展开；常驻形态才受折叠开关影响 */
 const collapsed = computed(() => !props.overlay && !!props.collapsed);
 
-const showDragHandle = computed(() => !props.overlay && !collapsed.value);
+const showDragHandle = computed(
+  () => !props.overlay && !collapsed.value && !props.menuOnly,
+);
 
 /** 菜单与底色走深色：偏好「深色侧栏」或整体深色（geek 恒深色）都算 */
 const menuTheme = computed<'dark' | 'light'>(() =>
@@ -100,7 +104,8 @@ const collapseLabel = computed(() =>
 </script>
 
 <template>
-  <aside
+  <Sidebar
+    collapsible="none"
     data-layout-region="sidebar"
     :class="cn(style.siderClass(), isDragging && 'transition-none')"
     :data-layout-sider-collapsed="collapsed ? 'true' : 'false'"
@@ -109,10 +114,11 @@ const collapseLabel = computed(() =>
   >
     <!--
       Logo：图标栏形态下品牌位在图标栏、顶栏带 Logo 的形态在顶栏，
-      这两种情况由使用方把 `show-logo` 关掉，避免同一列重复占高。
+      这两种情况由使用方把 `show-logo` 关掉，避免同一列重复占高；
+      `menuOnly`（混合双列）则整个侧边栏区域只留导航菜单，品牌位一并撤掉。
     -->
     <div
-      v-if="props.showLogo && (props.logo || props.title)"
+      v-if="props.showLogo && !props.menuOnly && (props.logo || props.title)"
       data-layout-logo="sidebar"
       :class="style.logoClass()"
       :style="LAYOUT_HEADER_ROW_STYLE"
@@ -176,10 +182,11 @@ const collapseLabel = computed(() =>
       折叠入口：贴着这一列的底边。
       放在顶栏时，用户要点到右上角才收起"左边这一列"，动作和目标隔着整个屏幕；
       业界惯例也是把它做在侧栏底部的一条横杠上。
-      浮层形态（抽屉 / 窄屏）不渲染 —— 那里没有"折叠"可言，开合由抽屉负责。
+      浮层形态（抽屉 / 窄屏）与 `menuOnly`（混合双列）不渲染 ——
+      前者没有"折叠"可言，后者整列只保留导航菜单。
     -->
     <SidebarCollapsedButton
-      v-if="!props.overlay"
+      v-if="!props.overlay && !props.menuOnly"
       :label="collapseLabel"
       :open="!collapsed"
       :tone="props.tone"
@@ -198,7 +205,7 @@ const collapseLabel = computed(() =>
       aria-orientation="vertical"
       @pointerdown="startDrag"
     ></div>
-  </aside>
+  </Sidebar>
 </template>
 
 <style scoped>

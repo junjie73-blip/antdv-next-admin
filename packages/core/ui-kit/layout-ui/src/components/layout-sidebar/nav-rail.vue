@@ -30,6 +30,7 @@ defineOptions({ name: 'LayoutNavRail' });
 const props = withDefaults(defineProps<LayoutRailConfig>(), {
   activeKey: undefined,
   logo: undefined,
+  showLogo: true,
   tone: () => ({}),
   width: LAYOUT_RAIL_WIDTH,
 });
@@ -53,8 +54,13 @@ function isActive(menu: MenuConfig) {
     :class="style.railClass()"
     :style="{ width: `${props.width}px` }"
   >
-    <!-- Logo：图标栏形态下品牌位放在这里，主栏不再重复占高 -->
+    <!--
+      Logo：图标栏形态下品牌位放在这里，主栏不再重复占高。
+      混合双列形态由蓝图把 showLogo 关掉 —— 顶栏已经有完整品牌位，
+      侧边栏区域只保留导航菜单，不再留这一格标题 / 品牌栏。
+    -->
     <div
+      v-if="props.showLogo"
       data-layout-logo="rail"
       class="flex shrink-0 items-center justify-center overflow-hidden border-b border-inherit"
       :style="LAYOUT_HEADER_ROW_STYLE"

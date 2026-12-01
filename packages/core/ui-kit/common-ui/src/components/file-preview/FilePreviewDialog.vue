@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** 预览弹窗壳：统一标题、格式徽标、下载与关闭行为，内容交给 FilePreview。 */
+import type { FilePreviewDialogEmits, FilePreviewDialogProps } from './types';
+
 import { computed } from 'vue';
 
 import {
@@ -16,15 +18,8 @@ import FilePreview from './FilePreview.vue';
 
 defineOptions({ name: 'FilePreviewDialog' });
 
-const props = withDefaults(
-  defineProps<{
-    open: boolean;
-    source: File | null | string;
-    name?: string;
-  }>(),
-  { name: '' },
-);
-const emit = defineEmits<{ (event: 'update:open', value: boolean): void }>();
+const props = withDefaults(defineProps<FilePreviewDialogProps>(), { name: '' });
+const emit = defineEmits<FilePreviewDialogEmits>();
 
 const resolvedName = computed(() => {
   if (props.name) return props.name;

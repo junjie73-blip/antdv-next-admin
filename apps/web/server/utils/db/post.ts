@@ -2,6 +2,8 @@
  * 岗位内存库（基于 SQLite 的真实数据层）
  */
 
+import { ALL_DEPTS_FLAT } from './dept';
+
 import { defineCollection, nextBizId } from './sqlite';
 
 export interface PostRecord {
@@ -18,16 +20,13 @@ export interface PostRecord {
   userCount: number;
 }
 
-export const DEPT_MAP: Record<number, string> = {
-  1: '总公司',
-  2: '技术部',
-  3: '产品部',
-  4: '市场部',
-  5: '运营部',
-  6: '财务部',
-  7: '人事部',
-  8: '行政部',
-};
+/** 部门名称：从 SQLite 的 tb_dept 派生（唯一真源为 seed 部门数据） */
+export function getDeptName(id: unknown): string {
+  const deptId = Number(id);
+  return (
+    ALL_DEPTS_FLAT.find((dept) => Number(dept.id) === deptId)?.name ?? ''
+  );
+}
 
 export const POST_DB: PostRecord[] = defineCollection<PostRecord>({
   table: 'tb_post',

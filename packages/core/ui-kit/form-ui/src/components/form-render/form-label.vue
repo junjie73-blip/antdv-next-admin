@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 import { IconifyIcon } from '@antdv/icons/icon';
 import {
+  FieldLabel,
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -45,14 +46,17 @@ const helpText = computed(() =>
     ? props.helpMessage.join('\n')
     : props.helpMessage,
 );
+
+const labelClass = computed(() => [
+  'form-item-label flex min-h-9 shrink-0 flex-wrap items-center gap-1 pt-1 text-sm leading-none whitespace-normal',
+  alignClass.value,
+  props.required ? requiredMarkClass : '',
+]);
 </script>
 
 <template>
-  <label
-    :for="props.htmlFor"
-    class="form-item-label flex min-h-9 shrink-0 flex-wrap items-center gap-1 pt-1 text-sm leading-none whitespace-normal"
-    :class="[alignClass, props.required ? requiredMarkClass : '']"
-  >
+  <!-- shadcn FieldLabel 负责 for / aria；错误态由外层 Field[data-invalid] 提供；这里只补业务侧的对齐、冒号与帮助气泡 -->
+  <FieldLabel :for="props.htmlFor" :class="labelClass">
     <span class="break-all">{{ props.label }}</span>
     <span v-if="props.colon">:</span>
     <TooltipProvider v-if="props.helpMessage">
@@ -71,5 +75,5 @@ const helpText = computed(() =>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  </label>
+  </FieldLabel>
 </template>

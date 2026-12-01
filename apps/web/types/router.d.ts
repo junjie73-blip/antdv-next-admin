@@ -213,6 +213,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/components/form-enhanced/': RouteRecordInfo<
+      '/components/form-enhanced/',
+      '/components/form-enhanced',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/components/icon-picker/': RouteRecordInfo<
       '/components/icon-picker/',
       '/components/icon-picker',
@@ -237,6 +244,13 @@ declare module 'vue-router/auto-routes' {
     '/components/loading/': RouteRecordInfo<
       '/components/loading/',
       '/components/loading',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/components/menu-sidebar/': RouteRecordInfo<
+      '/components/menu-sidebar/',
+      '/components/menu-sidebar',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -798,6 +812,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/components/form-enhanced/index.vue': {
+      routes:
+        | '/components/form-enhanced/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/views/components/icon-picker/index.vue': {
       routes:
         | '/components/icon-picker/'
@@ -825,6 +847,14 @@ declare module 'vue-router/auto-routes' {
     'src/views/components/loading/index.vue': {
       routes:
         | '/components/loading/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/components/menu-sidebar/index.vue': {
+      routes:
+        | '/components/menu-sidebar/'
       views:
         | never
       pathParamNames:

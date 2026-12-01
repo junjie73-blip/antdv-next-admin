@@ -2,6 +2,7 @@
 import type { LayoutTone } from '../../../layout';
 
 import { IconifyIcon as Icon } from '@antdv/icons/icon';
+import { SidebarTrigger } from '@antdv/shadcn-ui';
 
 import { useLayoutStyle } from '../../../hooks/use-layout';
 
@@ -39,13 +40,23 @@ const style = useLayoutStyle(() => props.tone);
 </script>
 
 <template>
+  <!-- 顶栏触发器走 shadcn SidebarTrigger；点击同时上抛给布局壳，开合仍由使用方保管 -->
+  <SidebarTrigger
+    v-if="props.variant === 'icon'"
+    :class="style.triggerClass()"
+    data-layout-sidebar-trigger="true"
+    :aria-label="props.label"
+    :aria-expanded="props.open"
+    :title="props.label"
+    @click="emit('click')"
+  />
+
+  <!-- 侧栏底部那条仍然是本包自定义的折叠条：它不是抽屉触发器 -->
   <button
+    v-else
     type="button"
-    :class="
-      props.variant === 'icon' ? style.triggerClass() : style.collapseBarClass()
-    "
-    :data-layout-sidebar-collapse="props.variant === 'bar' ? 'true' : undefined"
-    :data-layout-sidebar-trigger="props.variant === 'icon' ? 'true' : undefined"
+    :class="style.collapseBarClass()"
+    data-layout-sidebar-collapse="true"
     :aria-label="props.label"
     :aria-expanded="props.open"
     :title="props.label"

@@ -92,7 +92,7 @@ function jump(e: KeyboardEvent) {
     >
       <PaginationContent v-slot="{ items }" class="items-center gap-1">
         <PaginationPrevious
-          class="basic-table-prev size-6 rounded-md px-1"
+          class="basic-table-prev size-6 rounded px-1"
           size="icon-xs"
         >
           <Icon icon="ant-design:left-outlined" />
@@ -125,7 +125,7 @@ function jump(e: KeyboardEvent) {
         </template>
 
         <PaginationNext
-          class="basic-table-next size-6 rounded-md px-1"
+          class="basic-table-next size-6 rounded px-1"
           size="icon-xs"
         >
           <Icon icon="ant-design:right-outlined" />

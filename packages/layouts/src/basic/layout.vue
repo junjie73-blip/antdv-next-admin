@@ -51,7 +51,18 @@ const { blueprint, contentStyle, maximized, overlaySidebar, regions } =
   useShell();
 const sidebarMenu = useSidebarMenu();
 const headerNav = useHeaderMenu();
-const { breadcrumbs } = useBreadcrumb();
+
+/**
+ * 面包屑是「垂直侧边导航专属」。
+ *
+ * 其余六种形态连 `useBreadcrumb` 的数据源都不求值（见 hooks/use-layout.ts 的
+ * enabled 短路），模板里的 `#breadcrumb` 插槽也用同一个开关挡住，做到
+ * DOM、状态、路由订阅三处都不残留。
+ */
+const breadcrumbVisible = computed(() => regions.breadcrumbVisible.value);
+const { breadcrumbs } = useBreadcrumb({
+  enabled: () => breadcrumbVisible.value,
+});
 
 /**
  * 页面缓存：include 与包装组件都出自 `usePageCache()`。
@@ -68,6 +79,7 @@ const cachedRoutes = pageCache.include;
  * 标签栏与底栏各有自己的显隐开关，蓝图只回答"这种形态有没有这一行"。
  */
 const shellRegions = computed<LayoutShellRegions>(() => ({
+  breadcrumbVisible: breadcrumbVisible.value,
   footerVisible: regions.footerVisible.value && appStore.showFooter,
   headerLead: blueprint.value.headerLead,
   headerNavVisible: regions.headerNavVisible.value,
@@ -75,6 +87,8 @@ const shellRegions = computed<LayoutShellRegions>(() => ({
   navRailVisible: regions.navRailVisible.value,
   overlaySidebar: overlaySidebar.value,
   shellHidden: regions.chromeless.value || maximized.value,
+  sidebarMenuOnly: regions.sidebarMenuOnly.value,
+  sidebarLogoVisible: regions.sidebarLogoVisible.value,
   sidebarVisible: regions.sidebarVisible.value,
   tabsVisible: regions.tabsVisible.value && appStore.showTabs,
 }));
@@ -124,7 +138,7 @@ function resolveHref(path: string): string | undefined {
 }
 
 const breadcrumb = computed(() => ({
-  enabled: appStore.showBreadcrumb,
+  enabled: appStore.showBreadcrumb && breadcrumbVisible.value,
   hideWhenOnlyOne: appStore.hideBreadcrumbWhenOnlyOne,
   items: breadcrumbs.value,
   resolveHref,
@@ -253,9 +267,16 @@ useWatermark({
       (w: number) => appStore.updateSetting({ sidebarWidth: w })
     "
   >
-    <!-- 壳只负责把面包屑放到正确的那一行，并用作用域告诉它落脚点是顶栏还是内容列 -->
+    <!--
+      只有垂直侧边导航会走到这里：其余形态这个插槽内容整体不创建，
+      外壳侧也用 regions.breadcrumbVisible 挡住落脚点，杜绝空壳 DOM。
+    -->
     <template #breadcrumb="{ variant }">
-      <LayoutBreadcrumb v-bind="breadcrumb" :variant="variant" />
+      <LayoutBreadcrumb
+        v-if="breadcrumbVisible"
+        v-bind="breadcrumb"
+        :variant="variant"
+      />
     </template>
 
     <template #tabs>

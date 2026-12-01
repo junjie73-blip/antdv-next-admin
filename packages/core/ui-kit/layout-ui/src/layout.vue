@@ -14,6 +14,7 @@ import type {
 import { computed } from 'vue';
 
 import { IconifyIcon as Icon } from '@antdv/icons/icon';
+import { SidebarInset, SidebarProvider } from '@antdv/shadcn-ui';
 
 import LayoutContent from './components/layout-content/index.vue';
 import LayoutFooter from './components/layout-footer/index.vue';
@@ -41,6 +42,8 @@ defineOptions({ name: 'LayoutShell' });
  * 面包屑、标签页内容、小部件、路由视图都在插槽里：面包屑组件住在 `@antdv/layouts`，
  * 标签页来自 `@antdv/tabs-ui`，小部件带各自的 store —— 本包只负责把它们放在正确的那一行，
  * 并通过插槽作用域告诉面包屑"这一格画在顶栏还是内容列第一行"。
+ * 面包屑是否允许出现由 `regions.breadcrumbVisible` 收口（仅垂直侧边导航为 true），
+ * 关掉时两个落脚点都不挂插槽，DOM 里不留空壳。
  */
 const props = withDefaults(
   defineProps<{
@@ -85,7 +88,22 @@ const emit = defineEmits<{
 
 const style = useLayoutStyle(() => props.tone);
 
-/** Logo 系形态（水平 / 侧边导航 / 混合）的顶栏横贯全宽，面包屑退到内容列第一行 */
+/**
+ * 面包屑与侧栏品牌位都是「装配层蓝图说了算」：
+ * - 只有垂直侧边导航 `breadcrumbVisible=true`，其余形态两个落脚点都不挂插槽；
+ * - 混合双列 `sidebarLogoVisible=false / sidebarMenuOnly=true`，
+ *   图标栏与主栏的品牌位、底部折叠条、宽度拖拽条全部让位给导航菜单。
+ *
+ * 两个字段是可选的，没传时按旧口径"允许"处理 —— 外壳本身是通用渲染层，
+ * 策略放在 `@antdv/layouts` 的蓝图表，单测仍可单独验证面包屑落脚点。
+ */
+const showBreadcrumb = computed(
+  () =>
+    props.regions.breadcrumbVisible !== false && !props.regions.shellHidden,
+);
+const showSidebarLogo = computed(
+  () => props.regions.sidebarLogoVisible !== false,
+);
 const headerNavInFlow = computed(() => props.regions.headerLead === 'logo');
 const showHeader = computed(
   () => props.regions.headerVisible && !props.regions.shellHidden,
@@ -149,8 +167,11 @@ const siderProps = computed(() => ({
   openKeys: [],
   selectedKeys: [],
   ...props.sider,
-  showLogo:
-    props.sider?.showLogo ?? (!showNavRail.value && !headerNavInFlow.value),
+  menuOnly: props.regions.sidebarMenuOnly === true,
+  // 蓝图说"侧栏不放 Logo"时优先级最高，使用方显式给的 showLogo 也压不过
+  showLogo: showSidebarLogo.value
+    ? (props.sider?.showLogo ?? (!showNavRail.value && !headerNavInFlow.value))
+    : false,
   title: props.sider?.title ?? props.title,
   tone: props.tone,
 }));
@@ -160,6 +181,7 @@ const railProps = computed(() => ({
   logo: props.rail?.logo ?? props.logo,
   // 图标栏没有数据时整列都不渲染（模板上按 `props.rail` 拦住），这里只补类型
   menus: props.rail?.menus ?? [],
+  showLogo: props.rail?.showLogo ?? showSidebarLogo.value,
   title: props.rail?.title ?? props.title,
   tone: props.tone,
 }));
@@ -188,133 +210,142 @@ const exitLabel = computed(() =>
 </script>
 
 <template>
-  <div :class="style.shellClass()">
-    <!-- 顶栏横贯全宽：水平 / 混合 / 侧边导航（Logo 在顶栏，侧栏从下一行开始） -->
-    <LayoutHeader
-      v-if="showTopHeader"
-      data-layout-shell="header-full"
-      :lead="props.regions.headerLead"
-      :logo="props.logo"
-      :nav="navProps"
-      :show-sidebar-trigger="showSidebarTrigger"
-      :sidebar-open="sidebarOpen"
-      :title="props.title"
-      :tone="props.tone"
-      @navigate="emit('navigate', $event)"
-      @toggle-sidebar="emit('toggleSidebar')"
-    >
-      <template #tools>
-        <slot name="tools"></slot>
-      </template>
-      <template #user>
-        <slot name="user"></slot>
-      </template>
-    </LayoutHeader>
-
-    <div :class="style.rowClass()">
-      <!-- 图标栏：双列菜单放一级，混合双列放二级 -->
-      <LayoutNavRail
-        v-if="showNavRail && props.rail"
-        v-bind="railProps"
+  <SidebarProvider :open="sidebarOpen" class="h-full min-h-0">
+    <div :class="style.shellClass()">
+      <!-- 顶栏横贯全宽：水平 / 混合 / 侧边导航（Logo 在顶栏，侧栏从下一行开始） -->
+      <LayoutHeader
+        v-if="showTopHeader"
+        data-layout-shell="header-full"
+        :lead="props.regions.headerLead"
+        :logo="props.logo"
+        :nav="navProps"
+        :show-sidebar-trigger="showSidebarTrigger"
+        :sidebar-open="sidebarOpen"
+        :title="props.title"
+        :tone="props.tone"
         @navigate="emit('navigate', $event)"
-      />
-
-      <!-- 常驻侧栏：数据源由蓝图决定（整棵树 / 当前一级子树 / 图标栏子树） -->
-      <LayoutSider
-        v-if="showSidebar"
-        v-bind="siderProps"
-        @navigate="emit('navigate', $event)"
-        @toggle-collapse="emit('toggleCollapse')"
-        @update:open-keys="emit('update:openKeys', $event)"
-        @update:width="emit('update:sidebarWidth', $event)"
-      />
-
-      <!-- 主内容列 -->
-      <div :class="style.columnClass()">
-        <!-- 顶栏嵌在内容列：垂直 / 双列（左侧栏占满整高，Logo 在侧栏顶部） -->
-        <LayoutHeader
-          v-if="showColumnHeader"
-          data-layout-shell="header-column"
-          :lead="props.regions.headerLead"
-          :logo="props.logo"
-          :nav="navProps"
-          :show-sidebar-trigger="showSidebarTrigger"
-          :sidebar-open="sidebarOpen"
-          :title="props.title"
-          :tone="props.tone"
-          @navigate="emit('navigate', $event)"
-          @toggle-sidebar="emit('toggleSidebar')"
-        >
-          <template #breadcrumb>
-            <slot name="breadcrumb" :variant="breadcrumbVariant"></slot>
-          </template>
-          <template #tools>
-            <slot name="tools"></slot>
-          </template>
-          <template #user>
-            <slot name="user"></slot>
-          </template>
-        </LayoutHeader>
-
-        <!--
-          Logo 系形态的顶栏被品牌位与横向导航占满，面包屑没有落脚点 ——
-          但它必须能被 `showBreadcrumb` 开关点亮，所以退到内容列的第一行。
-          显隐本身由插槽里的面包屑组件判断（关掉偏好时它什么都不渲染）。
-        -->
-        <template v-if="showTopHeader">
-          <slot name="breadcrumb" :variant="breadcrumbVariant"></slot>
+        @toggle-sidebar="emit('toggleSidebar')"
+      >
+        <template #tools>
+          <slot name="tools"></slot>
         </template>
+        <template #user>
+          <slot name="user"></slot>
+        </template>
+      </LayoutHeader>
 
-        <!-- 标签页栏来自 @antdv/tabs-ui 的 TabsBar，由使用方放在这一行 -->
-        <LayoutTabbar v-if="props.regions.tabsVisible">
-          <slot name="tabs"></slot>
-        </LayoutTabbar>
-
-        <LayoutContent
-          :content-style="props.contentStyle"
-          :padded="!props.regions.shellHidden"
-          :tone="props.tone"
-        >
-          <template #overlay>
-            <slot name="content-overlay"></slot>
-          </template>
-          <slot></slot>
-        </LayoutContent>
-
-        <LayoutFooter
-          v-if="props.regions.footerVisible"
-          v-bind="props.footer"
+      <div :class="style.rowClass()">
+        <!-- 图标栏：双列菜单放一级，混合双列放二级 -->
+        <LayoutNavRail
+          v-if="showNavRail && props.rail"
+          v-bind="railProps"
+          @navigate="emit('navigate', $event)"
         />
+
+        <!-- 常驻侧栏：数据源由蓝图决定（整棵树 / 当前一级子树 / 图标栏子树） -->
+        <LayoutSider
+          v-if="showSidebar"
+          v-bind="siderProps"
+          @navigate="emit('navigate', $event)"
+          @toggle-collapse="emit('toggleCollapse')"
+          @update:open-keys="emit('update:openKeys', $event)"
+          @update:width="emit('update:sidebarWidth', $event)"
+        />
+
+        <!-- 主内容列 -->
+        <SidebarInset :class="[style.columnClass(), 'bg-transparent']">
+          <!-- 顶栏嵌在内容列：垂直 / 双列（左侧栏占满整高，Logo 在侧栏顶部） -->
+          <LayoutHeader
+            v-if="showColumnHeader"
+            data-layout-shell="header-column"
+            :lead="props.regions.headerLead"
+            :logo="props.logo"
+            :nav="navProps"
+            :show-sidebar-trigger="showSidebarTrigger"
+            :sidebar-open="sidebarOpen"
+            :title="props.title"
+            :tone="props.tone"
+            @navigate="emit('navigate', $event)"
+            @toggle-sidebar="emit('toggleSidebar')"
+          >
+            <template #breadcrumb>
+              <slot
+                v-if="showBreadcrumb"
+                name="breadcrumb"
+                :variant="breadcrumbVariant"
+              ></slot>
+            </template>
+            <template #tools>
+              <slot name="tools"></slot>
+            </template>
+            <template #user>
+              <slot name="user"></slot>
+            </template>
+          </LayoutHeader>
+
+          <!--
+          顶栏横贯全宽的形态本来会把面包屑退到内容列第一行；
+          但面包屑已收口为「垂直侧边导航专属」，其余形态这里连插槽都不挂。
+        -->
+          <slot
+            v-if="showBreadcrumb && showTopHeader"
+            name="breadcrumb"
+            :variant="breadcrumbVariant"
+          ></slot>
+
+          <!-- 标签页栏来自 @antdv/tabs-ui 的 TabsBar，由使用方放在这一行 -->
+          <LayoutTabbar v-if="props.regions.tabsVisible">
+            <slot name="tabs"></slot>
+          </LayoutTabbar>
+
+          <LayoutContent
+            :content-style="props.contentStyle"
+            :padded="!props.regions.shellHidden"
+            :tone="props.tone"
+          >
+            <template #overlay>
+              <slot name="content-overlay"></slot>
+            </template>
+            <slot></slot>
+          </LayoutContent>
+
+          <LayoutFooter
+            v-if="props.regions.footerVisible"
+            v-bind="props.footer"
+          />
+        </SidebarInset>
       </div>
+
+      <!-- 浮层菜单：窄屏（或蓝图声明为浮层的形态）下把常驻侧栏升级为抽屉 -->
+      <LayoutOverlay
+        v-if="showOverlay"
+        :open="props.overlayOpen"
+        :tone="props.tone"
+        @update:open="emit('update:overlayOpen', $event)"
+      >
+        <LayoutSider
+          v-bind="siderProps"
+          overlay
+          @navigate="emit('navigate', $event)"
+          @update:open-keys="emit('update:openKeys', $event)"
+        />
+      </LayoutOverlay>
+
+      <!-- 隐藏外壳时唯一的退出入口：悬浮在右下角，避免用户「被困在」全屏页面里 -->
+      <button
+        v-if="props.regions.shellHidden"
+        type="button"
+        data-layout-exit-full
+        :class="style.exitButtonClass()"
+        :aria-label="exitLabel"
+        :title="exitLabel"
+        @click="emit('exit')"
+      >
+        <Icon
+          :icon="props.maximized ? 'carbon:fit-to-screen' : 'carbon:exit'"
+        />
+        <span>{{ exitLabel }}</span>
+      </button>
     </div>
-
-    <!-- 浮层菜单：窄屏（或蓝图声明为浮层的形态）下把常驻侧栏升级为抽屉 -->
-    <LayoutOverlay
-      v-if="showOverlay"
-      :open="props.overlayOpen"
-      :tone="props.tone"
-      @update:open="emit('update:overlayOpen', $event)"
-    >
-      <LayoutSider
-        v-bind="siderProps"
-        overlay
-        @navigate="emit('navigate', $event)"
-        @update:open-keys="emit('update:openKeys', $event)"
-      />
-    </LayoutOverlay>
-
-    <!-- 隐藏外壳时唯一的退出入口：悬浮在右下角，避免用户「被困在」全屏页面里 -->
-    <button
-      v-if="props.regions.shellHidden"
-      type="button"
-      data-layout-exit-full
-      :class="style.exitButtonClass()"
-      :aria-label="exitLabel"
-      :title="exitLabel"
-      @click="emit('exit')"
-    >
-      <Icon :icon="props.maximized ? 'carbon:fit-to-screen' : 'carbon:exit'" />
-      <span>{{ exitLabel }}</span>
-    </button>
-  </div>
+  </SidebarProvider>
 </template>

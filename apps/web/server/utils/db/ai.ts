@@ -16,6 +16,10 @@
 
 import dayjs from 'dayjs';
 
+import { AI_KEY_STATUS_LABELS, AI_PROTOCOL_LABELS } from '../../constants/business';
+
+export { AI_KEY_STATUS_LABELS, AI_PROTOCOL_LABELS };
+
 import { defineCollection, nextBizId } from './sqlite';
 
 /* -------------------------------------------------------------------------- */
@@ -99,18 +103,6 @@ export interface AiFlowRecord {
   updatedAt: string;
   version: number;
 }
-
-export const AI_PROTOCOL_LABELS: Record<AiProviderProtocol, string> = {
-  dashscope: 'DashScope',
-  http: 'HTTP',
-  'openai-compatible': 'OpenAI 兼容',
-};
-
-export const AI_KEY_STATUS_LABELS: Record<AiKeyStatus, string> = {
-  configured: '已配置',
-  missing: '未配置',
-  rotate: '待轮换',
-};
 
 function now(): string {
   return dayjs().format('YYYY-MM-DD HH:mm:ss');

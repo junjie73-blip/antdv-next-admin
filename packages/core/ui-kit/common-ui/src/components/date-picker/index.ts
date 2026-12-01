@@ -1,0 +1,6 @@
+export { default as DatePicker } from './DatePicker.vue';
+export type {
+  DatePickerEmits,
+  DatePickerProps,
+  DatePickerValue,
+} from './types';

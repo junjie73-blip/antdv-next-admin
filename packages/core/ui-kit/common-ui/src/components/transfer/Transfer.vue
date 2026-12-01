@@ -5,8 +5,10 @@ import type { TransferDirection, TransferItem, TransferKey } from './types';
 
 import { computed, reactive, ref } from 'vue';
 
-import { Button, Checkbox, Input } from '@antdv/shadcn-ui';
+import { Check, Minus } from '@lucide/vue';
+import { Button, Input } from '@antdv/shadcn-ui';
 import { cn } from '@antdv/shared/utils/cn';
+import { CheckboxIndicator, CheckboxRoot, ListboxContent, ListboxItem, ListboxRoot } from 'reka-ui';
 
 import { useGlobalConfig } from '../config-provider';
 import { transferKey } from './types';
@@ -203,13 +205,23 @@ const canMoveLeft = computed(
         class="flex w-full min-w-0 flex-col rounded-md border"
       >
         <div class="flex items-center gap-2 border-b px-3 py-2 text-sm">
-          <Checkbox
+          <CheckboxRoot
             :disabled="props.disabled"
             :model-value="panel.headerState"
+            data-slot="checkbox"
+            class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             @update:model-value="
               onSelectAll(panel.direction, panel.items, $event)
             "
-          />
+          >
+            <CheckboxIndicator
+              data-slot="checkbox-indicator"
+              class="grid size-full place-content-center text-current"
+            >
+              <Minus v-if="panel.headerState === 'indeterminate'" class="size-3" />
+              <Check v-else class="size-3.5" />
+            </CheckboxIndicator>
+          </CheckboxRoot>
           <span class="min-w-0 flex-1 truncate">{{ panel.title }}</span>
           <span class="text-xs text-muted-foreground">
             {{ panel.checkedCount }}/{{ panel.items.length }}
@@ -227,40 +239,58 @@ const canMoveLeft = computed(
           />
         </div>
 
-        <div
+        <ListboxRoot
+          multiple
+          :disabled="props.disabled"
           class="max-h-56 min-h-24 flex-1 overflow-auto py-1 text-sm"
           :style="props.listStyle"
+          :aria-label="panel.title"
         >
-          <div
-            v-for="item in panel.items"
-            :key="transferKey(item.key)"
-            data-common-transfer-item
-            :data-key="String(item.key)"
-            :class="
-              cn(
-                'flex items-center gap-2 px-3 py-1.5',
-                item.disabled || props.disabled
-                  ? 'cursor-not-allowed text-muted-foreground/60'
-                  : '',
-              )
-            "
-          >
-            <Checkbox
+          <ListboxContent>
+            <ListboxItem
+              v-for="item in panel.items"
+              :key="transferKey(item.key)"
+              :value="transferKey(item.key)"
               :disabled="props.disabled || item.disabled"
-              :model-value="isSelected(panel.direction, item.key)"
-              @update:model-value="onItemSelect(panel.direction, item, $event)"
-            />
-            <span class="min-w-0 flex-1 truncate">{{
-              displayLabel(item)
-            }}</span>
-          </div>
+              data-common-transfer-item
+              :data-key="String(item.key)"
+              :class="
+                cn(
+                  'flex items-center gap-2 px-3 py-1.5 outline-none',
+                  item.disabled || props.disabled
+                    ? 'cursor-not-allowed text-muted-foreground/60'
+                    : 'cursor-pointer',
+                )
+              "
+            >
+              <CheckboxRoot
+                :disabled="props.disabled || item.disabled"
+                :model-value="isSelected(panel.direction, item.key)"
+                data-slot="checkbox"
+                class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                @update:model-value="
+                  onItemSelect(panel.direction, item, $event)
+                "
+              >
+                <CheckboxIndicator
+                  data-slot="checkbox-indicator"
+                  class="grid size-full place-content-center text-current"
+                >
+                  <Check class="size-3.5" />
+                </CheckboxIndicator>
+              </CheckboxRoot>
+              <span class="min-w-0 flex-1 truncate">{{
+                displayLabel(item)
+              }}</span>
+            </ListboxItem>
+          </ListboxContent>
           <div
             v-if="!panel.items.length"
             class="py-6 text-center text-xs text-muted-foreground"
           >
             {{ globalConfig.emptyText }}
           </div>
-        </div>
+        </ListboxRoot>
 
         <div class="border-t px-3 py-2 text-xs text-muted-foreground">
           共 {{ panel.total }} 条

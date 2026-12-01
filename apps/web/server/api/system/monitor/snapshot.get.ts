@@ -1,4 +1,4 @@
-import { healthOf, MONITOR_SNAPSHOT } from '../../../utils/db/monitor';
+import { getMonitorSnapshot, healthOf } from '../../../utils/db/monitor';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -8,9 +8,9 @@ export default defineRoute({
     const environment = String(query.environment ?? 'production');
     return success(
       {
-        ...MONITOR_SNAPSHOT,
+        ...getMonitorSnapshot(),
         environment,
-        health: healthOf(MONITOR_SNAPSHOT.healthScore),
+        health: healthOf(getMonitorSnapshot().healthScore),
       },
       '获取系统监控快照成功',
     );

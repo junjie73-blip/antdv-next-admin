@@ -172,6 +172,8 @@ export default defineConfig({
                 { text: 'AI 工具 Schema', link: '/components/ai-schema' },
                 { text: '表格', link: '/components/table' },
                 { text: '表单', link: '/components/form' },
+                { text: '表单增强组件', link: '/components/form-enhanced' },
+                { text: '菜单与侧栏', link: '/components/menu-sidebar' },
                 { text: '弹窗与抽屉', link: '/components/modal-drawer' },
                 { text: '数据与展示', link: '/components/display' },
                 { text: '编辑器与文件上传', link: '/components/editor-upload' },
@@ -310,6 +312,14 @@ export default defineConfig({
                 },
                 { text: 'Table', link: '/en/components/table' },
                 { text: 'Form', link: '/en/components/form' },
+                {
+                  text: 'Form-enhanced components',
+                  link: '/en/components/form-enhanced',
+                },
+                {
+                  text: 'Menus and sidebars',
+                  link: '/en/components/menu-sidebar',
+                },
                 {
                   text: 'Modal and drawer',
                   link: '/en/components/modal-drawer',

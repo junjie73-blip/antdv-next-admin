@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import type { ScrollbarType } from '@antdv/common-ui';
 import type { MenuConfig, MenuKey } from '@antdv/types';
 
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed } from 'vue';
 
-import { Scrollbar } from '@antdv/common-ui';
-import { IconifyIcon as Icon } from '@antdv/icons/icon';
 import { cn } from '@antdv/shared/utils/cn';
-import { useHorizontalScroll } from '@antdv/shared/utils/scroll';
 
+import MenuBarScroll from './components/MenuBarScroll.vue';
 import MenuList from './components/MenuList.vue';
-import { menuRuntime } from './config';
+import { MenuRoot } from './components/structure';
 import { provideMenuContext } from './context';
 import { toMenuNodes } from './menu-tree';
 import { useMenuStyle } from './useMenuStyle';
@@ -104,70 +101,29 @@ provideMenuContext({
   },
 });
 
-/* ---------------- 横向形态的滚动 ---------------- */
-
 const isHorizontal = computed(() => props.mode === 'horizontal');
-const canScroll = computed(() => isHorizontal.value && props.scrollable);
-
-/**
- * 滚动层由封装的 Scrollbar 提供，`wrap` 就是它内部的滚动元素（`.scrollbar__wrap`）。
- */
-const scrollbarRef = useTemplateRef<ScrollbarType>('menuScrollbar');
-const scrollContainer = computed(() => scrollbarRef.value?.wrap);
-const scroller = useHorizontalScroll(scrollContainer, { step: 220 });
-const dragging = computed(() => scroller.isDragging.value);
-
-/** 选中项变化时滚进可视区（路由跳转、切换一级菜单都走这里） */
-watch(
-  () => [props.activeKey, props.selectedKeys] as const,
-  () => {
-    if (!isHorizontal.value) return;
-    const key = props.activeKey ?? props.selectedKeys[0];
-    if (key) scroller.scrollKeyIntoView(key);
-  },
-  { flush: 'post' },
-);
-
-watch(nodes, () => scroller.update());
 
 const rootClass = computed(() =>
   cn(
     'menu-root min-w-0',
     isHorizontal.value
-      ? cn('flex flex-1 items-center gap-1', canScroll.value && 'w-full')
+      ? cn('flex flex-1 items-center gap-1', props.scrollable && 'w-full')
       : 'flex flex-col',
-  ),
-);
-
-/**
- * 横向菜单的溢出处理：滚动模式下让内容按自身宽度排（`w-max`），
- * 全部项都留在 DOM 里，由外层负责横向滚动；关掉滚动就退回原生滚动条。
- */
-const listWrapClass = computed(() =>
-  cn(
-    'relative min-w-0 flex-1',
-    isHorizontal.value && !props.scrollable && 'overflow-x-auto',
-  ),
-);
-
-const arrowClass = computed(() =>
-  cn(
-    'absolute inset-y-0 z-20 my-auto flex size-7 cursor-pointer items-center justify-center rounded-full border',
-    'transition-colors duration-200',
-    props.theme === 'dark' || props.geek
-      ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-      : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
   ),
 );
 </script>
 
 <template>
-  <nav
+  <!--
+    纯组合式模板：所有容器/控件都来自结构层与 MenuBarScroll 封装组件，
+    本文件不再直接出现 nav / div / button 等原生 HTML 标签，也不再持有滚动状态。
+    封装组件统一基于 reka-ui Primitive 的 as 多态，属性与事件原样透传，
+    DOM 结构（nav > ul[data-menu-tree] > li.menu-item > button/a）保持不变。
+  -->
+  <MenuRoot
     :class="rootClass"
     :data-menu-mode="mode"
     :data-menu-theme="theme"
-    aria-label="menu"
-    data-menu-root
   >
     <!-- 内联形态（侧栏 / 图标栏 / 浮层）不套滚动容器：滚动条归布局壳管，这里只管排版 -->
     <MenuList
@@ -176,65 +132,16 @@ const arrowClass = computed(() =>
       variant="inline"
       data-menu-tree
     />
-
-    <div v-else :class="listWrapClass" @click.capture="scroller.onClickCapture">
-      <Scrollbar
-        v-if="canScroll"
-        ref="menuScrollbar"
-        :class="cn(canScroll && 'cursor-grab', dragging && 'cursor-grabbing')"
-        root-class="h-full"
-        wrap-class="menu-scroll overscroll-x-contain"
-        view-class="h-full"
-        @pointerdown="scroller.onPointerDown"
-        @wheel="scroller.onWheel"
-      >
-        <MenuList :nodes="nodes" variant="bar" data-menu-tree />
-      </Scrollbar>
-      <MenuList v-else :nodes="nodes" variant="bar" data-menu-tree />
-
-      <!-- 边缘渐隐：提示还有更多菜单项（箭头只在溢出时出现，这两条同理） -->
-      <div
-        v-if="scroller.canScrollLeft.value"
-        class="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent dark:from-gray-800"
-      ></div>
-      <div
-        v-if="scroller.canScrollRight.value"
-        class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent dark:from-gray-800"
-      ></div>
-
-      <!--
-        箭头浮在滚动区之上，而不是排在它旁边：作为 flex 兄弟节点时箭头一出现就抢走
-        滚动视口的宽度，窄屏下两颗箭头能把 `.menu-scroll` 压到 0 宽，而 0 宽的滚动口
-        在 Firefox 里连 scrollTo 都不生效（Chromium 只是宽容，不等于正确）。
-        浮在视口上就意味着拖拽可能松手在箭头上，所以「拖完吞掉一次 click」的
-        `@click.capture` 也跟着上移到了 `.listWrap`，而不只是挂在 Scrollbar 上。
-      -->
-      <button
-        v-if="canScroll && scroller.canScrollLeft.value"
-        :aria-label="menuRuntime.t('shell.scrollMenuLeft')"
-        :class="arrowClass"
-        :title="menuRuntime.t('shell.scrollHintLeft')"
-        class="left-0"
-        type="button"
-        @click="scroller.scrollByStep(-1)"
-        @dblclick="scroller.scrollToEnd(-1)"
-      >
-        <Icon icon="carbon:chevron-left" />
-      </button>
-      <button
-        v-if="canScroll && scroller.canScrollRight.value"
-        :aria-label="menuRuntime.t('shell.scrollMenuRight')"
-        :class="arrowClass"
-        :title="menuRuntime.t('shell.scrollHintRight')"
-        class="right-0"
-        type="button"
-        @click="scroller.scrollByStep(1)"
-        @dblclick="scroller.scrollToEnd(1)"
-      >
-        <Icon icon="carbon:chevron-right" />
-      </button>
-    </div>
-  </nav>
+    <MenuBarScroll
+      v-else
+      :active-key="activeKey"
+      :geek="geek"
+      :nodes="nodes"
+      :scrollable="scrollable"
+      :selected-keys="selectedKeys"
+      :theme="theme"
+    />
+  </MenuRoot>
 </template>
 
 <style>

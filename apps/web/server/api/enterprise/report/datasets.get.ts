@@ -1,4 +1,4 @@
-import { CHART_WIDGETS, REPORT_DATASETS } from '../../../utils/db/enterprise';
+import { getChartWidgets, getReportDatasets } from '../../../utils/db/enterprise';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -6,7 +6,7 @@ import { defineRoute } from '../../../runtime';
 export default defineRoute({
   handler() {
     return success(
-      { datasets: REPORT_DATASETS, widgets: CHART_WIDGETS },
+      { datasets: getReportDatasets(), widgets: getChartWidgets() },
       '获取报表资源成功',
     );
   },

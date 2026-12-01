@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-import { DEPT_LIST, ROLE_OPTIONS, USER_DB } from '../../../utils/db/user';
+import { getDeptOptions, getRoleOptions, USER_DB } from '../../../utils/db/user';
 import { bizError, success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -13,8 +13,8 @@ export default defineRoute({
       return bizError(404, '用户不存在');
     }
 
-    const dept = DEPT_LIST.find((d) => d.id === data.deptId);
-    const role = ROLE_OPTIONS.find((r) => r.value === data.roleId);
+    const dept = getDeptOptions().find((d) => d.id === data.deptId);
+    const role = getRoleOptions().find((r) => r.value === data.roleId);
 
     USER_DB[idx] = {
       ...USER_DB[idx]!,

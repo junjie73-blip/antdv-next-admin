@@ -2,7 +2,7 @@ import type { PostRecord } from '../../../utils/db/post';
 
 import dayjs from 'dayjs';
 
-import { DEPT_MAP, nextPostId, POST_DB } from '../../../utils/db/post';
+import { getDeptName, nextPostId, POST_DB } from '../../../utils/db/post';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -13,7 +13,7 @@ export default defineRoute({
       name: String(data.name || ''),
       code: String(data.code || ''),
       deptId: Number(data.deptId || 0),
-      deptName: DEPT_MAP[Number(data.deptId)] || '',
+      deptName: getDeptName(data.deptId),
       sortOrder: Number(data.sortOrder ?? 0),
       status: (data.status as 0 | 1) ?? 1,
       remark: String(data.remark || ''),

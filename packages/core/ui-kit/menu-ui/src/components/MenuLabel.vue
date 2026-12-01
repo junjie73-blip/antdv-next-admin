@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { IconifyIcon as Icon } from '@antdv/icons/icon';
 
 import MenuBadge from './MenuBadge.vue';
+import { MenuText } from './structure';
 
 defineOptions({ name: 'MenuLabel' });
 
@@ -45,15 +46,15 @@ const showIcon = computed(() => Boolean(props.icon) || props.keepIconSlot);
 </script>
 
 <template>
-  <span class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+  <MenuText class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
     <!-- 图标槽：宽度固定，缺图标时留空位而不是塌陷 -->
-    <span
+    <MenuText
       v-if="showIcon"
       class="inline-flex w-5 shrink-0 items-center justify-center text-lg leading-none"
       data-menu-icon
     >
       <Icon v-if="icon" :icon="icon" />
-    </span>
+    </MenuText>
 
     <!--
       折叠时标题淡出而不是瞬间消失：侧栏宽度是渐变收的，文字跟着淡掉才不跳。
@@ -65,18 +66,23 @@ const showIcon = computed(() => Boolean(props.icon) || props.keepIconSlot);
       leave-active-class="transition-opacity duration-150 ease-in"
       leave-to-class="opacity-0"
     >
-      <span v-if="!collapsed" class="flex min-w-0 flex-1 items-center gap-1.5">
-        <span class="min-w-0 flex-1 truncate" data-menu-label>{{ title }}</span>
+      <MenuText
+        v-if="!collapsed"
+        class="flex min-w-0 flex-1 items-center gap-1.5"
+      >
+        <MenuText class="min-w-0 flex-1 truncate" data-menu-label>{{
+          title
+        }}</MenuText>
         <MenuBadge :badge="badge" />
-      </span>
+      </MenuText>
     </Transition>
-  </span>
+  </MenuText>
 
-  <span
+  <MenuText
     v-if="!collapsed && extraText"
     class="menu-extra shrink-0 text-[11px] text-slate-400 dark:text-slate-500"
     data-menu-extra
   >
     {{ extraText }}
-  </span>
+  </MenuText>
 </template>

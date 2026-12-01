@@ -6,7 +6,7 @@
  */
 
 import { OPER_LOG_DB } from '../../utils/db/log';
-import { MONITOR_SNAPSHOT } from '../../utils/db/monitor';
+import { getMonitorSnapshot } from '../../utils/db/monitor';
 import { ONLINE_DB } from '../../utils/db/online';
 import { SECURITY_ALERTS } from '../../utils/db/security';
 import { envelope } from '../../utils/response';
@@ -40,7 +40,7 @@ const LEVELS = ['critical', 'high', 'medium', 'low'] as const;
 
 function resourceValue(key: string): number {
   return (
-    MONITOR_SNAPSHOT.resources.find((item) => item.key === key)?.value ?? 0
+    getMonitorSnapshot().resources.find((item) => item.key === key)?.value ?? 0
   );
 }
 

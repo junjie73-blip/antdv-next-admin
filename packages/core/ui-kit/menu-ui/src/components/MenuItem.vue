@@ -5,8 +5,10 @@ import type { MenuVariant } from '../useMenuStyle';
 import { computed } from 'vue';
 
 import {
-  Collapsible,
-  CollapsibleContent,
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -16,6 +18,7 @@ import { cn } from '@antdv/shared/utils/cn';
 import { useMenuContext } from '../context';
 import MenuList from './MenuList.vue';
 import MenuRow from './MenuRow.vue';
+import { MenuItemShell } from './structure';
 
 defineOptions({ name: 'MenuItem' });
 
@@ -46,10 +49,17 @@ const flyout = computed(
     !props.node.disabled &&
     (props.variant !== 'inline' || context.collapsed.value),
 );
+
+/** Accordion 的开合结果仍然是受控数据：只上抛，不在这里记状态 */
+function onAccordionChange(value: string | string[] | undefined) {
+  const values = Array.isArray(value) ? value : value ? [value] : [];
+  const shouldOpen = values.includes(String(props.node.key));
+  if (shouldOpen !== expanded.value) context.toggle(props.node);
+}
 </script>
 
 <template>
-  <li class="menu-item relative" role="none">
+  <MenuItemShell>
     <HoverCard v-if="flyout" :close-delay="150" :open-delay="60">
       <HoverCardTrigger as-child>
         <MenuRow :base-depth="baseDepth" :node="node" :variant="variant" />
@@ -74,26 +84,51 @@ const flyout = computed(
     </HoverCard>
 
     <template v-else>
-      <MenuRow :base-depth="baseDepth" :node="node" :variant="variant" />
-
       <!--
-        就地展开的子树交给 reka 的 Collapsible 量高度做收放动画。
-        `open` 单向受控于菜单的 `openKeys`，这里不挂 Trigger —— 展开开关是整行，
-        再套一个 button 会变成按钮里套按钮。
+        就地展开的子树交给 shadcn Accordion：整行作为 Trigger（as-child），
+        开合仍由 openKeys 单向受控，点目录只上抛展开状态、不导航。
       -->
-      <Collapsible v-if="hasChildren" :open="expanded" data-menu-submenu-wrap>
-        <CollapsibleContent
-          class="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down"
-          data-menu-submenu
-          role="group"
-        >
-          <MenuList
-            :base-depth="node.depth"
-            :nodes="node.children"
-            variant="inline"
-          />
-        </CollapsibleContent>
-      </Collapsible>
+      <Accordion
+        v-if="hasChildren"
+        as-child
+        type="multiple"
+        :model-value="expanded ? [String(node.key)] : []"
+        data-menu-submenu-wrap
+        @update:model-value="onAccordionChange"
+      >
+        <AccordionItem as-child :value="String(node.key)" class="border-0">
+          <!--
+            shadcn AccordionTrigger 默认 `items-start justify-between gap-4 py-4`
+            是给"标题+箭头"的普通折叠面板用的；这里整行就是 MenuRow，
+            默认值会在 as-child 合并时盖掉 MenuRow 的 `items-center gap-2`，
+            导致图标/文字/箭头整体偏上。显式覆盖后再交给 cn 做冲突消解。
+          -->
+          <AccordionTrigger
+            as-child
+            class="flex flex-1 items-center justify-start gap-2 rounded-lg p-0 text-left text-sm font-normal transition-colors hover:no-underline focus-visible:ring-ring/60 focus-visible:ring-2"
+          >
+            <template #icon></template>
+            <MenuRow
+              :base-depth="baseDepth"
+              :node="node"
+              :toggle-on-click="false"
+              variant="inline"
+            />
+          </AccordionTrigger>
+          <AccordionContent
+            class="overflow-hidden"
+            data-menu-submenu
+            role="group"
+          >
+            <MenuList
+              :base-depth="node.depth"
+              :nodes="node.children"
+              variant="inline"
+            />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      <MenuRow v-else :base-depth="baseDepth" :node="node" :variant="variant" />
     </template>
-  </li>
+  </MenuItemShell>
 </template>

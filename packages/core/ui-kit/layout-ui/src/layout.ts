@@ -60,6 +60,11 @@ export interface LayoutSiderConfig {
   keepIconSlot?: boolean;
   logo?: string;
   menus: MenuConfig[];
+  /**
+   * 只保留导航菜单：隐藏品牌位、底部折叠入口与宽度拖拽条。
+   * 混合双列形态用（侧栏不该再有标题栏一类的冗余内容）。
+   */
+  menuOnly?: boolean;
   /** 受控展开集：手风琴与路由定位策略留在使用方，包内不自己记 */
   openKeys?: MenuKey[];
   /** 浮层模式（抽屉 / 窄屏）：不折叠、不加底部折叠条，宽度用抽屉宽度 */
@@ -77,6 +82,8 @@ export interface LayoutRailConfig {
   activeKey?: MenuKey;
   logo?: string;
   menus: MenuConfig[];
+  /** 混合双列形态下品牌位在顶栏，图标栏不再重复一格 Logo */
+  showLogo?: boolean;
   title?: string;
   tone?: LayoutTone;
   width?: number;
@@ -109,6 +116,11 @@ export interface LayoutFooterConfig {
 
 /** 外壳的区域开关，取自 `@antdv/layouts` 的蓝图 + 使用方的偏好 */
 export interface LayoutShellRegions {
+  /**
+   * 面包屑是否允许渲染。策略住在装配层的蓝图表：只有垂直侧边导航为 true。
+   * 不传时按"允许"处理，外壳作为通用渲染层保持向后兼容（单测可直接验证落脚点）。
+   */
+  breadcrumbVisible?: boolean;
   /** 底栏（还要 `&& showFooter` 由使用方先算好） */
   footerVisible: boolean;
   headerLead: HeaderLead;
@@ -119,6 +131,10 @@ export interface LayoutShellRegions {
   overlaySidebar: boolean;
   /** 内容全屏 / 标签页放大：只留内容区 */
   shellHidden: boolean;
+  /** 侧边栏只留导航菜单（无品牌位 / 折叠条 / 拖拽条） */
+  sidebarMenuOnly?: boolean;
+  /** 侧边栏区域（图标栏 + 主栏）是否渲染 Logo */
+  sidebarLogoVisible?: boolean;
   sidebarVisible: boolean;
   /** 标签页栏（还要 `&& showTabs` 由使用方先算好） */
   tabsVisible: boolean;

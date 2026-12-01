@@ -15,11 +15,13 @@ full-content · horizontal · mixed-two-column · mixed-vertical · side-nav · 
 | 字段 | 含义 |
 | --- | --- |
 | `chromeless` | 出不出外壳（顶栏 / 侧栏 / 标签页） |
-| `headerNavVisible` / `headerNavDepth` | 顶栏放导航还是放面包屑，导航展开到第几级 |
+| `headerNavVisible` / `headerNavDepth` | 顶栏是否放导航，导航展开到第几级 |
 | `navRailVisible` / `railDepth` | 图标栏出不出来，承载第几级 |
 | `sidebarSource` / `sidebarPresentation` | 侧栏数据来自整棵树、当前顶栏分组，还是不出；`drawer`（浮层抽屉，盖在内容区上）还是 `inline`（常驻，挤占内容区宽度） |
 | `hideSidebarWhenEmpty` | 侧栏没内容时整块消失，不占宽度 |
-| `headerLead` | 顶栏左端是 Logo 还是面包屑 |
+| `headerLead` | 顶栏左端的结构（品牌位 / 预留面包屑位），**不决定面包屑显隐** |
+| `breadcrumbVisible` | 是否允许面包屑；只有 `vertical` 为 `true`，其余六种形态连插槽都不挂 |
+| `sidebarLogoVisible` / `sidebarMenuOnly` | 侧边栏区域是否画 Logo、是否只保留导航菜单（混合双列为 `false` / `true`） |
 
 ::: tip
 
@@ -73,6 +75,8 @@ full-content · horizontal · mixed-two-column · mixed-vertical · side-nav · 
 ## 面包屑
 
 面包屑从菜单树派生（`@antdv/layouts` 的 `breadcrumb.ts`），所以图标与层级天然和菜单一致：一级菜单没子级时不硬凑一层，"个人中心"这类被标 `hidden` 的节点不进面包屑。首次进入页面就要求立刻有面包屑 —— 曾经的 bug 是要点一次菜单才出来，因为派生是懒算的。
+
+**显隐规则**：只有 `vertical`（垂直侧边导航）在顶栏保留面包屑；其余六种形态由 `LAYOUT_BLUEPRINTS.breadcrumbVisible` 全局禁用，`BasicLayout` 不再创建面包屑数据源、不挂 `#breadcrumb` 插槽内容，`LayoutShell` 也不渲染落脚点，DOM / 响应式状态 / 路由订阅三处都不残留。混合双列（`mixed-two-column`）另外用 `sidebarLogoVisible=false` + `sidebarMenuOnly=true` 撤掉图标栏 Logo、侧栏品牌位、底部折叠条与宽度拖拽条，侧边栏区域只保留导航菜单；品牌位统一由顶栏承担。
 
 ## 滚动条
 

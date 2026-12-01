@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ALL_MENU_DEPTH,
+  allowsBreadcrumb,
   getBlueprint,
   isLayoutMode,
   LAYOUT_BLUEPRINTS,
@@ -104,6 +105,27 @@ describe('布局蓝图', () => {
     for (const mode of ALL_MODES) {
       const tracksLeaf = getBlueprint(mode).headerNavDepth === ALL_MENU_DEPTH;
       expect(tracksLeaf).toBe(mode === 'horizontal');
+    }
+  });
+
+  /** 面包屑收口：垂直侧边导航专属，其余六种形态连蓝图开关都是 false */
+  it('只有垂直侧边导航允许面包屑', () => {
+    for (const mode of ALL_MODES) {
+      expect(LAYOUT_BLUEPRINTS[mode].breadcrumbVisible).toBe(
+        mode === 'vertical',
+      );
+      expect(allowsBreadcrumb(mode)).toBe(mode === 'vertical');
+    }
+  });
+
+  /** 混合双列：侧边栏区域无品牌位、只留导航菜单 */
+  it('混合双列关闭侧边栏 Logo 并开启 menuOnly', () => {
+    const blueprint = LAYOUT_BLUEPRINTS['mixed-two-column'];
+    expect(blueprint.sidebarLogoVisible).toBe(false);
+    expect(blueprint.sidebarMenuOnly).toBe(true);
+    expect(blueprint.breadcrumbVisible).toBe(false);
+    for (const mode of ALL_MODES.filter((item) => item !== 'mixed-two-column')) {
+      expect(LAYOUT_BLUEPRINTS[mode].sidebarMenuOnly).toBe(false);
     }
   });
 

@@ -10,18 +10,19 @@ Every props / events / slots / instance-method line below is copied from the rea
 
 :::
 
-## How to import: the root entry plus one charts subpath
+## How to import: root entry plus heavy-dependency subpaths
 
-`packages/core/ui-kit/common-ui/package.json` declares exactly three `exports` keys: `.` (→ `./src/index.ts`), `./charts` (→ `./src/components/charts/index.ts`) and `./package.json`. Apart from `./charts` **there are no subpath exports**, so `@antdv/common-ui/components/badge` fails at Node resolution with `ERR_PACKAGE_EXPORTS` — it is not "allowed but discouraged".
+`packages/core/ui-kit/common-ui/package.json` uses `.` (→ `./src/index.ts`) as the main entry and opens dedicated subpaths for **components with heavy dependencies**: `./charts`, `./file-preview`, `./avatar-uploader`, `./chunk-upload`, `./import-export`, plus the four business domains. Anything not listed (for example `@antdv/common-ui/components/badge`) fails at Node resolution with `ERR_PACKAGE_EXPORTS` — it is not "allowed but discouraged".
 
-`ECharts` is the one exception and it is **deliberately kept out of the root barrel**: the component does `import * as echarts from 'echarts'`, which pulls the chart library's full registry into the module graph, and putting it in the root entry would make every `from '@antdv/common-ui'` consumer pay for parsing it (same reasoning as `@antdv/hooks/echarts`; the comment is at `components/charts/index.ts:1-5`).
+`ECharts` and `FilePreview` are both **deliberately kept out of the root barrel**: the former pulls the full `echarts` registry into the module graph; the latter depends on `markdown-it` and `@vue-office`, and while the Office renderers are lazy `import()`s, their static CSS still lands in the graph. Putting either in the root entry would make every `from '@antdv/common-ui'` consumer pay for parsing it.
 
 ```ts
 // ✅ named imports, always from the package barrel
 import { Card, MicroAppContainer, Popconfirm, Tag } from '@antdv/common-ui';
 
-// ✅ the chart only exists on the subpath
+// ✅ heavy components live on their own subpaths
 import { ECharts } from '@antdv/common-ui/charts';
+import { FilePreview, FilePreviewDialog } from '@antdv/common-ui/file-preview';
 
 // ❌ this subpath does not exist
 import { Badge } from '@antdv/common-ui/components/badge';
@@ -634,6 +635,57 @@ Nobody consumes this component yet The embed page actually running in the app is
 
 `ECharts` is this package's only subpath export, with three props (`option` required, `height` defaulting to `'320px'`, `loading` defaulting to `false`), no events, and nothing exposed on the instance. The full behavioural breakdown lives in the chart section of [Charts and Cron](/en/components/chart-cron); what belongs here is why it gets its own entry: `import * as echarts from 'echarts'` drags the whole registry into the module graph, and that cost should not be charged to every `@antdv/common-ui` consumer.
 
+## File preview: `@antdv/common-ui/file-preview`
+
+`FilePreview` dispatches a `File` or remote URL by extension to native tags, lightweight parsers, or `@vue-office` renderers. `FilePreviewDialog` is the shadcn `Dialog` shell around it, adding the title, download button and close behaviour. Both come from the subpath:
+
+```ts
+import { FilePreview, FilePreviewDialog } from '@antdv/common-ui/file-preview';
+import type {
+  FilePreviewDialogEmits,
+  FilePreviewDialogProps,
+  FilePreviewExpose,
+  FilePreviewProps,
+  FilePreviewSource,
+} from '@antdv/common-ui/file-preview';
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { FilePreviewDialog } from '@antdv/common-ui/file-preview';
+
+const open = ref(false);
+const source = ref<File | null>(null);
+</script>
+
+<template>
+  <FilePreviewDialog
+    :open="open"
+    :source="source"
+    name="report.docx"
+    @update:open="open = $event"
+  />
+</template>
+```
+
+### API
+
+| component | prop | default | description |
+| --- | --- | --- | --- |
+| `FilePreview` | `source` | — | `File \| string`, local file or remote URL |
+| `FilePreview` | `name` | `''` | falls back to `File.name` / the URL tail |
+| `FilePreviewDialog` | `open` | — | visibility via `v-model:open` |
+| `FilePreviewDialog` | `source` | — | `File \| string \| null`; nothing renders when empty |
+| `FilePreviewDialog` | `name` | `''` | dialog title and download filename |
+
+### Events and exposed methods
+
+- `FilePreviewDialog`: `update:open`, emitted with `false` when the overlay, Esc, or the close button dismisses it.
+- `FilePreview`: exposes `getUrl()` so a host download button can reuse the same Object URL contract.
+
+Supported formats: images, audio/video, PDF (iframe), Markdown (markdown-it with raw HTML disabled), CSV (first row as header, 1000-row cap), docx / xlsx / pptx (lazy `@vue-office`), and legacy doc / ppt (readable text only). Unknown formats show a "download to view" hint instead of a blank panel.
+
 ## Toaster (toast container)
 
 `components/toast/Toaster.vue` (201 lines) is a themed shell over vue-sonner's `Toaster`: its props _are_ `ToasterProps` (re-exported from `index.ts`), passed through with `v-bind="props"`, and it only adds three things — the `--normal-*` variable group (`:43-48`), `toastOptions.classes` (`:58-63`, merged entry by entry with the host's), and six "named slot with default content" state badges (`:96-165`). The palette contract, the two-toaster split and how `message` / `notification` relate to it all live in the "Messages and notifications" section of [Modals & drawers](/en/components/modal-drawer); this entry only explains why the layer sits in this package.
@@ -670,7 +722,7 @@ Getting these wrong produces no error — only silent breakage. Each line was ve
 | `Checkbox` / `Switch` always use `:model-value` + `@update:model-value` (or plain `v-model`) | Those two primitives are **not in this barrel**; they come from `@antdv/shadcn-ui` (`packages/core/ui-kit/shadcn-ui/src/index.ts:15`, `:58`), and the wrappers simply `useForwardPropsEmits` onto reka-ui's `CheckboxRoot` / `SwitchRoot`, whose model name in reka v2 is `modelValue`. Writing `:checked` is ignored (the control stays at its initial value)and `@change` never fires. The correct in-repo example is `apps/web/src/views/account/settings/index.vue:286-291`. The confusion comes from antdv-next's `Switch`, which does use `:checked` — but nothing in the repo imports `Switch` from `antdv-next` any more (measured: `grep -rn Switch` crossed with `antdv-next` returns zero hits), and the `SettingDrawer/**` directory that used to owe this debt no longer exists; the settings drawer is `packages/layouts/src/widgets/setting-drawer/**` now and takes `Switch` from `@antdv/shadcn-ui` |
 | `<TabPane value="...">`, never `key` | The required prop in `TabPane.vue:13` is `value`; `key` is eaten by Vue and the pane registers as `undefined` (see the Tabs section) |
 | `Popconfirm` uses `danger`, not `ok-type="danger"` | `popconfirm/Popconfirm.vue:22` declares `danger?: boolean` (default `false` at `:33`); there is no `ok-type` prop in the file, so passing it neither errors nor works |
-| `Modal.confirm` → `confirm()`; `message` also comes from `@antdv/popup-ui` | `packages/core/ui-kit/popup-ui/src/index.ts` is four `export *` lines (`:1-4`: alert, drawer, message, modal) plus types, and all four entry points live in that package. On the app side **44 files** import `@antdv/popup-ui` (counting method: `grep -rl "@antdv/popup-ui" apps/web/src \| wc -l` = 44, of which 39 are `.vue`; the spread is views 35 / components 5 / utils 2 / plugins 1 / the root `App.vue` 1), plus 5 more inside `@antdv/layouts`' widgets (`notification`, `account-drawer`, `logout`, `setting-drawer/index.vue`, `setting-drawer/components/setting-footer.vue`). The typical line is `import { confirm, message } from '@antdv/popup-ui'` (e.g. `apps/web/src/views/account/center/index.vue:19`) |
+| `Modal.confirm` → `confirm()`; `message` also comes from `@antdv/popup-ui` | `packages/core/ui-kit/popup-ui/src/index.ts` is four `export *` lines (`:1-4`: alert, drawer, message, modal) plus types, and all four entry points live in that package. On the app side **44 files** import `@antdv/popup-ui` (counting method: `grep -rl "@antdv/popup-ui" apps/web/src \| wc -l` = 44, of which 39 are `.vue`; the spread is views 35 / components 5 / utils 2 / plugins 1 / the root `App.vue` 1), plus 4 more inside `@antdv/layouts`' widgets (`notification`, `logout`, `setting-drawer/index.vue`, `setting-drawer/components/setting-footer.vue`; the account centre is now a standalone routed page, not a drawer). The typical line is `import { confirm, message } from '@antdv/popup-ui'` (e.g. `apps/web/src/views/account/center/index.vue:19`) |
 | Tailwind only understands **literal class strings** | Status→colour always goes through a lookup table (`STATUS_DOT` in `Badge.vue:37-44`, `CIRCLE` in `Steps.vue:37-43`, `PRESET` in `Tag.vue`); never `bg-${color}-500`, and do not expect the scanner to see dynamic strings |
 | Do not write `cn(...)` in templates, especially with a trailing comma | `<div :class="cn('a', 'b',)">` breaks template expression parsing. Keep `cn()` calls in `<script setup>` as `computed` values or constants and reference the variable — every demo page follows this shape |
 | BEM hook classes (`border-beam`, `listy`) live on the static `class`, not inside `cn()` | `twMerge` resolves conflicts per utility family: it reads `border-beam` as the `border-{color}` group and `listy` as the `list-{type}` group. A caller passing `border-border` or `list-none` deletes the hook class outright, and the ring / row styling vanishes. Hook class locations: `BorderBeam.vue:49` (the comment is at `:53-57`), `Listy.vue:314` (the comment is at `:323-326`); regression tests `common-ui/__tests__/border-beam.test.ts:77-79`, `common-ui/__tests__/listy.test.ts:133-136` |
@@ -678,7 +730,7 @@ Getting these wrong produces no error — only silent breakage. Each line was ve
 
 ## Relationship to antdv-next
 
-This package **does not import antdv-next**. Its workspace `dependencies` are only `@antdv/icons`, `@antdv/popup-ui`, `@antdv/request`, `@antdv/shadcn-ui`, `@antdv/shared`; the external ones are `@vueuse/core`, `cronstrue`, `es-toolkit`, `marked`, `vue`, `vue-sonner`, `@iconify/vue`, `@lucide/vue`, the tiptap set, and `echarts` — which exists solely for the `./charts` subpath (`packages/core/ui-kit/common-ui/package.json`). `@antdv/request` and `@antdv/popup-ui` appear only on the MarkdownEditor upload/error path (`markdown-editor/utils.ts:1-2`, `MarkdownEditor.vue:20`), and what they bring in is `request` and `message` — not a store, not the router. Any host project that installs those workspace packages can use it — see [External Modules](/en/guide/essentials/external).
+This package **does not import antdv-next**. Its workspace `dependencies` are only `@antdv/icons`, `@antdv/popup-ui`, `@antdv/request`, `@antdv/shadcn-ui`, `@antdv/shared`; the external ones are `@vueuse/core`, `cronstrue`, `es-toolkit`, `marked`, `vue`, `vue-sonner`, `@iconify/vue`, `@lucide/vue`, the tiptap set, plus `echarts` solely for `./charts` and `markdown-it` / `@vue-office/*` solely for `./file-preview` (`packages/core/ui-kit/common-ui/package.json`). `@antdv/request` and `@antdv/popup-ui` appear only on the MarkdownEditor upload/error path (`markdown-editor/utils.ts:1-2`, `MarkdownEditor.vue:20`), and what they bring in is `request` and `message` — not a store, not the router. Any host project that installs those workspace packages can use it — see [External Modules](/en/guide/essentials/external).
 
 No page under `apps/web` imports antdv-next any more. Counting method: run the _import shape_ pattern (`from 'antdv-next'` / `import('antdv-next')` / `@antdv-next/*`) over `*.ts` / `*.mts` / `*.tsx` / `*.vue` / `*.js` in `apps` + `packages` + `internal` — 3 hits, **all of them strings inside `__tests__` directories**: the positive/negative samples fed to the guard itself (`apps/web/src/views/__tests__/gallery-api-usage.spec.ts:156`, `:159`) and one comment (`packages/core/hooks/__tests__/boundary.test.ts:14`). Exclude the test directories and the count is **zero**. All four application-side footholds came apart one by one: `plugins/vendor-antd-components.ts`, which manually registered the 36 `a-*` names for `@form-create/antd-designer`, was deleted together with the form designer; the whole `settings/theme/` directory is gone and `apps/web/src/settings/index.ts` keeps only the "preferences → DOM" leg, its own comment (`:9-14`) stating that nothing is translated into any UI library's `ThemeConfig` any more — component colours go through the shadcn canonical token names and there is a single theme chain; `App.vue:3-7` now takes `ConfigProvider` and `Toaster` from `@antdv/common-ui`; and the fullscreen glyph in `views/screen/components/ScreenHeader.vue:4-5` is an `@iconify/vue` `Icon`. The build layer is clean too: `createOptimizeDeps()` allowlists `['@vueuse/core', 'es-toolkit']` (`internal/vite-config/src/config/application.ts:59-66`), and `internal/vite-config/src/optimize.ts` contains neither `antdv-next` nor a `vendor-ui` bucket.
 
@@ -686,6 +738,8 @@ The remaining literal hits fall into three groups, none of which is a dependency
 
 ## Related pages
 
+- [Form-enhanced components](/en/components/form-enhanced) — ten reka-ui-based composites: Tree / TreeSelect / Cascader / ColorPicker / RangePicker / DatePicker / Carousel / TimePicker / Affix / Transfer
+- [Menus and sidebars](/en/components/menu-sidebar) — the official Sidebar and NavigationMenu families from `@antdv/menu-ui`
 - [Component examples](/en/components/) — demo routes and how to open them
 - [Design tokens and global styles](/en/guide/essentials/design) — the `--*` variables these components use, and the `@source` registration rules
 - [Data & Display](/en/components/display) — the `Description` / `CountTo` demo pages and their traps

@@ -16,7 +16,8 @@ const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
-  <AccordionHeader class="flex">
+  <!-- as-child 时连 AccordionHeader 一起透传，避免给调用方的行节点套一层 h3 -->
+  <AccordionHeader :as-child="props.asChild" class="flex">
     <AccordionTrigger
       data-slot="accordion-trigger"
       v-bind="delegatedProps"
@@ -28,11 +29,11 @@ const delegatedProps = reactiveOmit(props, 'class');
       "
     >
       <slot></slot>
-      <slot name="icon">
-        <ChevronDown
-          class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200"
-        />
-      </slot>
+      <slot v-if="$slots.icon" name="icon"></slot>
+      <ChevronDown
+        v-else
+        class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200"
+      />
     </AccordionTrigger>
   </AccordionHeader>
 </template>

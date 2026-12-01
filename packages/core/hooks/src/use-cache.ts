@@ -6,11 +6,12 @@ import type {
 
 import { customRef, onScopeDispose, ref, watch } from 'vue';
 
-import { buildStorageKey, cache } from '@antdv/shared/cache';
+import {
+  buildStorageKey,
+  cache,
+  DEFAULT_EXPIRE,
+} from '@antdv/shared/cache';
 import { isNil } from 'es-toolkit';
-
-/** 默认过期时间（秒），0 表示永不过期 */
-const DEFAULT_EXPIRE = 0;
 
 /**
  * 响应式缓存组合式函数
@@ -149,6 +150,8 @@ export function useCache<T = unknown>(
     },
 
     hasItem: (target: string) => instance.hasItem(target),
+
+    prune: () => instance.prune(),
 
     clear: () => {
       instance.clear();

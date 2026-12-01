@@ -58,6 +58,24 @@ describe('basicDrawer', () => {
     expect(drawerContent()).toBeNull();
   });
 
+  /**
+   * 受控抽屉的硬边界：reka 自己发出的 `update:open(true)` 只能算"请求"，
+   * 不能越过父组件把面板顶开。force-mount 的隐藏抽屉被焦点/手势误触时，
+   * 正是这条路径让个人中心在切分析面板时意外弹出。
+   */
+  it('受控模式下 reka 请求打开不会绕过父组件自开', async () => {
+    wrapper = mountDrawer({ open: false });
+    await getRegisteredInstance(wrapper);
+    expect(drawerContent()).toBeNull();
+
+    const root = wrapper.findComponent({ name: 'DrawerRoot' });
+    expect(root.exists()).toBe(true);
+    root.vm.$emit('update:open', true, { cancel() {} });
+    await flushPromises();
+
+    expect(drawerContent()).toBeNull();
+  });
+
   it('未绑 open/visible 时，父组件改其他 props 不会把抽屉顶关', async () => {
     wrapper = mountDrawer();
     const instance = await getRegisteredInstance(wrapper);

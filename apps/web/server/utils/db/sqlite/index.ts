@@ -7,6 +7,7 @@
  * 单例放在 runtime.ts，避免与 collection.ts 形成循环依赖。
  */
 
+export { readAppData, readAppDataOr } from './app-data';
 export { defineCollection, nextBizId } from './collection';
 export {
   closeDb,

@@ -8,9 +8,9 @@ import { validate } from '../../../contracts/validation';
 import dayjs from 'dayjs';
 
 import {
-  DEPT_LIST,
+  getDeptOptions,
   nextUserId,
-  ROLE_OPTIONS,
+  getRoleOptions,
   USER_DB,
 } from '../../../utils/db/user';
 import { success } from '../../../utils/response';
@@ -35,8 +35,8 @@ export default defineRoute({
     requirePermission(context, PermissionCode.USER_ADD);
     const data = validate(userSaveRequestSchema, context.data, 'body');
 
-    const dept = DEPT_LIST.find((d) => d.id === data.deptId);
-    const role = ROLE_OPTIONS.find((r) => r.value === data.roleId);
+    const dept = getDeptOptions().find((d) => d.id === data.deptId);
+    const role = getRoleOptions().find((r) => r.value === data.roleId);
     const id = nextUserId();
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
 

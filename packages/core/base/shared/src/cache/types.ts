@@ -11,6 +11,8 @@ export interface CacheOptions {
   prefix?: string;
   /** 是否启用加密（仅生产环境生效），默认 true */
   encrypt?: boolean;
+  /** 默认过期时间（秒），0 表示永不过期；默认 7 小时 */
+  expire?: number;
 }
 
 /** 缓存存储项 */
@@ -23,6 +25,14 @@ export interface CacheItem<T = unknown> {
   createTime: number;
   /** @deprecated 兼容旧字段，等同于 createTime */
   time?: number;
+  /**
+   * 显式"永不过期"标记。
+   *
+   * 老版本没有这个字段，`expire: 0` 既可能是显式不过期、也可能是还没引入 TTL
+   * 时写下的旧条目。新写入的永不过期条目会带上它，读取时据此区分：
+   * 没有标记的旧条目按 `createTime` + 默认 TTL 兜底，避免多日后仍被读出。
+   */
+  noExpire?: boolean;
 }
 
 /** 底层存储适配器 */
@@ -44,6 +54,8 @@ export interface CacheInstance<T = unknown> {
   removeItem: (key: string) => void;
   /** 键是否存在且未过期 */
   hasItem: (key: string) => boolean;
+  /** 清理当前前缀下所有已过期条目，返回清理数量 */
+  prune: () => number;
   /** 清空当前前缀下的所有键 */
   clear: () => void;
   /** 列出当前前缀下的所有键 */

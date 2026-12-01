@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import FilePreview from '../FilePreview.vue';
+import FilePreview from '../src/components/file-preview/FilePreview.vue';
 
 function file(name: string, content: string, type = 'text/plain'): File {
   return new File([content], name, { type });

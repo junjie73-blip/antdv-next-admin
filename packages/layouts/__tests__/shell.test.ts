@@ -122,6 +122,7 @@ function expectRegions(
   expected: Record<string, unknown>,
 ) {
   const actual: Record<string, unknown> = {
+    breadcrumbVisible: regions.breadcrumbVisible.value,
     chromeless: regions.chromeless.value,
     footerVisible: regions.footerVisible.value,
     headerLead: regions.headerLead.value,
@@ -132,6 +133,8 @@ function expectRegions(
     railActiveKey: regions.railActiveKey.value,
     railMenus: regions.railMenus.value.map((menu) => menu.title),
     sidebarMenus: regions.sidebarMenus.value.map((menu) => menu.title),
+    sidebarMenuOnly: regions.sidebarMenuOnly.value,
+    sidebarLogoVisible: regions.sidebarLogoVisible.value,
     sidebarPresentation: regions.sidebarPresentation.value,
     sidebarVisible: regions.sidebarVisible.value,
     tabsVisible: regions.tabsVisible.value,
@@ -148,6 +151,7 @@ const REGION_MATRIX: Array<{
   {
     mode: 'vertical',
     expected: {
+      breadcrumbVisible: true,
       headerLead: 'breadcrumb',
       headerNavVisible: false,
       headerVisible: true,
@@ -164,6 +168,7 @@ const REGION_MATRIX: Array<{
     // 双列：左列一级图标，右列其子树
     mode: 'two-column',
     expected: {
+      breadcrumbVisible: false,
       headerLead: 'breadcrumb',
       headerNavVisible: false,
       navRailVisible: true,
@@ -212,11 +217,14 @@ const REGION_MATRIX: Array<{
     // 混合双列：顶栏一级 + 图标栏二级 + 侧栏三级
     mode: 'mixed-two-column',
     expected: {
+      breadcrumbVisible: false,
       headerLead: 'logo',
       headerNavVisible: true,
       navRailVisible: true,
       railActiveKey: 'user',
       railMenus: ['用户管理', '操作日志'],
+      sidebarLogoVisible: false,
+      sidebarMenuOnly: true,
       sidebarMenus: ['用户列表', '岗位管理'],
       sidebarVisible: true,
     },

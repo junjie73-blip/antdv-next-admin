@@ -6,7 +6,7 @@ import {
   FILE_DB,
   formatFileSize,
   nextFileId,
-  UPLOADERS,
+  getDefaultUploader,
 } from '../../../utils/db/file';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
@@ -14,7 +14,7 @@ import { defineRoute } from '../../../runtime';
 export default defineRoute({
   handler({ data }) {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const uploader = UPLOADERS[0]!;
+    const uploader = getDefaultUploader();
 
     const newFile: FileRecord = {
       id: nextFileId(),

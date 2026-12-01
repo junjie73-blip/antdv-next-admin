@@ -1,4 +1,4 @@
-import { CONFIG_PANELS, CONFIG_VALUES } from '../../../utils/db/monitor';
+import { CONFIG_VALUES, getConfigPanels } from '../../../utils/db/monitor';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -6,7 +6,7 @@ import { defineRoute } from '../../../runtime';
 export default defineRoute({
   handler() {
     return success(
-      { panels: CONFIG_PANELS, values: CONFIG_VALUES },
+      { panels: getConfigPanels(), values: CONFIG_VALUES },
       '获取系统配置成功',
     );
   },

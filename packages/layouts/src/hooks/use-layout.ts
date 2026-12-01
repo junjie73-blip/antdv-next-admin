@@ -97,12 +97,17 @@ export function useLayout() {
 
 /* ============================================================
  * useBreadcrumb —— 面包屑
- * ============================================================ */
-export function useBreadcrumb() {
+ * ============================================================
+ * `enabled` 是装配层传进来的蓝图开关（只有垂直侧边导航为 true）。
+ * 关掉时 `live.value` 永远不会被读取，基于 route / menus 的 computed 全部停在
+ * "未订阅"状态，也就不会再有面包屑相关的响应式状态与路由监听；
+ * 组件侧的 `#breadcrumb` 插槽同样不渲染，DOM 里不留任何面包屑节点。
+ */
+export function useBreadcrumb(options: { enabled?: () => boolean } = {}) {
   const route = useRoute();
   const source = useMenuTree();
 
-  const breadcrumbs = createBreadcrumbSource({
+  const live = createBreadcrumbSource({
     menus: () => source.menus.value,
     route: () => ({
       // vue-router 的路由记录字段远多于面包屑需要的，这里显式取用得到的一部分，
@@ -118,6 +123,10 @@ export function useBreadcrumb() {
       path: route.path,
     }),
   });
+
+  const breadcrumbs = computed(() =>
+    options.enabled?.() === false ? [] : live.value,
+  );
 
   return { breadcrumbs };
 }

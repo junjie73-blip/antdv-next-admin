@@ -2,7 +2,7 @@ import type { FileRecord } from '../../../utils/db/file';
 
 import dayjs from 'dayjs';
 
-import { FILE_DB, nextFileId, UPLOADERS } from '../../../utils/db/file';
+import { FILE_DB, getDefaultUploader, nextFileId } from '../../../utils/db/file';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -11,7 +11,7 @@ export default defineRoute({
     // legacy 从查询串取 parentId（而非请求体），保持同名参数来源不变
     const parentId = query.parentId ? Number(query.parentId) : null;
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const uploader = UPLOADERS[0]!;
+    const uploader = getDefaultUploader();
 
     const newFolder: FileRecord = {
       id: nextFileId(),

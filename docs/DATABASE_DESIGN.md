@@ -49,8 +49,8 @@ sequenceDiagram
     alt 版本缺失或不一致（结构可能变化）
         DI->>DB: PRAGMA foreign_keys=OFF
         DI->>DB: DROP 全部实体表/关联表（旧骨架 → 新强类型列）
-        DI->>DB: exec(SCHEMA_SQL)：41 张表 + 强类型列 + 索引 + 外键声明
-        DI->>DB: exec(SEED_SQL)：BEGIN → 852 行 INSERT → 写 seed_version → COMMIT
+        DI->>DB: exec(SCHEMA_SQL)：51 张表 + 强类型列 + 索引 + 外键声明
+        DI->>DB: exec(SEED_SQL)：BEGIN → 914 行 INSERT → 写 seed_version → COMMIT
         DB-->>DI: 新结构与内置数据就绪
     else 版本一致
         DI->>DB: exec(SCHEMA_SQL) 补建缺失索引（CREATE IF NOT EXISTS）
@@ -188,7 +188,7 @@ FOREIGN KEY ("role_id") REFERENCES tb_role(biz_id) ON DELETE NO ACTION
 
 **为什么运行时 `PRAGMA foreign_keys = OFF`？** 与 Prisma 默认强制外键不同，这里选择"DDL 声明关系、应用层维护完整性"，理由：
 1. **软删除语义**：外键无法表达"逻辑上已解除但物理保留"，独立关联表 + `deleted` 列天然支持；
-2. **批量重放**：`SEED_SQL` 按表分组回灌 852 行，关闭强制可避免父表/子表插入顺序耦合；
+2. **批量重放**：`SEED_SQL` 按表分组回灌 914 行，关闭强制可避免父表/子表插入顺序耦合；
 3. **仓储一致性**：所有读写统一经 `DataStore.link/unlink/links` 与 `linkDef()`，关系完整性在应用层校验，与 `data` JSON 的写入处于同一事务边界。
 
 > 这 4 张关联表已灌入真实关系数据：**用户-部门 50 条、用户-角色 36 条、角色-菜单 25 条**（用户-岗位当前源数据为空）。关系从旧 `data` JSON 中的 `deptId` / `roles` / `menuIds` / `userIds` 派生，历史数据无丢失。
@@ -217,10 +217,11 @@ FOREIGN KEY ("role_id") REFERENCES tb_role(biz_id) ON DELETE NO ACTION
 
 ## 4. 数据迁移与历史数据无丢失
 
-- **迁移路径**：旧库是"统一骨架 + data JSON"结构。`.tmp-migrate-seed.mjs` 读取完整库，把每个 `data` JSON 按 `ENTITY_FIELDS` 展开为强类型列，同时保留原始 `data`，并从业务字段派生 4 张关联表的真实关系行，生成新 `seed-data.sql`（852 行）。
+- **迁移路径**：旧库是"统一骨架 + data JSON"结构。`.tmp-migrate-seed.mjs` 读取完整库，把每个 `data` JSON 按 `ENTITY_FIELDS` 展开为强类型列，同时保留原始 `data`，并从业务字段派生 4 张关联表的真实关系行，生成新 `seed-data.sql`（914 行）。
 - **去重说明**：旧库存在重复播种导致的重复 `biz_id`（如 `tb_user` 101 行但仅 51 个不同 `biz_id`）。新结构 `biz_id UNIQUE` + `INSERT OR REPLACE` 自动去重，最终落库 51 个用户、18 个部门。
 - **无丢失保证**：`SEED_VERSION` 变更走"DROP → 重建 → 事务内回灌 → 写版本号"，任何中途失败版本戳都不会写入，下次启动重做；版本一致时完全不触碰既有行。
 - **写操作持久化**：新增/编辑/删除经 `DataStore` 落到 SQLite，强类型列与 `data` JSON 在同一条 SQL 内原子更新；软删除不物理抹除。已在 dev/prod 双模式与旧库升级路径验证。
+- **配置 / 元数据统一入库**：报表数据集、图表组件、监控快照、配置面板与默认值、详情分组、字段标签、内置权限码共 8 组数据统一存于 `tb_app_data`（`biz_id` = key，`data` = JSON），由 `server/db/app-data.json` 作为真源、`server/patch-seed-app-data.mjs` 生成 seed INSERT。`utils/db/**` 不再内嵌任何记录型数据字面量，全部经 `readAppData<T>(key)` 读取；部门 / 角色 / 上传人 / 内置权限码等选项从对应实体表派生。
 
 ---
 

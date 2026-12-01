@@ -15,11 +15,13 @@ full-content · horizontal · mixed-two-column · mixed-vertical · side-nav · 
 | Field | Meaning |
 | --- | --- |
 | `chromeless` | Whether the shell is rendered at all (top bar / sidebar / tab pages) |
-| `headerNavVisible` / `headerNavDepth` | Whether the top bar carries navigation or the breadcrumb, and how many levels the navigation expands to |
+| `headerNavVisible` / `headerNavDepth` | Whether the top bar carries navigation, and how many levels it expands to |
 | `navRailVisible` / `railDepth` | Whether the icon bar is rendered, and which level it carries |
 | `sidebarSource` / `sidebarPresentation` | Whether the sidebar's data comes from the whole tree, from the current top bar group, or not at all; `drawer` (overlay on top of the content area) or `inline` (permanent, taking width from the content area) |
 | `hideSidebarWhenEmpty` | When the sidebar has no content the whole block disappears and takes up no width |
-| `headerLead` | Whether the left end of the top bar is the logo or the breadcrumb |
+| `headerLead` | Structure of the left end of the top bar (brand slot / reserved breadcrumb slot); it does **not** control breadcrumb visibility |
+| `breadcrumbVisible` | Whether the breadcrumb is allowed; only `vertical` is `true`, all other six modes do not even mount the slot |
+| `sidebarLogoVisible` / `sidebarMenuOnly` | Whether the sidebar area renders a logo and whether it keeps only the navigation menu (`false` / `true` for mixed two-column) |
 
 ::: tip
 
@@ -73,6 +75,8 @@ One trap to avoid when sweeping The shell's own multi-tab bar renders as `a[href
 ## Breadcrumb
 
 The breadcrumb is derived from the menu tree (`breadcrumb.ts` in `@antdv/layouts`), so its icons and levels match the menu by construction: a first-level menu with no children doesn't get a level invented for it, and nodes marked `hidden`, such as "Personal Center", stay out of the breadcrumb. Entering a page for the first time must produce the breadcrumb immediately — the bug used to be that you had to click a menu entry once before it appeared, because the derivation was computed lazily.
+
+**Visibility rule**: only `vertical` keeps the breadcrumb in the top bar. The other six modes are disabled globally by `LAYOUT_BLUEPRINTS.breadcrumbVisible`: `BasicLayout` does not create the breadcrumb source or slot content, and `LayoutShell` does not render either anchor, so no DOM, reactive state, or route subscription is left behind. `mixed-two-column` additionally uses `sidebarLogoVisible=false` + `sidebarMenuOnly=true` to remove the rail logo, sidebar brand row, bottom collapse bar and width drag handle — the sidebar area keeps only the navigation menu, with branding owned by the top bar.
 
 ## Scrollbar
 

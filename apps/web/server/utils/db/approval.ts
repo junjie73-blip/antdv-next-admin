@@ -13,6 +13,24 @@
 
 import dayjs from 'dayjs';
 
+import {
+  APPROVAL_ACCOUNT_PERSONS,
+  APPROVAL_GROUP_STATUS_LABELS,
+  APPROVAL_INSTANCE_STATUS_LABELS,
+  APPROVAL_STATUS_LABELS,
+  APPROVAL_TYPES,
+  TODAY,
+} from '../../constants/business';
+
+export {
+  APPROVAL_ACCOUNT_PERSONS,
+  APPROVAL_GROUP_STATUS_LABELS,
+  APPROVAL_INSTANCE_STATUS_LABELS,
+  APPROVAL_STATUS_LABELS,
+  APPROVAL_TYPES,
+  TODAY,
+};
+
 import { defineCollection, nextBizId } from './sqlite';
 
 /* -------------------------------------------------------------------------- */
@@ -113,47 +131,6 @@ export interface ApprovalInstanceRecord {
   status: ApprovalInstanceStatus;
   updatedAt: string;
 }
-
-export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
-  approved: '已通过',
-  pending: '待审批',
-  rejected: '已驳回',
-  withdrawn: '已撤回',
-};
-
-export const APPROVAL_GROUP_STATUS_LABELS: Record<ApprovalGroupStatus, string> =
-  {
-    disabled: '停用',
-    enabled: '启用',
-  };
-
-export const APPROVAL_INSTANCE_STATUS_LABELS: Record<
-  ApprovalInstanceStatus,
-  string
-> = {
-  done: '已完结',
-  error: '异常',
-  running: '处理中',
-};
-
-export const APPROVAL_TYPES = ['费用报销', '请假', '采购', '权限申请'] as const;
-
-/** 演示 固定业务日：种子与「今日完结」统计都以此为基准，保证零随机、可复现 */
-export const TODAY = '2026-11-13';
-
-/**
- * 「我的」视角把账号映射成固定人员，与 project.ts 的 MINE_OWNER_MAP 同思路：
- * 两个账号看到的「我发起的 / 待我审批」集合不同，可用于验证两条过滤分支。
- */
-export const APPROVAL_ACCOUNT_PERSONS: Record<
-  string,
-  { applicant: string; approver: string }
-> = {
-  admin: { applicant: '王一', approver: '周珂' },
-  // custom 演示「部门负责人周珂」：能审批下属王一/林晓的单据，但越级审批会被挡住
-  custom: { applicant: '林晓', approver: '周珂' },
-  staff: { applicant: '李珊', approver: '李珊' },
-};
 
 export function accountPersons(username: string): {
   applicant: string;

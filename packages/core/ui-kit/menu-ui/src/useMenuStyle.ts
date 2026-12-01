@@ -40,7 +40,7 @@ export interface MenuStyleApi {
  * 一条都不需要了，但**视觉口径必须逐条对上**，否则用户看到的侧栏就"变了"：
  * - 行高 40px、圆角 lg、上下 2px 间隙（`my-0.5`）
  * - 选中：主色 8% 淡底 + 主色文字 + 左侧 3px 圆角竖条（带一点主色辉光）
- * - hover：浅色叠主色 5%，深色叠白色 6%
+ * - hover：统一走 `sidebar-accent` 中性强调色，不用主色给普通行染色（主色只留给选中/祖先路径）
  * - 深色侧栏 / 极客主题下选中底色加深到 18%
  *
  * 颜色一律走语义 token（`bg-primary/8`、`bg-popover`），不写 `var(--ant-*)`：
@@ -73,8 +73,9 @@ export function useMenuStyle(
   };
 
   const hoverClass = () => {
-    if (isDarkTheme() || isGeek()) return 'hover:bg-white/6';
-    return 'hover:bg-primary/5';
+    // shadcn SidebarMenuButton / SidebarGroupLabel 都用这一对 token；
+    // 普通 hover 不再叠主色，避免看起来像"半选中"。
+    return 'hover:bg-sidebar-accent';
   };
 
   /**

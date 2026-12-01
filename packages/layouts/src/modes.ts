@@ -39,6 +39,13 @@ export type SidebarPresentation =
 export type HeaderLead = 'breadcrumb' | 'logo';
 
 export interface LayoutBlueprint {
+  /**
+   * 是否允许渲染面包屑。
+   *
+   * 全站只有「垂直」（垂直侧边导航）在顶栏保留面包屑；其它六种形态一律禁用，
+   * 装配层连 `#breadcrumb` 插槽内容都不创建，避免残留 DOM / 路由订阅 / 计算状态。
+   */
+  breadcrumbVisible: boolean;
   /** 内容全屏：隐藏所有导航外壳，只留内容区 */
   chromeless: boolean;
   /** 顶栏横向导航取到第几层：1 = 仅一级；Infinity = 整棵树（叶子也参与高亮） */
@@ -53,6 +60,10 @@ export interface LayoutBlueprint {
   /** 图标栏取哪一层：1 = 所有一级菜单；2 = 当前一级菜单的孩子 */
   railDepth: 1 | 2;
   sidebarPresentation: SidebarPresentation;
+  /** 侧边栏区域是否只保留导航菜单：关掉品牌位、折叠按钮与拖拽条 */
+  sidebarMenuOnly: boolean;
+  /** 侧边栏区域（图标栏 + 主栏）是否渲染 Logo */
+  sidebarLogoVisible: boolean;
   sidebarSource: SidebarSource;
 }
 
@@ -62,6 +73,7 @@ export const ALL_MENU_DEPTH = Number.POSITIVE_INFINITY;
 export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
   /* 内容全屏：外壳全部隐去，只留一个退出入口 */
   'full-content': {
+    breadcrumbVisible: false,
     chromeless: true,
     headerNavDepth: 0,
     headerNavVisible: false,
@@ -70,10 +82,13 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: false,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: false,
     sidebarSource: 'none',
   },
   /* 水平：一级到叶子全在顶栏，没有侧边栏 */
   horizontal: {
+    breadcrumbVisible: false,
     chromeless: false,
     headerNavDepth: ALL_MENU_DEPTH,
     headerNavVisible: true,
@@ -82,10 +97,13 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: false,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: true,
     sidebarSource: 'none',
   },
   /* 混合双列：顶栏管一级，图标栏管二级，侧边栏管三级及以下 */
   'mixed-two-column': {
+    breadcrumbVisible: false,
     chromeless: false,
     headerNavDepth: 1,
     headerNavVisible: true,
@@ -95,10 +113,14 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: true,
     railDepth: 2,
     sidebarPresentation: 'inline',
+    // 侧边栏只留导航菜单：图标栏 Logo、品牌位、面包屑、折叠条、拖拽条全部撤掉
+    sidebarMenuOnly: true,
+    sidebarLogoVisible: false,
     sidebarSource: 'active-rail',
   },
   /* 混合垂直：顶栏管一级，侧边栏管二级及以下（老的 `mixed`） */
   'mixed-vertical': {
+    breadcrumbVisible: false,
     chromeless: false,
     headerNavDepth: 1,
     headerNavVisible: true,
@@ -108,6 +130,8 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: false,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: true,
     sidebarSource: 'active-top',
   },
   /*
@@ -120,6 +144,7 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
    * 侧边导航的顶栏横贯全宽，侧栏从顶栏下一行开始。
    */
   'side-nav': {
+    breadcrumbVisible: false,
     chromeless: false,
     headerNavDepth: 0,
     headerNavVisible: false,
@@ -128,10 +153,13 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: false,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: true,
     sidebarSource: 'tree',
   },
-  /* 双列菜单：左列一级图标，右列其子树，顶栏放面包屑 */
+  /* 双列菜单：左列一级图标，右列其子树，顶栏只放工具区 */
   'two-column': {
+    breadcrumbVisible: false,
     chromeless: false,
     headerNavDepth: 0,
     headerNavVisible: false,
@@ -140,10 +168,13 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: true,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: true,
     sidebarSource: 'active-top',
   },
-  /* 垂直：一棵完整的树常驻在左侧 */
+  /* 垂直：一棵完整的树常驻在左侧，也是唯一保留顶栏面包屑的形态 */
   vertical: {
+    breadcrumbVisible: true,
     chromeless: false,
     headerNavDepth: 0,
     headerNavVisible: false,
@@ -152,6 +183,8 @@ export const LAYOUT_BLUEPRINTS: Record<LayoutMode, LayoutBlueprint> = {
     navRailVisible: false,
     railDepth: 1,
     sidebarPresentation: 'inline',
+    sidebarMenuOnly: false,
+    sidebarLogoVisible: true,
     sidebarSource: 'tree',
   },
 };
@@ -197,12 +230,12 @@ export interface LayoutModeOption {
  */
 export const LAYOUT_MODE_OPTIONS: LayoutModeOption[] = [
   {
-    description: '一棵完整菜单树常驻左侧，顶栏放面包屑',
+    description: '一棵完整菜单树常驻左侧，顶栏保留面包屑',
     label: '垂直',
     value: 'vertical',
   },
   {
-    description: '左列一级图标 + 右列其子树',
+    description: '左列一级图标 + 右列其子树，不显示面包屑',
     label: '双列菜单',
     value: 'two-column',
   },
@@ -222,7 +255,7 @@ export const LAYOUT_MODE_OPTIONS: LayoutModeOption[] = [
     value: 'mixed-vertical',
   },
   {
-    description: '顶栏管一级，图标栏管二级，侧边栏管三级',
+    description: '顶栏管一级，图标栏管二级，侧边栏只留三级菜单',
     label: '混合双列',
     value: 'mixed-two-column',
   },
@@ -246,4 +279,15 @@ export function showsSidebar(mode: LayoutMode): boolean {
 export function showsNavRail(mode: LayoutMode): boolean {
   const blueprint = LAYOUT_BLUEPRINTS[mode];
   return !blueprint.chromeless && blueprint.navRailVisible;
+}
+
+/**
+ * 全站唯一允许面包屑的形态：垂直侧边导航。
+ *
+ * 规则收口在这里，装配层不再各处写 `layout === 'vertical'`；
+ * 其余六种形态连 `#breadcrumb` 插槽都不挂，从根上避免残留 DOM 与路由订阅。
+ */
+export function allowsBreadcrumb(mode: LayoutMode): boolean {
+  const blueprint = LAYOUT_BLUEPRINTS[mode];
+  return !blueprint.chromeless && blueprint.breadcrumbVisible;
 }

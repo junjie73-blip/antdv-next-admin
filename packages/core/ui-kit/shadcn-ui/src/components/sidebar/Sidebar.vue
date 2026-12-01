@@ -7,6 +7,7 @@ import { Sheet, SheetContent } from '../sheet';
 import SheetDescription from '../sheet/SheetDescription.vue';
 import SheetHeader from '../sheet/SheetHeader.vue';
 import SheetTitle from '../sheet/SheetTitle.vue';
+import { createFallbackSidebarContext } from './fallback';
 import { SIDEBAR_WIDTH_MOBILE, useSidebar } from './utils';
 
 defineOptions({
@@ -19,7 +20,9 @@ const props = withDefaults(defineProps<SidebarProps>(), {
   collapsible: 'offcanvas',
 });
 
-const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+const { isMobile, state, openMobile, setOpenMobile } = useSidebar(
+  createFallbackSidebarContext(),
+);
 </script>
 
 <template>

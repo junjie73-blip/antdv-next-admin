@@ -5,6 +5,7 @@ import type { FormSchema } from './schema';
 import { computed, inject, unref, useId } from 'vue';
 
 import { useField } from '@tanstack/vue-form';
+import { Field, FieldError } from '@antdv/shadcn-ui';
 
 import { getComponent } from '../../config';
 import { runRule } from '../../rule-registry';
@@ -230,11 +231,12 @@ const displayValue = computed(() => {
 </script>
 
 <template>
-  <div
+  <Field
     v-if="getShowState.ifShow"
     v-show="getShowState.show"
+    :data-invalid="!!errorMessage"
     :data-field="schema.field"
-    class="form-item shrink-0 box-border"
+    class="form-item shrink-0 box-border gap-0"
     :style="rootStyle"
   >
     <!-- 标签与控件之间留横向间隙：只写 gap-y 时两者是贴在一起的，右侧对齐的标签会直接顶到输入框 -->
@@ -284,14 +286,13 @@ const displayValue = computed(() => {
           <span class="min-h-9 leading-9">{{ displayValue }}</span>
         </template>
 
-        <div
+        <FieldError
           v-if="errorMessage"
-          class="form-item-error text-sm leading-tight text-destructive"
+          class="form-item-error leading-tight"
           data-error
-        >
-          {{ errorMessage }}
-        </div>
+          :errors="[errorMessage]"
+        />
       </div>
     </div>
-  </div>
+  </Field>
 </template>

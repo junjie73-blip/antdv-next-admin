@@ -120,33 +120,21 @@ test.describe('交互巡检：导航精简、首屏出数、查询串、抽屉�
     ]);
   });
 
-  test('个人中心改由头像下拉进抽屉，两个页签都有内容', async ({ page }) => {
+  test('个人中心改由头像下拉进独立页面，两个页面都有内容', async ({ page }) => {
     await signIn(page);
     await go(page, '/dashboard/analysis');
 
     await page.getByTestId('header-user').click();
-    await page.getByRole('menuitem', { name: '个人中心' }).click();
+    await page.getByTestId('user-menu-profile').click();
+    await expect(page).toHaveURL(/#\/account\/center/);
+    await expect(page.getByText('个人中心').first()).toBeVisible();
+    expect(await page.locator('.basic-drawer[data-state="open"]').count()).toBe(0);
 
-    const drawer = page.locator('.basic-drawer[data-state="open"]');
-    await expect(drawer).toBeVisible();
-    await expect(drawer).toContainText('个人中心');
-
-    // 默认「个人主页」要有真内容，不能是个空壳
-    await expect(drawer.getByRole('tab', { name: '个人主页' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-
-    // 切到「账户设置」：表单要出来（form-ui 的字段盒子带 data-field）
-    await drawer.getByRole('tab', { name: '账户设置' }).click();
-    await expect(drawer.locator('[data-field], input').first()).toBeVisible();
-
-    // 切回来仍然可用（页签来回不是单向）
-    await drawer.getByRole('tab', { name: '个人主页' }).click();
-    await expect(drawer.getByRole('tab', { name: '个人主页' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    // 账户设置也是独立路由，表单要出来（form-ui 的字段盒子带 data-field）
+    await page.getByTestId('header-user').click();
+    await page.getByTestId('user-menu-settings').click();
+    await expect(page).toHaveURL(/#\/account\/settings/);
+    await expect(page.locator('[data-field], input').first()).toBeVisible();
   });
 
   /**

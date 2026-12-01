@@ -6,6 +6,7 @@ import 'vue-pdf-embed/dist/styles/annotationLayer.css';
 import 'vue-pdf-embed/dist/styles/textLayer.css';
 
 import { vLoading } from '@antdv/common-ui';
+import { cache } from '@antdv/shared/cache';
 import { setupVueQuery } from '@antdv/request/vue-query';
 import { useUserStore } from '@antdv/stores';
 import * as Sentry from '@sentry/vue';
@@ -44,6 +45,15 @@ import 'virtual:svg-icons-register';
  * 每个包各自成一个"不是 root"的惰性 CSS，工具类静默不生成。
  */
 import './styles/index.css';
+
+/**
+ * 启动即清理过期缓存。
+ *
+ * `getItem()` 只在读到某个键时顺手删它，用户隔几天回来直接落在首页，
+ * 那些没人再读的旧键会一直躺在 localStorage 里；这里在前缀注入完成后
+ * 做一次全量 prune，避免"已过期但仍在盘上"的残留。
+ */
+cache.prune();
 
 const app = createApp(App);
 const pinia = createPinia();

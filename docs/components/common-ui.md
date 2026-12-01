@@ -10,18 +10,19 @@
 
 :::
 
-## 怎么引用：根入口 + 一条 charts 子路径
+## 怎么引用：根入口 + 重依赖子路径
 
-`packages/core/ui-kit/common-ui/package.json` 的 `exports` 只有三条：`.`（→ `./src/index.ts`）、`./charts`（→ `./src/components/charts/index.ts`）和 `./package.json`。除 `./charts` 之外**没有别的子路径**，所以 `@antdv/common-ui/components/badge` 这种写法在 Node 解析阶段就会 `ERR_PACKAGE_EXPORTS` 报错，不是"能用但不推荐"。
+`packages/core/ui-kit/common-ui/package.json` 的 `exports` 以 `.`（→ `./src/index.ts`）为主，另外为**带重依赖的组件**单开子路径：`./charts`、`./file-preview`、`./avatar-uploader`、`./chunk-upload`、`./import-export` 以及四个业务域。未列出的深层路径（如 `@antdv/common-ui/components/badge`）在 Node 解析阶段就会 `ERR_PACKAGE_EXPORTS` 报错，不是"能用但不推荐"。
 
-`ECharts` 是唯一的例外，它**故意不进根 barrel**：组件里 `import * as echarts from 'echarts'` 会把整个图表库的全量注册表拖进模块图，塞进根入口等于让每个 `from '@antdv/common-ui'` 的消费者都付一份解析成本（口径同 `@antdv/hooks/echarts`，见 `components/charts/index.ts:1-5`）。
+`ECharts` 与 `FilePreview` 都**故意不进根 barrel**：前者 `import * as echarts from 'echarts'` 会拖进整张注册表；后者依赖 `markdown-it` 与 `@vue-office`，Office 渲染器虽是按需 `import()`，静态 CSS 仍会进模块图。塞进根入口等于让每个 `from '@antdv/common-ui'` 的消费者都付一份解析成本。
 
 ```ts
 // ✅ 具名导入，一律从包根 barrel
 import { Card, MicroAppContainer, Popconfirm, Tag } from '@antdv/common-ui';
 
-// ✅ 图表只有子路径
+// ✅ 重依赖组件走各自子路径
 import { ECharts } from '@antdv/common-ui/charts';
+import { FilePreview, FilePreviewDialog } from '@antdv/common-ui/file-preview';
 
 // ❌ 子路径不存在
 import { Badge } from '@antdv/common-ui/components/badge';
@@ -630,6 +631,57 @@ props（`types.ts:1-11`，默认值 `MicroAppContainer.vue:20-26`）：
 
 `ECharts` 是这个包唯一的子路径导出，三个 prop（`option` 必填 / `height` 默认 `'320px'` / `loading` 默认 `false`），没有事件也不 `defineExpose`。完整行为拆解在[图表与 Cron](/components/chart-cron)的图表小节，这里只登记它为什么单独一条出口：`import * as echarts from 'echarts'` 会把全量注册表带进模块图，不该让所有 `@antdv/common-ui` 消费者买单。
 
+## 文件预览：`@antdv/common-ui/file-preview`
+
+`FilePreview` 按扩展名把 `File` 或远程 URL 分派到原生标签、轻量解析器或 `@vue-office` 渲染器；`FilePreviewDialog` 是套了 shadcn `Dialog` 的弹窗壳，统一标题、下载与关闭行为。两者从子路径导入：
+
+```ts
+import { FilePreview, FilePreviewDialog } from '@antdv/common-ui/file-preview';
+import type {
+  FilePreviewDialogEmits,
+  FilePreviewDialogProps,
+  FilePreviewExpose,
+  FilePreviewProps,
+  FilePreviewSource,
+} from '@antdv/common-ui/file-preview';
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { FilePreviewDialog } from '@antdv/common-ui/file-preview';
+
+const open = ref(false);
+const source = ref<File | null>(null);
+</script>
+
+<template>
+  <FilePreviewDialog
+    :open="open"
+    :source="source"
+    name="周报.docx"
+    @update:open="open = $event"
+  />
+</template>
+```
+
+### API
+
+| 组件 | prop | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `FilePreview` | `source` | — | `File \| string`，本地文件或远程 URL |
+| `FilePreview` | `name` | `''` | 为空时从 `File.name` / URL 末段推断 |
+| `FilePreviewDialog` | `open` | — | `v-model:open` 控制显隐 |
+| `FilePreviewDialog` | `source` | — | `File \| string \| null`；为空不渲染内容 |
+| `FilePreviewDialog` | `name` | `''` | 标题与下载文件名 |
+
+### 事件与实例方法
+
+- `FilePreviewDialog`：`update:open`，关闭（遮罩 / Esc / 右上角）时回抛 `false`。
+- `FilePreview`：实例暴露 `getUrl()`，供外层下载按钮复用同一个 Object URL 口径。
+
+支持格式：图片、音视频、PDF（iframe）、Markdown（markdown-it，关闭 raw HTML）、CSV（首行作表头，最多 1000 行）、docx / xlsx / pptx（`@vue-office` 按需加载）、旧版 doc / ppt（只提取可读文本）。未知格式给「下载查看」提示，不会白屏。
+
 ## Toaster（提示容器）
 
 `components/toast/Toaster.vue`（201 行）是 vue-sonner `Toaster` 的主题化外壳：props 就是 `ToasterProps`（`index.ts` 把它转口出来），`v-bind="props"` 原样透传，只额外盖三层东西 —— `--normal-*` 变量组（`:43-48`）、`toastOptions.classes`（`:58-63`，与宿主的逐档合并）、六档"具名插槽 + 默认内容"的状态徽标（`:96-165`）。配色规范、两只 toaster 的分工与 `message` / `notification` 的关系都写在[弹窗与抽屉](/components/modal-drawer)的「轻提示与通知」一节，这里只说它为什么在本包。
@@ -666,7 +718,7 @@ shadcn 那只 `Sonner.vue` 把 `rich-colors` 写死在 `v-bind` 之后、状态�
 | `Checkbox` / `Switch` 永远用 `:model-value` + `@update:model-value`（或直接 `v-model`） | 这两个原语**不在本包的 barrel 里**，来自 `@antdv/shadcn-ui`（`packages/core/ui-kit/shadcn-ui/src/index.ts:15`、`:58`），组件体只是把 props / emits 原样 `useForwardPropsEmits` 给 reka-ui 的 `CheckboxRoot` / `SwitchRoot`，reka v2 的模型名是 `modelValue`。写 `:checked` 会被忽略（勾选框永远停在初始值），写 `@change` 收不到。仓库里的正确写法：`apps/web/src/views/account/settings/index.vue:286-291`。会混淆是因为 antdv-next 的 `Switch` 才是 `:checked` —— 但仓库里已经没有任何文件再从 `antdv-next` 引 `Switch`（实测 `grep -rn Switch \| grep antdv-next` 零命中），早先欠这笔债的 `SettingDrawer/**` 目录也不存在了，设置抽屉现在是 `packages/layouts/src/widgets/setting-drawer/**`，`Switch` 取自 `@antdv/shadcn-ui` |
 | `<TabPane value="...">`，不是 `key` | `TabPane.vue:13` 的必填 prop 叫 `value`；`key` 被 Vue 吃掉，pane 注册成 `undefined`（见上方 Tabs 小节） |
 | `Popconfirm` 用 `danger`，不是 `ok-type="danger"` | `popconfirm/Popconfirm.vue:22` 声明的就是 `danger?: boolean`（默认 `false` 在 `:33`）；`okType` 这个 prop 全文件不存在，传了不报错也不生效 |
-| `Modal.confirm` → `confirm()`；`message` → 也从 `@antdv/popup-ui` 拿 | `packages/core/ui-kit/popup-ui/src/index.ts` 就四行 `export *`（`:1-4`：alert、drawer、message、modal）加类型，四个入口都在那个包。应用侧 **44 个文件**引 `@antdv/popup-ui`（口径：`grep -rl "@antdv/popup-ui" apps/web/src \| wc -l` = 44，其中 `.vue` 39 个；分布是 views 35 / components 5 / utils 2 / plugins 1 / 根 `App.vue` 1），`@antdv/layouts` 的 widgets 里另有 5 个（`notification`、`account-drawer`、`logout`、`setting-drawer/index.vue`、`setting-drawer/components/setting-footer.vue`）。典型写法 `import { confirm, message } from '@antdv/popup-ui'`（如 `apps/web/src/views/account/center/index.vue:19`） |
+| `Modal.confirm` → `confirm()`；`message` → 也从 `@antdv/popup-ui` 拿 | `packages/core/ui-kit/popup-ui/src/index.ts` 就四行 `export *`（`:1-4`：alert、drawer、message、modal）加类型，四个入口都在那个包。应用侧 **44 个文件**引 `@antdv/popup-ui`（口径：`grep -rl "@antdv/popup-ui" apps/web/src \| wc -l` = 44，其中 `.vue` 39 个；分布是 views 35 / components 5 / utils 2 / plugins 1 / 根 `App.vue` 1），`@antdv/layouts` 的 widgets 里另有 4 个（`notification`、`logout`、`setting-drawer/index.vue`、`setting-drawer/components/setting-footer.vue`；个人中心已改为独立路由页面，不再有抽屉）。典型写法 `import { confirm, message } from '@antdv/popup-ui'`（如 `apps/web/src/views/account/center/index.vue:19`） |
 | Tailwind 只认**字面量类名** | 状态 → 颜色一律查表（`Badge.vue:37-44` 的 `STATUS_DOT`、`Steps.vue:37-43` 的 `CIRCLE`、`Tag.vue` 的 `PRESET`），不要 `bg-${color}-500` 拼接，也不要指望扫描器认识动态串 |
 | 模板里不要写 `cn(...)` 并带尾逗号 | `<div :class="cn('a', 'b',)">` 这种写法会让模板表达式解析失败；把 `cn()` 收进 `<script setup>` 里的 `computed` / 常量，模板只引用变量名（示例页全部是这个形态） |
 | BEM 钩子类（`border-beam`、`listy`）写在静态 `class` 上，不进 `cn()` | `twMerge` 按"工具类家族"消解冲突：`border-beam` 被认成 `border-{color}` 一档、`listy` 被认成 `list-{type}` 一档。调用方传 `border-border` 或 `list-none` 时会把钩子类整条吃掉，组件的环 / 行样式当场消失。钩子类位置：`BorderBeam.vue:49`（注释在 `:53-57`）、`Listy.vue:314`（注释在 `:323-326`）；回归单测 `common-ui/__tests__/border-beam.test.ts:77-79`、`common-ui/__tests__/listy.test.ts:133-136` |
@@ -674,7 +726,7 @@ shadcn 那只 `Sonner.vue` 把 `rich-colors` 写死在 `v-bind` 之后、状态�
 
 ## 与 antdv-next 的关系
 
-这个包**不 import antdv-next**，workspace 依赖只有 `@antdv/icons`、`@antdv/popup-ui`、`@antdv/request`、`@antdv/shadcn-ui`、`@antdv/shared` 五个，外部依赖是 `@vueuse/core`、`cronstrue`、`es-toolkit`、`marked`、`vue`、`vue-sonner`、`@iconify/vue`、`@lucide/vue` 与 tiptap 那一组，加上只服务 `./charts` 子路径的 `echarts`（`packages/core/ui-kit/common-ui/package.json`）。`@antdv/request` 与 `@antdv/popup-ui` 都只在 MarkdownEditor 那条上传/报错链上出现（`markdown-editor/utils.ts:1-2`、`MarkdownEditor.vue:20`），引的是 `request` 和 `message` —— 不是 store，也不是路由。换宿主工程只要装上这几个 workspace 包就能跑，机制见[外部模块](/guide/essentials/external)。
+这个包**不 import antdv-next**，workspace 依赖只有 `@antdv/icons`、`@antdv/popup-ui`、`@antdv/request`、`@antdv/shadcn-ui`、`@antdv/shared` 五个，外部依赖是 `@vueuse/core`、`cronstrue`、`es-toolkit`、`marked`、`vue`、`vue-sonner`、`@iconify/vue`、`@lucide/vue` 与 tiptap 那一组，加上只服务 `./charts` 的 `echarts`、只服务 `./file-preview` 的 `markdown-it` 与 `@vue-office/*`（`packages/core/ui-kit/common-ui/package.json`）。`@antdv/request` 与 `@antdv/popup-ui` 都只在 MarkdownEditor 那条上传/报错链上出现（`markdown-editor/utils.ts:1-2`、`MarkdownEditor.vue:20`），引的是 `request` 和 `message` —— 不是 store，也不是路由。换宿主工程只要装上这几个 workspace 包就能跑，机制见[外部模块](/guide/essentials/external)。
 
 ::: tip
 
@@ -686,6 +738,8 @@ shadcn 那只 `Sonner.vue` 把 `rich-colors` 写死在 `v-bind` 之后、状态�
 
 ## 相关页面
 
+- [表单增强组件](/components/form-enhanced) —— Tree / TreeSelect / Cascader / ColorPicker / RangePicker / DatePicker / Carousel / TimePicker / Affix / Transfer 十个基于 reka-ui 原子封装的组合件
+- [菜单与侧栏](/components/menu-sidebar) —— `@antdv/menu-ui` 的官网 Sidebar 与 NavigationMenu 两套组合组件
 - [组件示例](/components/) —— 示例页路由与打开方式
 - [设计令牌与全局样式](/guide/essentials/design) —— 本包组件用的 `--*` 变量、内容登记三环（包自己的 `src/index.css` → `exports['./style.css']` → 应用装配入口）
 - [数据与展示](/components/display) —— `Description` / `CountTo` 的示例页与坑

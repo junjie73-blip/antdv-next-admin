@@ -1,5 +1,3 @@
-import { defineAsyncComponent } from 'vue';
-
 import { localeLabels } from '@antdv/hooks/use-locale';
 import { configureLayoutHost } from '@antdv/layouts';
 import { getNoticeList, markAllNoticeRead, markNoticeRead } from '~/api/system';
@@ -10,8 +8,9 @@ import { useWebSocket } from '~/utils/ws';
 /**
  * 把"只有应用才知道的能力"交给 `@antdv/layouts` 的顶栏小部件。
  *
- * 小部件搬进包以后不能再直接 import `~/api` / `~/utils/ws` / `~/views`（包反向依赖应用
- * 就是循环），所以接口、推送通道、账户页面、语言候选与滚动条偏好都从这里注入。
+ * 小部件搬进包以后不能再直接 import `~/api` / `~/utils/ws`（包反向依赖应用就是循环），
+ * 所以接口、推送通道、语言候选与滚动条偏好都从这里注入。账户页面已经是独立路由，
+ * 不需要再注入。
  *
  * 单独一个文件而不是并进 `ui-runtime.ts`：那个函数会被 `test/setup.ts` 调用，
  * 而 setup 比用例里的 `vi.mock` 先执行 —— 被它摸过的模块之后 mock 不掉，
@@ -21,15 +20,6 @@ export function configureLayoutsHost(): void {
   const { onNotice } = useWebSocket();
 
   configureLayoutHost({
-    // 账户页面各自成块：抽屉打开才下载，不进首屏
-    accountViews: {
-      center: defineAsyncComponent(
-        () => import('~/views/account/center/index.vue'),
-      ),
-      settings: defineAsyncComponent(
-        () => import('~/views/account/settings/index.vue'),
-      ),
-    },
     // 候选跟着文案表里已注册的语言走，新增一门语言只改 `lang/`
     locales: i18n.global.availableLocales.map((code) => ({
       code,

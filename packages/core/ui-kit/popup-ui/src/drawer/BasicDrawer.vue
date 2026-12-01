@@ -266,8 +266,15 @@ interface OpenChangeDetails {
  * `cancel()` 只能在 emit 的同步过程里生效，等 await 完再调已经来不及。
  */
 function onRootUpdate(val: boolean, details?: OpenChangeDetails) {
+  /**
+   * 受控模式（`open` / `visible` 由父组件给出）下，reka 的 `update:open(true)`
+   * 只是"它想打开"，不能直接改内部状态：否则某个 force-mount 的关闭态抽屉
+   * 被焦点/手势误触时，会绕过父组件的门卫自己弹出来。
+   * 真正的开关由父组件收到 `update:open` 后改 prop，`watch` 再同步下来。
+   */
+  const controlled = props.open !== undefined || props.visible !== undefined;
   if (val) {
-    visibleRef.value = true;
+    if (!controlled) visibleRef.value = true;
     return;
   }
   details?.cancel();

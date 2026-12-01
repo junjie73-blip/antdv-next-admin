@@ -17,15 +17,16 @@
 
 ### 接口形状
 
-`CacheInstance`（`types.ts:38-57`）九个方法：`getItem` / `setItem` / `removeItem` / `hasItem` / `clear` / `keys` / `getExpire` / `setExpire` / `touch`。`clear()` 与 `keys()` 的作用域是**当前前缀**，不是整份 localStorage（`index.ts:136-150`）。
+`CacheInstance`（`types.ts:38-58`）十个方法：`getItem` / `setItem` / `removeItem` / `hasItem` / `prune` / `clear` / `keys` / `getExpire` / `setExpire` / `touch`。`prune()` / `clear()` / `keys()` 的作用域都是**当前前缀**，不是整份 localStorage（`index.ts:136-180`）。
 
 `CacheStorage`（`types.ts:29-35`）的返回类型写成 `T | Promise<T>` 的联合，是给异步适配器留的口， **当前三个适配器全是同步的**；`index.ts:97-101,138-149` 里的 `isPromise` 判断只是防御。
 
 ### TTL 与序列化
 
-- 落盘的不是裸值，而是一层信封 `CacheItem`：`{ value, expire, createTime, time }`（`types.ts:17-26`，构造处 `index.ts:123-133`；`time` 是标注 `@deprecated` 的兼容字段）。
-- `setItem(key, value, expire?)` 的 **`expire` 单位是秒**，`> 0` 才换算成 `createTime + expire * 1000`，否则记 `0` = 永不过期（`index.ts:127`）。
-- 过期是**读时判定**，不是定时器：`getItem` 发现 `Date.now() > item.expire` 就删掉该键并返回 `null` （`index.ts:115-118`）。`touch()` 只给本来就会过期的条目续期，缺省 3600 秒（`index.ts:171-181`）。
+- 落盘的不是裸值，而是一层信封 `CacheItem`：`{ value, expire, createTime, time, noExpire }`（`types.ts:17-36`，构造处 `index.ts:170-184`；`time` 是标注 `@deprecated` 的兼容字段，`noExpire` 标记显式"永不过期"）。
+- `setItem(key, value, expire?)` 的 **`expire` 单位是秒**，默认 `DEFAULT_EXPIRE = 7 * 60 * 60`（7 小时）；只有显式传 `0` 才记 `expire: 0, noExpire: true` = 永不过期（`index.ts:58,170-184`）。`createCache({ expire })` 可改实例的默认 TTL。
+- 过期是**读时判定 + 启动全量清理**：`getItem` 发现 `Date.now() >= 过期时间` 就删掉该键并返回 `null`；`keys()` / `getExpire()` / `touch()` 也会顺手清理。老版本没有 `expire` / `noExpire` 的条目按 `createTime` + 默认 TTL 兜底（`index.ts:114-148`）。应用启动在 `main.ts` 调一次 `cache.prune()`，清掉"再也没人读"的过期键。
+- `touch()` 只给本来就会过期的条目续期，缺省 3600 秒。
 - 序列化链：`JSON.stringify(信封)` → 需要加密时再套一层 SM4（十六进制串）→ 交给适配器（`index.ts:82-85`）。反序列化失败一律 `catch` 成 `null`（`index.ts:88-95`）。
 
 ## key 从哪来：前缀 + 枚举 + 各自的字面量
@@ -58,11 +59,11 @@ configureSharedEnv({
 | 真实键（不含前缀） | 谁写 | 写法 | 出处 |
 | --- | --- | --- | --- |
 | `auth_token` | user store | 登录与刷新都走 `setToken`，值先经 `encryptToken`（JWE）再进 cache，TTL 默认 `TOKEN_EXPIRE`（24h）；**仅当加密抛错才降级写明文**（`:143-144`） | `packages/stores/src/user.ts:56,60,136,144` |
-| `user_info` | user store | `cache.setItem`，无 TTL | `user.ts:14,65` |
-| `refresh_token` | **只有请求层** | `cache.setItem`，**不加密、无 TTL**（与 token 不同） | `apps/web/src/plugins/request-runtime.ts:24`，键名 `CacheKey.REFRESH_TOKEN`（`packages/enums/src/cache.ts`） |
-| `tabsState` | tabs store | `watch` 里整体写回 | `packages/stores/src/tabs.ts:16,42-51` |
-| `antdv_dict_data` | dict store | 走 `localStorageCacheStorage`，信封外**又套一层** `loadedAt` 判 1 小时过期 | `apps/web/src/stores/modules/dict.ts:35,48-49`、`packages/enums/src/cache.ts` |
-| `appSetting` | preferences（自带 `createCache`） | `PREFERENCES_CACHE_KEY`，`options.expire` 缺省即永不过期 | `packages/core/preferences/src/constants.ts:11`、`preferences.ts:31-32,71-73` |
+| `user_info` | user store | `cache.setItem`，默认 TTL 7 小时 | `user.ts:14,65` |
+| `refresh_token` | **只有请求层** | `cache.setItem`，**不加密、默认 TTL 7 小时**（与 token 不同） | `apps/web/src/plugins/request-runtime.ts:24`，键名 `CacheKey.REFRESH_TOKEN`（`packages/enums/src/cache.ts`） |
+| `tabsState` | tabs store | `watch` 里整体写回，默认 TTL 7 小时 | `packages/stores/src/tabs.ts:16,42-51` |
+| `antdv_dict_data` | dict store | 走 `localStorageCacheStorage`，信封外**又套一层** `loadedAt` 判 1 小时过期；过期时主动 `removeItem` | `apps/web/src/stores/modules/dict.ts:35,48-49`、`packages/enums/src/cache.ts` |
+| `appSetting` | preferences（自带 `createCache`） | `PREFERENCES_CACHE_KEY`，`options.expire` 缺省走 7 小时；要永久保存显式传 `0` | `packages/core/preferences/src/constants.ts:11`、`preferences.ts:31-32,71-73` |
 | `xy-menu-hidden-overrides` | route store | **裸 `localStorage` + 裸 JSON**，不走 cache、没有前缀 | `packages/stores/src/route.ts:26,30,42` |
 | `chunk-upload:<hash>` | 上传组件 | **裸 `localStorage`**，自有 `updatedAt` 7 天过期 | `packages/core/ui-kit/common-ui/src/components/chunk-upload/constants.ts:8-9`、`packages/core/ui-kit/common-ui/src/components/chunk-upload/utils.ts:50-52,56-60` |
 

@@ -57,6 +57,12 @@ export function buildStorageKey(
  * const profile = userCache.getItem('profile')
  * ```
  */
+/** 默认过期时间（秒）：7 小时。`expire: 0` 显式表示永不过期。 */
+export const DEFAULT_EXPIRE = 7 * 60 * 60;
+
+/** 落盘信封可能来自旧版本：`expire` / `createTime` 缺失都要能兜住 */
+type StoredCacheItem<T> = Partial<Omit<CacheItem<T>, 'value'>> & { value: T };
+
 export function createCache<T = unknown>(
   options: CacheOptions = {},
 ): CacheInstance<T> {
@@ -75,20 +81,26 @@ export function createCache<T = unknown>(
   const resolvePrefix = (): string => options.prefix ?? getCachePrefix();
   const useEncrypt = (): boolean => encrypt && shouldEncrypt();
 
+  /** 默认 TTL 每次用时再取，允许宿主在注入 prefix 后一并覆盖 */
+  const resolveDefaultExpire = (): number => {
+    const value = options.expire ?? DEFAULT_EXPIRE;
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  };
+
   const buildKey = (key: string): string =>
     buildStorageKey(key, resolvePrefix());
 
   /** 序列化：JSON → 可选 SM4 加密 */
-  const serialize = (item: CacheItem<T>, prefix: string): string => {
+  const serialize = (item: StoredCacheItem<T>, prefix: string): string => {
     const json = JSON.stringify(item);
     return useEncrypt() ? encryptValueSync(json, prefix) : json;
   };
 
   /** 反序列化：可选 SM4 解密 → JSON，失败返回 null */
-  const deserialize = (data: string, prefix: string): CacheItem<T> | null => {
+  const deserialize = (data: string, prefix: string): StoredCacheItem<T> | null => {
     try {
       const json = useEncrypt() ? decryptValueSync(data, prefix) : data;
-      return JSON.parse(json) as CacheItem<T>;
+      return JSON.parse(json) as StoredCacheItem<T>;
     } catch {
       return null;
     }
@@ -101,38 +113,104 @@ export function createCache<T = unknown>(
     return data;
   };
 
+  const readEntry = (key: string): StoredCacheItem<T> | null => {
+    const data = readRaw(key);
+    if (!data) return null;
+    return deserialize(data, resolvePrefix());
+  };
+
   const removeItem = (key: string): void => {
     storage.removeItem(buildKey(key));
   };
 
+  /**
+   * 兼容旧信封的过期时间：
+   * - 新条目直接读 `expire`；
+   * - 显式 `noExpire` 才是不限时；
+   * - 老条目只有 `createTime` / `time` 而没有 TTL 标记时，按默认 TTL 兜底。
+   */
+  const expireAtOf = (item: StoredCacheItem<T>): number => {
+    if (typeof item.expire === 'number' && item.expire > 0) return item.expire;
+    if (item.noExpire === true) return 0;
+    const createdAt =
+      typeof item.createTime === 'number'
+        ? item.createTime
+        : typeof item.time === 'number'
+          ? item.time
+          : 0;
+    const ttl = resolveDefaultExpire();
+    return createdAt > 0 && ttl > 0 ? createdAt + ttl * 1000 : 0;
+  };
+
+  const isExpired = (item: StoredCacheItem<T>): boolean => {
+    const at = expireAtOf(item);
+    return at > 0 && Date.now() >= at;
+  };
+
   const getItem = (key: string): null | T => {
-    const data = readRaw(key);
-    if (!data) return null;
-
-    const item = deserialize(data, resolvePrefix());
+    const item = readEntry(key);
     if (isNil(item)) return null;
-
-    if (item.expire > 0 && Date.now() > item.expire) {
+    if (isExpired(item)) {
       removeItem(key);
       return null;
     }
-
     return item.value;
   };
 
   const setItem = (key: string, value: T, expire?: number): void => {
     const now = Date.now();
+    const ttl = Number.isFinite(expire)
+      ? Math.max(0, expire as number)
+      : resolveDefaultExpire();
     const item: CacheItem<T> = {
       value,
-      expire: expire && expire > 0 ? now + expire * 1000 : 0,
+      expire: ttl > 0 ? now + ttl * 1000 : 0,
       createTime: now,
       // 兼容旧字段
       time: now,
+      ...(ttl > 0 ? {} : { noExpire: true }),
     };
     storage.setItem(buildKey(key), serialize(item, resolvePrefix()));
   };
 
   const hasItem = (key: string): boolean => getItem(key) !== null;
+
+  /** 当前前缀下、底层 storage 里的真实键名 */
+  const rawKeys = (): string[] => {
+    const prefix = resolvePrefix();
+    const allKeys = storage.keys();
+    if (isPromise(allKeys)) return [];
+    return allKeys.filter((key) => key.startsWith(prefix));
+  };
+
+  /** 把 storage 真实键换回业务键，供 `prune()` 复用读取/删除逻辑 */
+  const businessKeyOf = (storageKey: string): string => {
+    const prefix = resolvePrefix();
+    const withSep = `${prefix}_`;
+    return storageKey.startsWith(withSep)
+      ? storageKey.slice(withSep.length)
+      : storageKey.slice(prefix.length);
+  };
+
+  /**
+   * 全量清理已过期的条目。
+   *
+   * 早先只有 `getItem(key)` 会在"恰好读到这个键"时顺手删，用户隔几天回来
+   * 只访问首页，那些永远没人再读的键就一直躺在 localStorage 里。
+   * 启动时调一次，读不到任何业务键也能把它们清掉。
+   */
+  const prune = (): number => {
+    let removed = 0;
+    for (const storageKey of rawKeys()) {
+      const key = businessKeyOf(storageKey);
+      const item = readEntry(key);
+      if (isNil(item) || isExpired(item)) {
+        storage.removeItem(storageKey);
+        removed++;
+      }
+    }
+    return removed;
+  };
 
   const clear = (): void => {
     const prefix = resolvePrefix();
@@ -144,37 +222,46 @@ export function createCache<T = unknown>(
   };
 
   const keys = (): string[] => {
-    const prefix = resolvePrefix();
-    const allKeys = storage.keys();
-    if (isPromise(allKeys)) return [];
-    return allKeys.filter((key) => key.startsWith(prefix));
+    prune();
+    return rawKeys();
   };
 
   const getExpire = (key: string): null | number => {
-    const data = readRaw(key);
-    if (!data) return null;
-    const item = deserialize(data, resolvePrefix());
-    if (isNil(item) || item.expire === 0) return null;
-    return Math.max(0, Math.floor((item.expire - Date.now()) / 1000));
+    const item = readEntry(key);
+    if (isNil(item)) return null;
+    if (isExpired(item)) {
+      removeItem(key);
+      return null;
+    }
+    const at = expireAtOf(item);
+    if (at === 0) return null;
+    return Math.max(0, Math.floor((at - Date.now()) / 1000));
   };
 
   const setExpire = (key: string, expire: number): boolean => {
-    const data = readRaw(key);
-    if (!data) return false;
-    const item = deserialize(data, resolvePrefix());
+    const item = readEntry(key);
     if (isNil(item)) return false;
+    if (isExpired(item)) {
+      removeItem(key);
+      return false;
+    }
+    // 负数照样写成过去的时间戳：让下一次 getItem 走统一的过期删除分支
     item.expire = Date.now() + expire * 1000;
+    item.noExpire = false;
     storage.setItem(buildKey(key), serialize(item, resolvePrefix()));
     return true;
   };
 
   const touch = (key: string, expire?: number): boolean => {
-    const data = readRaw(key);
-    if (!data) return false;
-    const item = deserialize(data, resolvePrefix());
+    const item = readEntry(key);
     if (isNil(item)) return false;
-    if (item.expire > 0) {
+    if (isExpired(item)) {
+      removeItem(key);
+      return false;
+    }
+    if (expireAtOf(item) > 0) {
       item.expire = Date.now() + (expire ?? 3600) * 1000;
+      item.noExpire = false;
       storage.setItem(buildKey(key), serialize(item, resolvePrefix()));
     }
     return true;
@@ -185,6 +272,7 @@ export function createCache<T = unknown>(
     setItem,
     removeItem,
     hasItem,
+    prune,
     clear,
     keys,
     getExpire,

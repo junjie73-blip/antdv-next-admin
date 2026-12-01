@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useLayoutI18n } from '@antdv/layout-ui';
 import {
@@ -15,7 +16,6 @@ import {
 import { useUserStore } from '@antdv/stores';
 import { Icon } from '@iconify/vue';
 
-import AccountDrawer from '../account-drawer/index.vue';
 import LockScreen from './lock-screen.vue';
 import { useLockScreen } from './use-lock-screen';
 
@@ -25,11 +25,12 @@ defineOptions({ name: 'HeaderUser' });
  * 顶栏最右侧的用户区（`@antdv/layout-ui` 顶栏的 `user` 插槽内容）。
  *
  * 头像、用户名与「个人中心」入口都读 user store —— 装配层允许读 store，
- * 所以住在包里；抽屉里那两个页面是应用的视图，由宿主经 `configureLayoutHost` 交进来。
+ * 所以住在包里。「个人主页 / 账户设置」是两条独立路由，这里只做跳转，
+ * 页面本体由应用自己的路由表加载，不需要宿主注入。
  */
 const userStore = useUserStore();
 const { t } = useLayoutI18n();
-const accountDrawerRef = ref<InstanceType<typeof AccountDrawer> | null>(null);
+const router = useRouter();
 /**
  * 锁屏：下拉里多点一项，其余交互与之前完全一致（状态机见 `use-lock-screen.ts`）。
  * 首次锁屏进「设置密码」模式，此后每次解锁都要过密码校验才放行。
@@ -41,16 +42,13 @@ const { artworkUrl, errorMessageKey, lock, locked, mode, submitPassword } =
  * 头像下拉是"个人中心"唯一的入口。
  *
  * 菜单里的「个人中心」已经标成 hidden（见 `apps/web/server/api/menus.get.ts`），
- * 导航不再占一格，但抽屉里要能直达两个页面，所以这里按 tab 分别给项：
- * `profile` → 个人主页，`settings` → 账户设置，都由 AccountDrawer 承载。
+ * 导航不再占一格；这里按页面分别给项：
+ * `profile` → `/account/center`，`settings` → `/account/settings`。
  *
  * 菜单项是数据驱动的：`kind: 'divider'` 那一项渲染成分隔线，其余按 key 分流动作，
  * 增删入口只改这张表，模板不用跟着动。
  *
- * 「锁屏」是这次新增的唯一入口：点它就调用 `useLockScreen().lock()`，
- * 遮罩由 `lock-screen.vue` 承住。原有三项（个人中心 / 账户设置 / 文档中心）的
- * 分流与触发方式一行没改 —— 新能力靠这张表多一项、`handleUserMenuClick` 多一个分支
- * 接进来，属于非侵入式扩展。
+ * 「锁屏」点它调用 `useLockScreen().lock()`，遮罩由 `lock-screen.vue` 承住。
  */
 type UserMenuItem =
   | { kind: 'divider' }
@@ -96,41 +94,12 @@ const DOCS_URL = [
   '-next-admin/',
 ].join('');
 
-/**
- * 等待 modal 下拉退场、body 恢复 pointer-events 后再执行回调。
- *
- * reka 的 DropdownMenu 是模态浮层：打开时给 `<body>` 写 `pointer-events: none`，
- * 关闭动画（约 200ms）走完才解锁。若在这期间打开抽屉，抽屉会被这层
- * `pointer-events: none` 吞掉事件；更要命的是 reka 在 touch 设备上把菜单项的
- * `pointerdown` 延迟到 `click` 派发，抽屉若在 click 里同步打开，那次延迟的
- * `pointerdown` 会被抽屉当成 "interact outside" 而**立刻关闭** —— 这正是
- * "点个人中心/账户设置抽屉闪一下就没"的根因。
- */
-function waitForBodyUnlocked(): Promise<void> {
-  return new Promise((resolve) => {
-    const startedAt = Date.now();
-    const check = () => {
-      // 没有内联 pointerEvents 即已解锁；400ms 兜底，避免异常时永久不打开
-      if (!document.body.style.pointerEvents || Date.now() - startedAt > 400) {
-        resolve();
-        return;
-      }
-      requestAnimationFrame(check);
-    };
-    requestAnimationFrame(check);
-  });
-}
-
-/** 从头像下拉打开账户抽屉：先让本次 click（含 reka 延迟派发）跑完，再等浮层退场 */
-function openAccountDrawerFromMenu(tab: 'center' | 'settings') {
-  setTimeout(() => {
-    void waitForBodyUnlocked().then(() => accountDrawerRef.value?.open(tab));
-  }, 0);
-}
-
+/** 个人中心是独立页面，头像下拉只负责路由跳转，不再经过抽屉的延迟开合链路 */
 function handleUserMenuClick(key: string) {
-  if (key === 'profile' || key === 'settings') {
-    openAccountDrawerFromMenu(key === 'settings' ? 'settings' : 'center');
+  if (key === 'profile') {
+    void router.push('/account/center');
+  } else if (key === 'settings') {
+    void router.push('/account/settings');
   } else if (key === 'docs') {
     window.open(DOCS_URL, '_blank');
   } else if (key === 'lock') {
@@ -190,7 +159,6 @@ const triggerLabel = computed(() => userStore.username || t('shell.user'));
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <AccountDrawer ref="accountDrawerRef" />
   <!-- 锁屏遮罩自己 Teleport 到 body，这里只决定挂不挂；解锁由密码校验结果驱动 -->
   <LockScreen
     v-if="locked"

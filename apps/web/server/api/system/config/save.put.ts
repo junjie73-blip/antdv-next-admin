@@ -1,6 +1,6 @@
 import type { ConfigValue } from '../../../utils/db/monitor';
 
-import { CONFIG_PANELS, CONFIG_VALUES } from '../../../utils/db/monitor';
+import { CONFIG_VALUES, getConfigPanels } from '../../../utils/db/monitor';
 import { bizError, success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -8,7 +8,7 @@ import { defineRoute } from '../../../runtime';
 export default defineRoute({
   handler({ data }) {
     const panelKey = String(data.panel ?? '');
-    const panel = CONFIG_PANELS.find((item) => item.key === panelKey);
+    const panel = getConfigPanels().find((item) => item.key === panelKey);
     if (!panel) return bizError(400, `未知的配置面板：${panelKey}`);
 
     const incoming = (data.values ?? {}) as Record<string, ConfigValue>;

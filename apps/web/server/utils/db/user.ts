@@ -6,6 +6,9 @@
  * （同一进程内新增/更新/删除对所有接口可见，行为与面板预期一致）。
  */
 
+import { ALL_DEPTS_FLAT } from './dept';
+import { ROLE_DB } from './role';
+
 import { defineCollection, nextBizId } from './sqlite';
 
 export interface UserRecord {
@@ -25,24 +28,20 @@ export interface UserRecord {
   username: string;
 }
 
-// 部门固定集合 — 与页面保持一致
-export const DEPT_LIST = [
-  { id: 1, name: '总公司' },
-  { id: 2, name: '技术部' },
-  { id: 3, name: '产品部' },
-  { id: 4, name: '市场部' },
-  { id: 5, name: '运营部' },
-  { id: 6, name: '财务部' },
-  { id: 7, name: '人事部' },
-  { id: 8, name: '行政部' },
-];
-// 角色选项集合
-export const ROLE_OPTIONS = [
-  { label: '超级管理员', value: 1 },
-  { label: '管理员', value: 2 },
-  { label: '普通用户', value: 3 },
-  { label: '运维人员', value: 4 },
-];
+/** 部门选项：从 SQLite 的 tb_dept 派生（唯一真源为 seed 部门数据） */
+export function getDeptOptions(): Array<{ id: number; name: string }> {
+  return ALL_DEPTS_FLAT.filter((dept) => Boolean(dept.name)).map((dept) => ({
+    id: Number(dept.id),
+    name: dept.name,
+  }));
+}
+
+/** 角色选项：从 SQLite 的 tb_role 派生（唯一真源为 seed 角色数据） */
+export function getRoleOptions(): Array<{ label: string; value: number }> {
+  return [...ROLE_DB]
+    .filter((role) => Boolean(role.name))
+    .map((role) => ({ label: role.name, value: Number(role.id) }));
+}
 export const USER_DB: UserRecord[] = defineCollection<UserRecord>({
   table: 'tb_user',
 });

@@ -51,7 +51,7 @@ export default defineRoute({
 
 ## 数据读写
 
-SQLite 是唯一存储。DDL 单一真源是 `apps/web/server/utils/db/sqlite/schema.ts`（50 张表），生成 `server/db/schema.sql` 与 `server/db/schema-sql.generated.ts`；内置数据唯一真源是 `server/db/seed-data.sql`（含 53 个权限点）及其 generated 常量。`server/db-init.ts` 按 `SEED_VERSION = 11` 幂等初始化：版本一致时执行 `SCHEMA_SQL` 并保留业务数据，版本变化时先 DROP 再重建并播种。
+SQLite 是唯一存储。DDL 单一真源是 `apps/web/server/utils/db/sqlite/schema.ts`（51 张表），生成 `server/db/schema.sql` 与 `server/db/schema-sql.generated.ts`；内置数据唯一真源是 `server/db/seed-data.sql`（含 53 个权限点）及其 generated 常量。`server/db-init.ts` 按 `SEED_VERSION = 12` 幂等初始化：版本一致时执行 `SCHEMA_SQL` 并保留业务数据，版本变化时先 DROP 再重建并播种。配置 / 元数据（报表数据集、图表组件、监控快照、配置面板、详情分组、字段标签、内置权限码）统一存于 `tb_app_data`，经 `readAppData<T>(key)` 读取；`utils/db/**` 不再内嵌记录型数据。
 
 表结构参考 `backend/prisma/schema.prisma`：强类型业务列 + `data` JSON 兜底 + `tenant_id` + 软删除与审计字段，关联用显式外键声明（运行时关闭外键约束以兼容软删除与批量回灌），高频过滤字段建索引。业务读写统一走 `utils/db/**`，写入时同步刷新强类型列镜像。
 
