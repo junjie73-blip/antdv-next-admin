@@ -1,0 +1,37 @@
+---
+'@antdv/ai-tools': major
+'@antdv/commitlint-config': major
+'@antdv/common-ui': major
+'@antdv/design': major
+'@antdv/directives': major
+'@antdv/docs': major
+'@antdv/enums': major
+'@antdv/eslint-config': major
+'@antdv/form-ui': major
+'@antdv/graph': major
+'@antdv/hooks': major
+'@antdv/icons': major
+'@antdv/layout-ui': major
+'@antdv/layouts': major
+'@antdv/menu-ui': major
+'@antdv/node-utils': major
+'@antdv/oxfmt-config': major
+'@antdv/oxlint-config': major
+'@antdv/popup-ui': major
+'@antdv/preferences': major
+'@antdv/request': major
+'@antdv/router': major
+'@antdv/shadcn-ui': major
+'@antdv/shared': major
+'@antdv/stores': major
+'@antdv/stylelint-config': major
+'@antdv/table-ui': major
+'@antdv/tabs-ui': major
+'@antdv/tsconfig': major
+'@antdv/turbo-run': major
+'@antdv/types': major
+'@antdv/utils': major
+'@antdv/vite-config': major
+'@antdv/vsh': major
+'@antdv/web': major
+---
