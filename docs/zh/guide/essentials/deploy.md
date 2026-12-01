@@ -27,10 +27,11 @@ GitHub 仓库 ──► 管理后台：pnpm build:web → pnpm server:build → 
 
 ```bash
 pnpm build:web     # vite build，前端静态产物在 apps/web/dist
-pnpm server:build  # esbuild 打包 → .hono/server.mjs，并把 dist 复制进 public
+pnpm server:build  # esbuild 打包 → .hono/server.mjs
 pnpm server:start  # node .hono/server.mjs，同源提供静态页面 + /api/** + /_ws
 ```
 
+- Hono 服务默认读取 `apps/web/dist` 提供页面；需要换目录时用 `PUBLIC_DIR` 指定，路径相对于 `apps/web/.hono/server.mjs` 解析，不依赖启动时的 cwd。
 - SQLite 数据文件默认落在 `apps/web/.data/`，生产环境用 `DB_FILE` 指定绝对路径（例如 `DB_FILE=/var/lib/app/data.db pnpm server:start`）。
 - 运行环境由 `APP_ENV`（优先）/ `NODE_ENV` 判定；生产环境不自动播种业务数据。
 - dev 不需要这套流程：`pnpm dev:web` 时 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供接口。详见[后端服务（Hono）](/zh/guide/essentials/backend)。

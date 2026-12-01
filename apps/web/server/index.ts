@@ -9,6 +9,7 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { serve } from '@hono/node-server';
 import { getMimeType } from 'hono/utils/mime';
@@ -28,8 +29,11 @@ startJobScheduler();
 
 const PORT = Number(process.env.PORT ?? process.env.NITRO_PORT ?? 6080);
 const HOST = process.env.HOST ?? '0.0.0.0';
-/** 静态产物目录：优先环境变量，缺省为 apps/web/public（构建后由 dist 复制而来） */
-const PUBLIC_DIR = process.env.PUBLIC_DIR ?? join(process.cwd(), 'public');
+/**
+ * 静态产物目录：优先环境变量，缺省为 apps/web/dist。
+ * 用 import.meta.url 定位，避免从仓库根目录启动时把 cwd/dist 误当产物目录。
+ */
+const PUBLIC_DIR = process.env.PUBLIC_DIR ?? fileURLToPath(new URL('../dist', import.meta.url));
 
 const app = createApp();
 
