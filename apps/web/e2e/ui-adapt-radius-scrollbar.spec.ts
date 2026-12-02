@@ -9,8 +9,9 @@ import { go, region, signIn } from './utils/app';
  *    由它按比例派生（0.25 / 0.5 / 0.75 / 1 / 1.5 / 2 / 3）。断言读的是浏览器算出来的
  *    计算样式，不是 CSS 里的字符串 —— 只有算出来的值能证明"动基准时整条刻度一起缩放"，
  *    不会出现卡片圆角变了、按钮没变那种两套尺度。
- * 2. **滚动条只在真正滚动的过程中出现**。默认走 reka ScrollArea 的 `scroll` 显隐：
- *    空闲和指针停留都不亮条，停止滚动 `hideDelay`（默认 800ms）后收起。
+ * 2. **滚动条只在菜单内容真的超高时出现**。默认走 reka ScrollArea 的 `auto` 显隐：
+ *    ResizeObserver 比对 viewport 与 scrollHeight，没溢出就不挂轨道，溢出才挂。
+ *    侧栏右边还有一根 4px 宽度拖拽条，平时必须透明，不能看起来像常驻滚动条。
  *    同时钉住"侧边栏不写手写滚动条样式"：滚动盒必须是 `scrollbar-width: none`
  *    （原生条由 reka 关掉），页面里也不该再有自绘条之外的可滚元素。
  */
@@ -32,8 +33,8 @@ const BASELINE = 16;
 /**
  * 读侧边栏滚动盒与它的轨道状态。
  *
- * `bars` 只列当前挂在 DOM 上的轨道：reka 的 `scroll` 型用 Presence 控制显隐，
- * 不该显示时元素直接不存在（不是靠 opacity 藏起来），所以判"没亮"用空数组。
+ * `bars` 只列当前挂在 DOM 上的轨道：reka 的 `auto` 型用 ResizeObserver 决定挂载，
+ * 内容没溢出时元素直接不存在（不是靠 opacity 藏起来），所以判"没亮"用空数组。
  */
 function readSidebarScroll(root: HTMLElement) {
   const viewport = root.querySelector(
@@ -102,53 +103,44 @@ test.describe('圆角基准与侧边栏滚动条', () => {
     await expect(card).toHaveCSS('border-top-left-radius', '24px');
   });
 
-  test('侧边栏滚动条空闲不亮，滚动时出现、停下自动收起', async ({ page }) => {
+  test('拖拽条平时透明，菜单超高才挂滚动条', async ({ page }) => {
     await signIn(page);
-    await go(page, '/system/user');
+    // 这个页面在 900px 高时菜单不超高，才能分别验「不超高」与「超高」两态
+    await go(page, '/account/center');
+
+    const sidebar = region(page, 'sidebar');
+    const read = () => sidebar.evaluate(readSidebarScroll);
+
+    /** 常规高度下菜单没超高：不能有任何轨道，拖拽条也不能冒充一根灰线 */
+    const idle = await read();
+    expect(idle.overflowY).toBe('scroll');
+    expect(idle.scrollbarWidth, '原生滚动条必须由 reka 关掉').toBe('none');
+    expect(idle.scrollHeight).toBeLessThanOrEqual(idle.clientHeight);
+    expect(idle.bars, '菜单没溢出就不该有轨道挂在 DOM 上').toEqual([]);
+    await expect(
+      sidebar.locator('[data-layout-sidebar-drag]'),
+    ).toHaveCSS('opacity', '0');
 
     /**
-     * 压到 300px 高让菜单必然溢出（实测滚动盒 180px、内容 308px）。
+     * 压到 300px 高让菜单必然溢出（实测滚动盒 180px、内容 352px）。
      * 先登录再改视口：外壳在超短首屏下不挂载（停在加载态），那不是这条用例要验的东西。
      */
     await page.setViewportSize({ height: 300, width: 1280 });
     await page.waitForTimeout(600);
 
-    const sidebar = region(page, 'sidebar');
-    const read = () => sidebar.evaluate(readSidebarScroll);
-
-    const idle = await read();
-    expect(idle.overflowY).toBe('scroll');
-    expect(idle.scrollbarWidth, '原生滚动条必须由 reka 关掉').toBe('none');
-    expect(idle.scrollHeight, '菜单没溢出就无法验证滚动条显隐').toBeGreaterThan(
-      idle.clientHeight,
-    );
-    expect(idle.bars, '空闲时不该有轨道挂在 DOM 上').toEqual([]);
-
-    const box = await sidebar.boundingBox();
-    if (!box) throw new Error('侧边栏没有尺寸');
-    // 指针全程停在侧边栏内部：换成 hover 型，轨道会因为这个而长亮
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-
-    await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(150);
-    const during = await read();
-    expect(during.scrollTop, '滚轮没滚动起来').toBeGreaterThan(0);
-    expect(during.bars).toEqual([
+    const overflow = await read();
+    expect(
+      overflow.scrollHeight,
+      '菜单没溢出就无法验证滚动条显隐',
+    ).toBeGreaterThan(overflow.clientHeight);
+    expect(overflow.bars).toEqual([
       { orientation: 'vertical', state: 'visible' },
     ]);
 
-    await page.waitForTimeout(1500);
-    const settled = await read();
-    expect(settled.bars, '停止滚动后应按 hideDelay 收起').toEqual([]);
-    expect(settled.scrollTop, '收起时不该把位置弹回顶部').toBe(
-      during.scrollTop,
-    );
-
-    await page.mouse.wheel(0, -120);
-    await page.waitForTimeout(150);
-    const again = await read();
-    expect(again.scrollTop).toBeLessThan(settled.scrollTop);
-    expect(again.bars.map((bar) => bar.state)).toEqual(['visible']);
+    /** 恢复高度后轨道必须随之卸载，不能停在 interacting 态长亮 */
+    await page.setViewportSize({ height: 900, width: 1280 });
+    await page.waitForTimeout(600);
+    expect((await read()).bars).toEqual([]);
   });
 
   test('页面里没有自绘条之外的滚动区（统一走内置 Scrollbar）', async ({

@@ -34,22 +34,14 @@ interface ImportMetaEnv {
    * token 由前端自动附加。
    */
   readonly VITE_WS_URL: string
+  /**
+   * 开发期后端：由 web/vite.config.ts 的官方 `nitro/vite` 插件与前端共用同一端口，
+   * 接口实现在 apps/web/server，SQLite 数据在 apps/web/.data。
+   */
   readonly VITE_APP_BASE_API: string
-  readonly VITE_ARCHIVER: boolean
-  /**
-   * 缓存加密密钥（SM4，必须为 32 字符，请替换为你自己的随机密钥）
-   * 生成方式: node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
-   */
-  readonly VITE_CACHE_ENCRYPT_KEY: string
-  /**
-   * 生产：前端静态产物与后端服务同源部署（node .output/server/index.mjs）。
-   * /api/* 由后端服务应答，SQLite 数据在 apps/web/.data（可用 DB_FILE 覆盖）。
-   */
-  readonly VITE_COMPRESS: boolean
+  readonly VITE_DEVTOOLS: boolean
   readonly VITE_INJECT_APP_LOADING: boolean
   readonly VITE_PORT: number
-  readonly VITE_PWA: boolean
-  readonly VITE_VISUALIZER: boolean
 }
 
 interface ImportMeta {

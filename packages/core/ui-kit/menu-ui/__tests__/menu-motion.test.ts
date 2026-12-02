@@ -1,5 +1,8 @@
 import type { MenuConfig } from '@antdv/types';
 
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 
@@ -21,6 +24,11 @@ const tree: MenuConfig[] = [
   },
   { name: 'Dashboard', path: '/dashboard', title: '分析面板' },
 ];
+
+const SRC_DIR = [
+  path.resolve(process.cwd(), 'src'),
+  path.resolve(process.cwd(), 'packages/core/ui-kit/menu-ui/src'),
+].find((dir) => existsSync(path.join(dir, 'BasicMenu.vue')))!;
 
 const mounted: Array<{ unmount: () => void }> = [];
 
@@ -135,6 +143,20 @@ describe('basicMenu —— 动效', () => {
     expect(iconRow.find('[data-menu-icon]').exists()).toBe(true);
   });
 
+  it('折叠目录撤掉缩进与箭头，把整行宽度留给图标', () => {
+    const expandedRow = mountMenu()
+      .findAll('[data-menu-key]')
+      .find((r) => r.attributes('data-menu-key') === 'Demo')!;
+    expect(expandedRow.find('[data-menu-arrow]').exists()).toBe(true);
+    expect(expandedRow.attributes('style') ?? '').toContain('padding-left: 16px');
+
+    const collapsedRow = mountMenu({ collapsed: true })
+      .findAll('[data-menu-key]')
+      .find((r) => r.attributes('data-menu-key') === 'Demo')!;
+    expect(collapsedRow.find('[data-menu-arrow]').exists()).toBe(false);
+    expect(collapsedRow.attributes('style') ?? '').not.toContain('padding-left');
+  });
+
   it('箭头随展开态旋转，且带 transform 过渡', () => {
     const collapsedMenu = mountMenu();
     const arrow = collapsedMenu
@@ -150,6 +172,32 @@ describe('basicMenu —— 动效', () => {
       .find((r) => r.attributes('data-menu-key') === 'Demo')!
       .find('[data-menu-arrow]')!;
     expect(openedArrow.attributes('style') ?? '').toContain('rotate(180deg)');
+  });
+
+  it('横向栏的箭头朝下并在 hover 展开时翻转，浮层内的子菜单仍朝右', () => {
+    const barArrow = mountMenu({ mode: 'horizontal' })
+      .findAll('[data-menu-key]')
+      .find((row) => row.attributes('data-menu-key') === 'Demo')!
+      .find('[data-menu-arrow]')!;
+    expect(barArrow.classes().join(' ')).toContain(
+      'group-data-[state=open]/menu-row:rotate-180',
+    );
+
+    const rowSource = readFileSync(
+      path.join(SRC_DIR, 'components/MenuRow.vue'),
+      'utf8',
+    );
+    expect(rowSource).toContain(
+      "variant === 'popup' ? 'carbon:chevron-right' : 'carbon:chevron-down'",
+    );
+  });
+
+  it('只有顶栏第一层浮层 portal，嵌套子层留在父面板里', () => {
+    const itemSource = readFileSync(
+      path.join(SRC_DIR, 'components/MenuItem.vue'),
+      'utf8',
+    );
+    expect(itemSource).toContain(':portal="variant === \'bar\'"');
   });
 
   it('浮层面板带进出场动画类（HoverCard 的 fade/zoom/slide）', async () => {

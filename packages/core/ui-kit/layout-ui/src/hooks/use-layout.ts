@@ -67,13 +67,18 @@ export function useLayoutStyle(options: () => LayoutTone): LayoutStyleApi {
    * `gap-4` 是七种形态共用的"区域之间留白"，`overflow-hidden` 保证内部
    * 任何一列溢出都不会把整页撑出滚动条（内容区自己有 Scrollbar）。
    *
+   * `w-full` 不能省：外壳是 `SidebarProvider`（flex 行）里的唯一 flex item，
+   * 宽度默认按内容算；侧栏从 210px 收到 64px 时它不会跟着补满，右侧就会
+   * 留下一条等于收缩量的空白。显式铺满父级后，内容列的 `flex-1` 才拿得到
+   * 正确的剩余宽度。
+   *
    * 底色走 `--muted` 而不是写死 `bg-gray-50 dark:bg-gray-900`：前者跟着 14 套
    * 预设的明暗与色相走（橙黄预设下画布是暖灰，而不是同一张中性灰纸），
    * 明暗也不需要再挂 `dark:` 变体 —— token 自己翻。
    */
   const shellClass = () =>
     cn(
-      'flex h-screen flex-col gap-4 overflow-hidden',
+      'flex h-screen w-full flex-col gap-4 overflow-hidden',
       tone.value.geek ? 'bg-[#0a0a0a]' : 'bg-muted',
     );
 
@@ -172,12 +177,19 @@ export function useLayoutStyle(options: () => LayoutTone): LayoutStyleApi {
       active && RAIL_ACTIVE_CLASS,
     );
 
-  /** 侧栏右边缘的拖拽条：盖在边框上，hover 才显形，不改变这一列的宽度 */
+  /**
+   * 侧栏右边缘的拖拽条：盖在边框上，hover / 拖动才显形，不改变这一列的宽度。
+   *
+   * `opacity-30` 不能写进默认类：这根 4px 竖条会常驻成一条灰线，和菜单滚动条
+   * 长得几乎一样，用户会以为"内容没超高也一直挂着滚动条"。默认透明度必须是 0，
+   * 只让 hover 与 `isDragging` 把它点亮。伪元素把命中区向左扩 4px，视觉仍是 4px。
+   */
   const dragHandleClass = () =>
     cn(
       'absolute inset-y-0 right-0 z-10 w-1 -translate-x-1/2 cursor-col-resize',
-      'transition-opacity duration-150 hover:opacity-100',
-      sidebarDark() ? 'bg-white/20 opacity-30' : 'bg-gray-300 opacity-30',
+      'opacity-0 transition-opacity duration-150 hover:opacity-100',
+      "after:absolute after:-left-1 after:inset-y-0 after:right-0 after:content-['']",
+      sidebarDark() ? 'bg-white/20' : 'bg-gray-300',
     );
 
   const footerClass = () =>

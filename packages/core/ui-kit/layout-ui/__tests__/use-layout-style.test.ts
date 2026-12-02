@@ -12,7 +12,7 @@ function styleOf(tone: LayoutTone) {
 describe('useLayoutStyle - 区域骨架', () => {
   it('外壳是纵向全屏且不产生页面滚动', () => {
     const shell = styleOf({}).shellClass();
-    expect(shell).toContain('flex h-screen flex-col');
+    expect(shell).toContain('flex h-screen w-full flex-col');
     expect(shell).toContain('overflow-hidden');
   });
 
@@ -116,6 +116,16 @@ describe('useLayoutStyle - 细节档位', () => {
     expect(cls).toContain('cursor-col-resize');
     expect(cls).toContain('w-1');
     expect(cls).toContain('inset-y-0');
+  });
+
+  it('侧栏拖拽条默认透明，只有 hover 才显形，不冒充滚动条', () => {
+    const cls = styleOf({}).dragHandleClass();
+    expect(cls).toContain('opacity-0');
+    expect(cls).toContain('hover:opacity-100');
+    expect(cls).not.toContain('opacity-30');
+    // 4px 视觉宽度不够点，伪元素把命中区往内容侧扩一格
+    expect(cls).toContain("after:content-['']");
+    expect(cls).toContain('after:-left-1');
   });
 
   it('深浅色与极客档下折叠条都带边界线与 hover 反馈', () => {

@@ -46,7 +46,14 @@ const showIcon = computed(() => Boolean(props.icon) || props.keepIconSlot);
 </script>
 
 <template>
-  <MenuText class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+  <!-- 折叠态不要 flex-1：否则图标贴在行左边缘，被缩进和箭头挤到看不见 -->
+  <MenuText
+    :class="
+      collapsed
+        ? 'flex w-auto shrink-0 items-center justify-center'
+        : 'flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden'
+    "
+  >
     <!-- 图标槽：宽度固定，缺图标时留空位而不是塌陷 -->
     <MenuText
       v-if="showIcon"

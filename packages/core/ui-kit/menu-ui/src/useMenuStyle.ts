@@ -6,6 +6,8 @@ import { cn } from '@antdv/shared/utils/cn';
 export type MenuVariant = 'bar' | 'inline' | 'popup';
 
 export interface MenuRowState {
+  /** 侧栏折叠：图标居中，文字/箭头/缩进全部撤掉 */
+  collapsed?: boolean;
   /** 目录且当前展开（内联态用得上：箭头要转向） */
   expanded?: boolean;
   disabled?: boolean;
@@ -19,8 +21,8 @@ export interface MenuStyleApi {
   /**
    * 行排版。
    *
-   * 折叠态不在这里处理：折叠时侧栏只画图标，文字与箭头由 `MenuLabel` 的
-   * `collapsed` 分支决定，样式层只负责「这一行看起来是什么样」。
+   * 折叠时侧栏只剩一列图标：撤掉缩进与右内边距、图标居中，箭头由
+   * `MenuRow` 直接不渲染；文字由 `MenuLabel` 的 `collapsed` 分支收起。
    */
   rowClass: (state: MenuRowState, variant: MenuVariant) => string;
   listClass: (variant: MenuVariant) => string;
@@ -107,6 +109,7 @@ export function useMenuStyle(
         'rounded-lg pr-3 text-sm transition-colors duration-200 outline-none',
         variant === 'bar' ? 'h-10 shrink-0' : 'my-0.5 h-10',
         textClass(),
+        variant === 'inline' && state.collapsed && 'justify-center px-0',
         !state.disabled && hoverClass(),
         state.disabled &&
           'cursor-not-allowed text-slate-400 opacity-60 hover:bg-transparent dark:text-slate-500',

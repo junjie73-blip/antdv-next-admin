@@ -30,6 +30,10 @@ const context = useMenuContext();
 const selected = computed(() => context.selectedKeys.value.has(props.node.key));
 const expanded = computed(() => context.openKeys.value.has(props.node.key));
 const hasChildren = computed(() => props.node.children.length > 0);
+/** 折叠侧栏只剩图标：不缩进、不画箭头，图标在 64px 宽的栏里居中 */
+const collapsed = computed(
+  () => props.variant === 'inline' && context.collapsed.value,
+);
 
 /**
  * 当前页面在谁家的子树里，谁就亮（等价 antd 的 `submenu-selected`）：
@@ -45,7 +49,7 @@ const inSelectedPath = computed(() => {
 });
 
 const indentStyle = computed(() => {
-  if (props.variant === 'bar') return undefined;
+  if (props.variant === 'bar' || collapsed.value) return undefined;
   const level =
     props.variant === 'popup'
       ? props.node.depth - (props.baseDepth ?? props.node.depth - 1)
@@ -81,6 +85,7 @@ function onClick() {
     :class="
       context.style.rowClass(
         {
+          collapsed,
           disabled: node.disabled,
           expanded,
           inSelectedPath,
@@ -129,10 +134,14 @@ function onClick() {
     />
 
     <Icon
-      v-if="hasChildren"
-      :class="context.style.arrowClass(variant)"
+      v-if="hasChildren && !collapsed"
+      :class="[
+        context.style.arrowClass(variant),
+        // 横向栏的面板朝下展开，箭头也朝下；HoverCard 打开时由 data-state 翻转
+        variant === 'bar' && 'group-data-[state=open]/menu-row:rotate-180',
+      ]"
       :icon="
-        variant === 'inline' ? 'carbon:chevron-down' : 'carbon:chevron-right'
+        variant === 'popup' ? 'carbon:chevron-right' : 'carbon:chevron-down'
       "
       :style="
         variant === 'inline' && expanded

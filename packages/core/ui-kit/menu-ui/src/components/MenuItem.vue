@@ -68,10 +68,15 @@ function onAccordionChange(value: string | string[] | undefined) {
       <!--
         面板尺寸交给内容（`w-max`）：菜单标题长短不一，定宽会把"组件示例"
         这种短标题也撑成 256px，浮层看起来像一块空板。
+
+        只有顶栏的第一层 portal 到 body；浮层里的子层必须留在父面板 DOM 内。
+        否则指针从二级面板移到三级面板时，父 HoverCard 会认为指针离开了内容区，
+        150ms 后把整条菜单链收掉——正是"移到最后一级菜单就关闭"的根因。
       -->
       <HoverCardContent
         align="start"
         :class="cn(context.style.panelClass(), 'w-max min-w-[160px] p-1')"
+        :portal="variant === 'bar'"
         :side="variant === 'bar' ? 'bottom' : 'right'"
         :side-offset="variant === 'bar' ? 2 : -8"
       >

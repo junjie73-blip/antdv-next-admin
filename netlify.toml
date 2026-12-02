@@ -1,0 +1,38 @@
+[build]
+  command = "pnpm build:web"
+  publish = "apps/web/dist"
+  functions = "apps/web/dist/.netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Hono 业务接口 + 同源运维端点交给 Netlify Function 处理。
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/openapi"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/docs"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+# hash 路由的 SPA 深链兜底。
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

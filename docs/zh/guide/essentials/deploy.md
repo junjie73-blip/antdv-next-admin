@@ -33,8 +33,18 @@ pnpm server:start  # node .hono/server.mjs，同源提供静态页面 + /api/** 
 
 - Hono 服务默认读取 `apps/web/dist` 提供页面；需要换目录时用 `PUBLIC_DIR` 指定，路径相对于 `apps/web/.hono/server.mjs` 解析，不依赖启动时的 cwd。
 - SQLite 数据文件默认落在 `apps/web/.data/`，生产环境用 `DB_FILE` 指定绝对路径（例如 `DB_FILE=/var/lib/app/data.db pnpm server:start`）。
-- 运行环境由 `APP_ENV`（优先）/ `NODE_ENV` 判定；生产环境不自动播种业务数据。
+- 运行环境由 `APP_ENV`（优先）/ `NODE_ENV` 判定；内置数据按 `seed_version` 播种，版本一致时保留已有业务数据。
 - dev 不需要这套流程：`pnpm dev:web` 时 Hono dev server 插件与 Vite dev server 同端口（默认 6080）提供接口。详见[后端服务（Hono）](/zh/guide/essentials/backend)。
+
+## 管理后台（Netlify）
+
+仓库根目录的 `netlify.toml` 已把**静态页面 + API** 配成一次部署：
+
+- `publish = "apps/web/dist"`：前端静态产物；
+- `functions = "apps/web/dist/.netlify/functions"`：函数源码在 `apps/web/netlify/functions/api.mjs`，`pnpm build:web` 末尾由 `netlify/build-function.mjs` 连同 Hono 服务端一起打成单文件放进 `dist/.netlify/functions/api.mjs`。发布链路只上传 `dist` 时也能带上接口；
+- `[[redirects]]` 把 `/api/*`、`/health`、`/openapi`、`/docs` 重写到该函数，`/*` 回退到 `index.html`。
+
+Netlify 控制台如果手动设过 Build command / Publish directory / Functions directory，UI 设置会覆盖 `netlify.toml`，需要对齐成上面三项。函数冷启动时会把 SQLite 落到 `/tmp/antdv-admin.sqlite`（函数目录只读，只有 `/tmp` 可写）：**数据随实例销毁，适合演示账号与只读展示，不做持久业务库**。要持久化就换 Node 常驻服务 + `DB_FILE` 挂持久卷。
 
 ## 管理后台（Vercel）
 

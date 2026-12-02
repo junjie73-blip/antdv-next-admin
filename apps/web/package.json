@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm vite build",
+    "build": "pnpm vite build && node netlify/build-function.mjs",
     "build-only": "pnpm run-p -- type-check \"build-only {@}\" --",
     "dev": "pnpm vite",
     "preview": "pnpm vite preview",

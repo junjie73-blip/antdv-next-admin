@@ -195,12 +195,13 @@ const collapseLabel = computed(() =>
 
     <!--
       拖拽条：盖在这一列右边框上的一根竖条，抬起把宽度交回使用方写偏好。
+      平时透明，hover / 拖动才显形，免得看起来像常驻滚动条。
       折叠态与浮动态不给（前者只有图标列，后者宽度属于抽屉）。
     -->
     <div
       v-if="showDragHandle"
       data-layout-sidebar-drag
-      :class="style.dragHandleClass()"
+      :class="cn(style.dragHandleClass(), isDragging && 'opacity-100 transition-none')"
       role="separator"
       aria-orientation="vertical"
       @pointerdown="startDrag"
