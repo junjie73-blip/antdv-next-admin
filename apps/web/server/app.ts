@@ -20,6 +20,7 @@ import { requireMfaMiddleware } from './middleware/require-mfa';
 import { tenantResolverMiddleware } from './middleware/tenant-resolver';
 import { timingMiddleware } from './middleware/timing';
 import { traceMiddleware } from './middleware/trace';
+import { spanMiddleware } from './observability/tracing';
 import type { AppVariables } from './types';
 
 export function createApp(): Hono<{ Variables: AppVariables }> {
@@ -27,16 +28,18 @@ export function createApp(): Hono<{ Variables: AppVariables }> {
 
   // ---- 全局中间件（顺序即执行顺序）----
   app.use('*', traceMiddleware);
-  app.use('*', timingMiddleware);
-  app.use('*', ipRuleMiddleware);
-  app.use('*', ddosMiddleware);
-  app.use('*', rateLimitMiddleware);
-  app.use('*', tenantResolverMiddleware);
-  app.use('*', authMiddleware);
-  app.use('*', rbacMiddleware);
-  app.use('*', requireMfaMiddleware);
-  app.use('*', dataScopeMiddleware);
-  app.use('*', auditMiddleware);
+  // trace 先建立 ALS 上下文，之后每个中间件都是父 span 的子节点；
+  // Hono 的 next() 天然形成嵌套，瀑布图可直接还原真实执行层级。
+  app.use('*', spanMiddleware('middleware.timing', timingMiddleware));
+  app.use('*', spanMiddleware('middleware.ipRule', ipRuleMiddleware));
+  app.use('*', spanMiddleware('middleware.ddos', ddosMiddleware));
+  app.use('*', spanMiddleware('middleware.rateLimit', rateLimitMiddleware));
+  app.use('*', spanMiddleware('middleware.tenant', tenantResolverMiddleware));
+  app.use('*', spanMiddleware('middleware.auth', authMiddleware));
+  app.use('*', spanMiddleware('middleware.rbac', rbacMiddleware));
+  app.use('*', spanMiddleware('middleware.mfa', requireMfaMiddleware));
+  app.use('*', spanMiddleware('middleware.dataScope', dataScopeMiddleware));
+  app.use('*', spanMiddleware('middleware.audit', auditMiddleware));
 
   // ---- 健康检查 ----
   app.get('/health', (c) => c.json({ status: 'ok' }));

@@ -50,6 +50,8 @@ const PAGES = [
   'src/views/system/monitor/index.vue',
   'src/views/system/client-log/index.vue',
   'src/views/system/captcha-log/index.vue',
+  'src/views/system/trace/index.vue',
+  'src/views/system/slow-sql/index.vue',
   'src/views/system/config/index.vue',
   'src/views/system/org-chart/index.vue',
   'src/views/security/dashboard/index.vue',

@@ -20,6 +20,9 @@ async function getApp() {
       const { installLogHooks } = await import('../../server/logging-setup.ts');
       installLogHooks();
 
+      const { installObservability } = await import('../../server/observability/install.ts');
+      installObservability();
+
       const { createApp } = await import('../../server/app.ts');
       return createApp();
     })().catch((error) => {

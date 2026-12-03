@@ -33,7 +33,7 @@ it('tb_app_data 包含全部内置数据集且结构正确', async () => {
   expect(readAppData<unknown[]>('report_datasets')).toHaveLength(4);
   expect(readAppData<unknown[]>('chart_widgets')).toHaveLength(7);
   expect(readAppData<unknown[]>('config_panels')).toHaveLength(7);
-  expect(readAppData<string[]>('builtin_permission_codes')).toHaveLength(53);
+  expect(readAppData<string[]>('builtin_permission_codes')).toHaveLength(55);
   expect(readAppData<{ healthScore: number }>('monitor_snapshot').healthScore).toBeGreaterThan(0);
 });
 

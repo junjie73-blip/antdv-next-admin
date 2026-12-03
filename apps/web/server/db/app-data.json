@@ -52,7 +52,9 @@
     "system:log:add",
     "system:log:edit",
     "system:log:remove",
-    "system:log:assign"
+    "system:log:assign",
+    "system:trace:list",
+    "system:slow-sql:list"
   ],
   "chart_widgets": [
     {

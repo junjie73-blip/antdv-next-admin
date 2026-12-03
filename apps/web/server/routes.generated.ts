@@ -1,6 +1,6 @@
 /**
  * 路由注册清单（由 server/generate-routes.mjs 生成，勿手改）。
- * 共 172 个 handler，按各自 __route 元信息注册。
+ * 共 177 个 handler，按各自 __route 元信息注册。
  * 注册器内部按路径 specificity 排序，保证静态路径优先于 /:id 动态段。
  */
 import type { Hono } from 'hono';
@@ -167,6 +167,11 @@ import api_system_settings__id__delete from './api/system/settings/[id].delete';
 import api_system_settings__id__put from './api/system/settings/[id].put';
 import api_system_settings_index_post from './api/system/settings/index.post';
 import api_system_settings_list_get from './api/system/settings/list.get';
+import api_system_slow_sql_index_get from './api/system/slow-sql/index.get';
+import api_system_slow_sql_stats_get from './api/system/slow-sql/stats.get';
+import api_system_trace__traceId__get from './api/system/trace/[traceId].get';
+import api_system_trace_index_get from './api/system/trace/index.get';
+import api_system_trace_stats_get from './api/system/trace/stats.get';
 import api_system_user__id__roles_get from './api/system/user/[id]/roles.get';
 import api_system_user__id__roles_put from './api/system/user/[id]/roles.put';
 import api_system_user__id__delete from './api/system/user/[id].delete';
@@ -342,6 +347,11 @@ export function registerRoutes(app: Hono): void {
   api_system_settings__id__put,
   api_system_settings_index_post,
   api_system_settings_list_get,
+  api_system_slow_sql_index_get,
+  api_system_slow_sql_stats_get,
+  api_system_trace__traceId__get,
+  api_system_trace_index_get,
+  api_system_trace_stats_get,
   api_system_user__id__roles_get,
   api_system_user__id__roles_put,
   api_system_user__id__delete,

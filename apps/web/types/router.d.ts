@@ -591,6 +591,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/system/slow-sql/': RouteRecordInfo<
+      '/system/slow-sql/',
+      '/system/slow-sql',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/system/trace/': RouteRecordInfo<
+      '/system/trace/',
+      '/system/trace',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/system/user/': RouteRecordInfo<
       '/system/user/',
       '/system/user',
@@ -1246,6 +1260,22 @@ declare module 'vue-router/auto-routes' {
     'src/views/system/settings/index.vue': {
       routes:
         | '/system/settings/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/system/slow-sql/index.vue': {
+      routes:
+        | '/system/slow-sql/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/system/trace/index.vue': {
+      routes:
+        | '/system/trace/'
       views:
         | never
       pathParamNames:

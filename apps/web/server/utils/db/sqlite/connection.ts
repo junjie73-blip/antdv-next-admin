@@ -16,6 +16,7 @@
 import { createDatabase } from 'db0';
 import nodeSqliteConnector from 'db0/connectors/node-sqlite';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +34,77 @@ export interface DbStatement {
   all(...params: unknown[]): unknown[];
   get(...params: unknown[]): unknown;
   run(...params: unknown[]): unknown;
+}
+
+/**
+ * SQL 观察器：连接层只负责计时并抛出结构化事件，
+ * 「是否记录 span / 是否算慢 SQL」由 observability 层决定（避免循环依赖）。
+ */
+export interface QueryObservation {
+  sql: string;
+  operation: 'all' | 'get' | 'run';
+  durationMs: number;
+  params: readonly unknown[];
+  rowCount?: number;
+}
+
+type QueryObserver = (observation: QueryObservation) => void;
+
+let queryObserver: QueryObserver | undefined;
+
+/** 注册 SQL 观察器（幂等，后注册覆盖前者） */
+export function setQueryObserver(observer: QueryObserver | undefined): void {
+  queryObserver = observer;
+}
+
+/** 给原生连接套上计时层；热路径开销仅为一次 performance.now() */
+function instrument(db: DbConnection): DbConnection {
+  const originalPrepare = db.prepare.bind(db);
+
+  function timed<T>(
+    sql: string,
+    operation: QueryObservation['operation'],
+    params: unknown[],
+    fn: () => T,
+  ): T {
+    const startedAt = performance.now();
+    let result: T | undefined;
+    try {
+      result = fn();
+      return result;
+    } finally {
+      const observer = queryObserver;
+      if (observer) {
+        try {
+          observer({
+            sql,
+            operation,
+            durationMs: performance.now() - startedAt,
+            params,
+            ...(Array.isArray(result) ? { rowCount: result.length } : {}),
+          });
+        } catch {
+          // 采集失败绝不能影响业务 SQL
+        }
+      }
+    }
+  }
+
+  return {
+    close: () => db.close(),
+    exec: (sql: string) => db.exec(sql),
+    prepare(sql: string): DbStatement {
+      const statement = originalPrepare(sql);
+      return {
+        all: (...params: unknown[]) =>
+          timed(sql, 'all', params, () => statement.all(...params)),
+        get: (...params: unknown[]) =>
+          timed(sql, 'get', params, () => statement.get(...params)),
+        run: (...params: unknown[]) =>
+          timed(sql, 'run', params, () => statement.run(...params)),
+      };
+    },
+  };
 }
 
 const CONNECTION_KEY = Symbol.for('antdv.server.sqlite.connection');
@@ -101,7 +173,7 @@ function createConnection(file: string): DbConnection {
   // getInstance() 的运行时返回值是同步 DatabaseSync（类型声明放宽为 Promise）。
   const client = db.getInstance() as unknown as DbConnection;
   globalRef()[DRIVER_KEY] = 'node-sqlite(db0)';
-  return client;
+  return instrument(client);
 }
 
 /**

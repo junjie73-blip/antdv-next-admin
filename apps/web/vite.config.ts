@@ -19,13 +19,16 @@ function honoDevServer(): Plugin {
       // 若与 db-init 并发 import，旧结构库会先建新索引而报 no such column。
       const dbInit = await import('./server/db-init');
       dbInit.initializeDatabase();
-      // 与生产入口一致的底座初始化：日志钩子 + 定时任务调度器
-      const [loggingSetup, jobBootstrap] = await Promise.all([
+      // 与生产入口一致的底座初始化：日志钩子 + 定时任务调度器 + SQL 观察器。
+      // 观察器必须在 app 之前安装：app 的模块求值会立刻 getDb() 并套上连接装饰器。
+      const [loggingSetup, jobBootstrap, observability] = await Promise.all([
         import('./server/logging-setup'),
         import('./server/job-bootstrap'),
+        import('./server/observability/install'),
       ]);
       loggingSetup.installLogHooks();
       jobBootstrap.startJobScheduler();
+      observability.installObservability();
       const mod = await import('./server/app');
       cachedApp = mod.createApp() as unknown as FetchApp;
     }

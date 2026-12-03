@@ -189,6 +189,20 @@ const list: BackendMenu[] = [
         icon: 'carbon:screen',
         path: '/system/monitor',
       },
+      {
+        menuName: '链路追踪',
+        name: 'SystemTrace',
+        icon: 'carbon:activity',
+        path: '/system/trace',
+        keepAlive: true,
+      },
+      {
+        menuName: '慢 SQL 面板',
+        name: 'SystemSlowSql',
+        icon: 'carbon:data-base',
+        path: '/system/slow-sql',
+        keepAlive: true,
+      },
     ],
   },
   {

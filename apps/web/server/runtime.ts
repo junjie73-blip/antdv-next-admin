@@ -22,6 +22,8 @@ import {
 } from './utils/db/security-advanced';
 import { sanitizePayload, stringifyPayload } from './utils/security/masking';
 import { registerRoutePermission } from './permission-registry';
+import { annotateTrace } from './observability/trace-context';
+import { runInSpan } from './observability/tracing';
 
 /** 运行时日志钩子：由统一日志模块注入落库实现，保持本层与存储解耦 */
 export interface RuntimeLogHooks {
@@ -254,12 +256,19 @@ export function defineRoute(definition: RouteDefinition): RegisteredHandler {
     const startedAt = new Date();
     const timerStart = performance.now();
     const context = await toRouteInput(c, definition.path);
+    const actor = resolveAccount(context.headers).profile.username;
+    annotateTrace({ actor });
 
     let body: unknown;
     let code = 200;
     let status = 200;
     try {
-      const result = await definition.handler(context);
+      const result = await runInSpan(
+        'route.handler',
+        'route',
+        () => definition.handler(context),
+        { method, path: definition.path, actor },
+      );
       if (isEnvelopeLike(result)) code = result.code;
       body = result;
     } catch (error) {
@@ -277,7 +286,6 @@ export function defineRoute(definition: RouteDefinition): RegisteredHandler {
 
     // 统一日志钩子：由日志模块注入落库实现，本层只提供结构化事件
     const level = code >= 500 || status >= 500 ? 'error' : code >= 400 ? 'warn' : 'info';
-    const actor = resolveAccount(context.headers).profile.username;
     const requestBody = stringifyPayload(
       sanitizePayload(context.body, maskPolicySnapshot()),
     ).slice(0, 2000);

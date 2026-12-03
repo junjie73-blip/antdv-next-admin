@@ -18,12 +18,15 @@ import { createApp } from './app';
 import { initializeDatabase } from './db-init';
 import { startJobScheduler } from './job-bootstrap';
 import { installLogHooks } from './logging-setup';
+import { installObservability } from './observability/install';
 import { attachWebSocket } from './ws';
 
 // 启动前初始化数据库（建表 + 按版本灌入内置数据）
 initializeDatabase();
 // 统一日志钩子（请求日志 + 错误日志落库）
 installLogHooks();
+// SQL 观察器（链路 span + 慢 SQL 采集）
+installObservability();
 // 定时任务调度器（内置 handler 注册 + 轮询启动）
 startJobScheduler();
 

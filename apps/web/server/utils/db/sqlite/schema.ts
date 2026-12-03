@@ -13,7 +13,7 @@
  */
 
 /** 播种版本戳：DDL 或种子规则变更后 +1，服务启动检测不匹配会自动重建 */
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 13;
 
 /** 元数据表：存放 seed_version 等 */
 export const META_TABLE = '__meta';
@@ -72,6 +72,9 @@ export const ENTITY_TABLES = [
   // 统一日志：全链路请求日志、错误异常日志
   'tb_request_log',
   'tb_error_log',
+  // 可观测性：链路 span 树与慢 SQL 明细
+  'tb_trace_span',
+  'tb_slow_sql',
   // 应用数据：报表数据集 / 图表组件 / 监控快照 / 配置面板与默认值 / 详情元数据 / 字段标签
   // 统一以 JSON 落到 key → data，源码侧不再内嵌任何记录型数据
   'tb_app_data',
@@ -618,6 +621,39 @@ export const ENTITY_FIELDS: Record<string, FieldDef[]> = {
     { name: 'source', kind: 'text' },
     { name: 'updatedAt', kind: 'text' },
   ],
+  'tb_trace_span': [
+    { name: 'id', kind: 'real' },
+    { name: 'traceId', kind: 'text' },
+    { name: 'spanId', kind: 'text' },
+    { name: 'parentSpanId', kind: 'text' },
+    { name: 'name', kind: 'text' },
+    { name: 'kind', kind: 'text' },
+    { name: 'startTime', kind: 'text' },
+    { name: 'durationMs', kind: 'real' },
+    { name: 'status', kind: 'real' },
+    { name: 'level', kind: 'text' },
+    { name: 'method', kind: 'text' },
+    { name: 'path', kind: 'text' },
+    { name: 'actor', kind: 'text' },
+    { name: 'attributes', kind: 'text' },
+    { name: 'updatedAt', kind: 'text' },
+  ],
+  'tb_slow_sql': [
+    { name: 'id', kind: 'real' },
+    { name: 'traceId', kind: 'text' },
+    { name: 'spanId', kind: 'text' },
+    { name: 'sql', kind: 'text' },
+    { name: 'operation', kind: 'text' },
+    { name: 'tableName', kind: 'text' },
+    { name: 'params', kind: 'text' },
+    { name: 'durationMs', kind: 'real' },
+    { name: 'rowCount', kind: 'real' },
+    { name: 'method', kind: 'text' },
+    { name: 'path', kind: 'text' },
+    { name: 'actor', kind: 'text' },
+    { name: 'thresholdMs', kind: 'real' },
+    { name: 'updatedAt', kind: 'text' },
+  ],
   // 应用数据：key 存 biz_id，完整业务对象存 data JSON；value 不单独建列
   'tb_app_data': [
     { name: 'id', kind: 'text' },
@@ -643,6 +679,8 @@ function fieldIndexes(table: string): string[] {
     'status', 'deptId', 'type', 'username', 'roleId', 'userId', 'applicantId', 'assigneeId',
     // 新增模块高频过滤列
     'code', 'traceId', 'jobId', 'recordId', 'assignee', 'parentId', 'level', 'action',
+    // 可观测性高频过滤列
+    'spanId', 'kind', 'tableName', 'operation',
   ]);
   return (ENTITY_FIELDS[table] ?? [])
     .filter((d) => indexed.has(d.name))

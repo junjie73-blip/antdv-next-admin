@@ -2,7 +2,7 @@
 -- 单一真源：server/utils/db/sqlite/schema.ts
 -- 执行方式：Hono 启动时由 db-init.ts 执行 SCHEMA_SQL
 -- 全部语句可重复执行（CREATE IF NOT EXISTS / INSERT OR REPLACE）
--- seed_version = 12
+-- seed_version = 13
 
 -- ========== 建库级 PRAGMA ==========
 PRAGMA journal_mode = WAL;
@@ -1216,6 +1216,76 @@ CREATE INDEX IF NOT EXISTS idx_tb_error_log_tenant ON tb_error_log(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tb_error_log_traceid ON tb_error_log("traceId");
 CREATE INDEX IF NOT EXISTS idx_tb_error_log_level ON tb_error_log("level");
 CREATE INDEX IF NOT EXISTS idx_tb_error_log_code ON tb_error_log("code");
+
+-- ---- DDL ----
+CREATE TABLE IF NOT EXISTS tb_trace_span (
+  _pk        TEXT PRIMARY KEY,
+  biz_id     TEXT UNIQUE,
+  tenant_id  TEXT NOT NULL DEFAULT 'default',
+  "id"                REAL,
+  "traceId"           TEXT,
+  "spanId"            TEXT,
+  "parentSpanId"      TEXT,
+  "name"              TEXT,
+  "kind"              TEXT,
+  "startTime"         TEXT,
+  "durationMs"        REAL,
+  "status"            REAL,
+  "level"             TEXT,
+  "method"            TEXT,
+  "path"              TEXT,
+  "actor"             TEXT,
+  "attributes"        TEXT,
+  "updatedAt"         TEXT,
+  data       TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_deleted ON tb_trace_span(deleted);
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_biz ON tb_trace_span(biz_id);
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_created ON tb_trace_span(created_at);
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_tenant ON tb_trace_span(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_traceid ON tb_trace_span("traceId");
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_spanid ON tb_trace_span("spanId");
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_kind ON tb_trace_span("kind");
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_status ON tb_trace_span("status");
+CREATE INDEX IF NOT EXISTS idx_tb_trace_span_level ON tb_trace_span("level");
+
+-- ---- DDL ----
+CREATE TABLE IF NOT EXISTS tb_slow_sql (
+  _pk        TEXT PRIMARY KEY,
+  biz_id     TEXT UNIQUE,
+  tenant_id  TEXT NOT NULL DEFAULT 'default',
+  "id"                REAL,
+  "traceId"           TEXT,
+  "spanId"            TEXT,
+  "sql"               TEXT,
+  "operation"         TEXT,
+  "tableName"         TEXT,
+  "params"            TEXT,
+  "durationMs"        REAL,
+  "rowCount"          REAL,
+  "method"            TEXT,
+  "path"              TEXT,
+  "actor"             TEXT,
+  "thresholdMs"       REAL,
+  "updatedAt"         TEXT,
+  data       TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_deleted ON tb_slow_sql(deleted);
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_biz ON tb_slow_sql(biz_id);
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_created ON tb_slow_sql(created_at);
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_tenant ON tb_slow_sql(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_traceid ON tb_slow_sql("traceId");
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_spanid ON tb_slow_sql("spanId");
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_operation ON tb_slow_sql("operation");
+CREATE INDEX IF NOT EXISTS idx_tb_slow_sql_tablename ON tb_slow_sql("tableName");
 
 -- ---- DDL ----
 CREATE TABLE IF NOT EXISTS tb_app_data (

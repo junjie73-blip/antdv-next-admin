@@ -43,6 +43,8 @@ export const PermissionCode = {
   FILE_DOWNLOAD: 'system:file:download',
   FILE_REMOVE: 'system:file:remove',
   LOG_LIST: 'system:log:list',
+  TRACE_LIST: 'system:trace:list',
+  SLOW_SQL_LIST: 'system:slow-sql:list',
   JOB_LIST: 'job:list',
   JOB_ADD: 'job:add',
   JOB_EDIT: 'job:edit',
