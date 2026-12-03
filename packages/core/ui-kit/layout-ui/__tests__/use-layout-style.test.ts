@@ -12,7 +12,7 @@ function styleOf(tone: LayoutTone) {
 describe('useLayoutStyle - 区域骨架', () => {
   it('外壳是纵向全屏且不产生页面滚动', () => {
     const shell = styleOf({}).shellClass();
-    expect(shell).toContain('flex h-screen w-full flex-col');
+    expect(shell).toContain('flex h-screen min-w-0 w-full flex-1 flex-col');
     expect(shell).toContain('overflow-hidden');
   });
 

@@ -67,10 +67,10 @@ export function useLayoutStyle(options: () => LayoutTone): LayoutStyleApi {
    * `gap-4` 是七种形态共用的"区域之间留白"，`overflow-hidden` 保证内部
    * 任何一列溢出都不会把整页撑出滚动条（内容区自己有 Scrollbar）。
    *
-   * `w-full` 不能省：外壳是 `SidebarProvider`（flex 行）里的唯一 flex item，
-   * 宽度默认按内容算；侧栏从 210px 收到 64px 时它不会跟着补满，右侧就会
-   * 留下一条等于收缩量的空白。显式铺满父级后，内容列的 `flex-1` 才拿得到
-   * 正确的剩余宽度。
+   * `w-full` / `flex-1` / `min-w-0` 不能省：外壳是 `SidebarProvider`（flex 行）
+   * 里的唯一 flex item，宽度默认按内容算；侧栏从 210px 收到 64px 时它不会
+   * 跟着补满，右侧就会留下一条等于收缩量的空白。显式铺满并允许伸展后，
+   * 内容列的 `flex-1` 才拿得到正确的剩余宽度，`min-w-0` 防止子表格把外壳撑宽。
    *
    * 底色走 `--muted` 而不是写死 `bg-gray-50 dark:bg-gray-900`：前者跟着 14 套
    * 预设的明暗与色相走（橙黄预设下画布是暖灰，而不是同一张中性灰纸），
@@ -78,7 +78,7 @@ export function useLayoutStyle(options: () => LayoutTone): LayoutStyleApi {
    */
   const shellClass = () =>
     cn(
-      'flex h-screen w-full flex-col gap-4 overflow-hidden',
+      'flex h-screen min-w-0 w-full flex-1 flex-col gap-4 overflow-hidden',
       tone.value.geek ? 'bg-[#0a0a0a]' : 'bg-muted',
     );
 

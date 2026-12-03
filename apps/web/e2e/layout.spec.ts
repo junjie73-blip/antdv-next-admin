@@ -90,6 +90,16 @@ test.describe('布局形态', () => {
     await signIn(page);
   });
 
+  // 线上曾出现应用只占左侧约 420px：外壳作为 flex item 未按内容补满。
+  test('布局外壳铺满视口宽度', async ({ page }) => {
+    await go(page, '/system/user');
+    const shell = page.locator('[data-slot="sidebar-wrapper"] > div').first();
+    const box = await shell.boundingBox();
+    const viewportWidth = page.viewportSize()?.width ?? 1280;
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThan(viewportWidth - 2);
+  });
+
   for (const [mode, expected] of CASES) {
     test(`${mode}：区域开关与蓝图一致`, async ({ page }) => {
       const errors = watchErrors(page);
