@@ -1,6 +1,6 @@
 /**
  * 路由注册清单（由 server/generate-routes.mjs 生成，勿手改）。
- * 共 169 个 handler，按各自 __route 元信息注册。
+ * 共 172 个 handler，按各自 __route 元信息注册。
  * 注册器内部按路径 specificity 排序，保证静态路径优先于 /:id 动态段。
  */
 import type { Hono } from 'hono';
@@ -20,6 +20,7 @@ import api_ai_control_plane_provider__id__delete from './api/ai/control-plane/pr
 import api_ai_control_plane_provider_list_get from './api/ai/control-plane/provider/list.get';
 import api_ai_control_plane_provider_save_post from './api/ai/control-plane/provider/save.post';
 import api_ai_control_plane_trace_list_get from './api/ai/control-plane/trace/list.get';
+import api_ai_control_plane_trace_save_post from './api/ai/control-plane/trace/save.post';
 import api_ai_flow__id__delete from './api/ai/flow/[id].delete';
 import api_ai_flow_list_get from './api/ai/flow/list.get';
 import api_ai_flow_save_post from './api/ai/flow/save.post';
@@ -51,10 +52,12 @@ import api_approval_mine_withdraw_post from './api/approval/mine/withdraw.post';
 import api_approval_monitor_list_get from './api/approval/monitor/list.get';
 import api_approval_monitor_summary_get from './api/approval/monitor/summary.get';
 import api_approval_template__id__delete from './api/approval/template/[id].delete';
+import api_approval_template__id__get from './api/approval/template/[id].get';
 import api_approval_template__id__put from './api/approval/template/[id].put';
 import api_approval_template_index_post from './api/approval/template/index.post';
 import api_approval_template_list_get from './api/approval/template/list.get';
 import api_approval_template_options_get from './api/approval/template/options.get';
+import api_approval_template_simulate_post from './api/approval/template/simulate.post';
 import api_approval_timeout_scan_post from './api/approval/timeout/scan.post';
 import api_approval_todo_list_get from './api/approval/todo/list.get';
 import api_auth_login_post from './api/auth/login.post';
@@ -192,6 +195,7 @@ export function registerRoutes(app: Hono): void {
   api_ai_control_plane_provider_list_get,
   api_ai_control_plane_provider_save_post,
   api_ai_control_plane_trace_list_get,
+  api_ai_control_plane_trace_save_post,
   api_ai_flow__id__delete,
   api_ai_flow_list_get,
   api_ai_flow_save_post,
@@ -223,10 +227,12 @@ export function registerRoutes(app: Hono): void {
   api_approval_monitor_list_get,
   api_approval_monitor_summary_get,
   api_approval_template__id__delete,
+  api_approval_template__id__get,
   api_approval_template__id__put,
   api_approval_template_index_post,
   api_approval_template_list_get,
   api_approval_template_options_get,
+  api_approval_template_simulate_post,
   api_approval_timeout_scan_post,
   api_approval_todo_list_get,
   api_auth_login_post,

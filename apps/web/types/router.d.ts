@@ -108,8 +108,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/approval/mine/': RouteRecordInfo<
-      '/approval/mine/',
+    'ApprovalMine': RouteRecordInfo<
+      'ApprovalMine',
       '/approval/mine',
       Record<never, never>,
       Record<never, never>,
@@ -118,6 +118,13 @@ declare module 'vue-router/auto-routes' {
     '/approval/monitor/': RouteRecordInfo<
       '/approval/monitor/',
       '/approval/monitor',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    'ApprovalTemplate': RouteRecordInfo<
+      'ApprovalTemplate',
+      '/approval/template',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -694,7 +701,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/approval/mine/index.vue': {
       routes:
-        | '/approval/mine/'
+        | 'ApprovalMine'
       views:
         | never
       pathParamNames:
@@ -703,6 +710,14 @@ declare module 'vue-router/auto-routes' {
     'src/views/approval/monitor/index.vue': {
       routes:
         | '/approval/monitor/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/approval/template/index.vue': {
+      routes:
+        | 'ApprovalTemplate'
       views:
         | never
       pathParamNames:

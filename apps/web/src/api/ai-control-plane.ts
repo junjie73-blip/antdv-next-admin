@@ -83,3 +83,21 @@ export function saveControlPlane<T>(
 export function deleteControlPlane(kind: WritableCpKind, id: number) {
   return del<void>(DELETE_PATH[kind](id));
 }
+
+/** Copilot 工具终态审计：只追单条 Trace，不提供 Trace 的 save/delete 通用入口 */
+export interface CpTraceSaveInput {
+  args?: string | Record<string, unknown>;
+  ms?: number;
+  result: 'cancelled' | 'error' | 'success';
+  route?: string;
+  tokens?: number;
+  tool: string;
+  traceId: string;
+}
+
+export function saveCpTrace(data: CpTraceSaveInput) {
+  return post<{ id: number; traceId: string }>(
+    '/ai/control-plane/trace/save',
+    data as unknown as Record<string, unknown>,
+  );
+}

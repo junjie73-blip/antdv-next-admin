@@ -125,6 +125,28 @@ export interface ToolAuditEvent {
   route: string;
 }
 
+/** 当前操作者身份：只传值，不持有 pinia / store 实例 */
+export interface AiActor {
+  username: string;
+  roles: string[];
+  permissions: string[];
+}
+
+/** 应用层注入的业务能力：工具层只声明签名，不认识具体 API */
+export interface AiBusinessTools {
+  queryApprovals(args: Record<string, unknown>): Promise<unknown>;
+  queryStats(args: Record<string, unknown>): Promise<unknown>;
+  submitApprovalAction(args: Record<string, unknown>): Promise<unknown>;
+}
+
+/** 已被确认、但尚未执行的写操作，按 traceId 幂等 */
+export interface AiPendingAction {
+  tool: string;
+  args: Record<string, unknown>;
+  actor?: AiActor;
+  createdAt: number;
+}
+
 /** 工具唯一依赖的运行时接口 */
 export interface ToolRuntime {
   context(): AiContextSnapshot;
@@ -132,4 +154,12 @@ export interface ToolRuntime {
   form(target?: string): FormHandle | undefined;
   navigate(intent: NavigateIntent): Promise<ToolOutcome>;
   audit(event: ToolAuditEvent): void;
+  /** 当前操作者；应用层从 useUserStore 注入 */
+  actor?: () => AiActor;
+  /** 权限判定；返回 false 时业务工具拒绝执行，不调用 business */
+  can?: (permission: string) => boolean;
+  /** 业务查询/提交能力；未注入时业务工具返回 ok:false */
+  business?: AiBusinessTools;
+  /** 待确认动作登记表；未注入时由应用层自行按 traceId 注册 */
+  pendingActions?: Map<string, AiPendingAction>;
 }

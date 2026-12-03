@@ -196,3 +196,116 @@ describe('createAiTools', () => {
     expect(runtime.navigated).toMatchObject([{ routeName: 'ApprovalMine' }]);
   });
 });
+
+describe('权限感知业务工具', () => {
+  function businessRuntime(can: (code: string) => boolean = () => true) {
+    const calls = {
+      queryApprovals: [] as unknown[],
+      queryStats: [] as unknown[],
+      submitApprovalAction: [] as unknown[],
+    };
+    const pendingActions = new Map<string, { args: Record<string, unknown> }>();
+    const runtime = mockRuntime({
+      can,
+      business: {
+        queryApprovals: async (args) => {
+          calls.queryApprovals.push(args);
+          return { list: [], total: 0 };
+        },
+        queryStats: async (args) => {
+          calls.queryStats.push(args);
+          return { healthScore: 90 };
+        },
+        submitApprovalAction: async (args) => {
+          calls.submitApprovalAction.push(args);
+          return { ok: true };
+        },
+      },
+      pendingActions: pendingActions as never,
+    });
+    return { calls, pendingActions, runtime };
+  }
+
+  function call(
+    execute: ((args: any, context: any) => unknown) | undefined,
+    args: unknown,
+  ) {
+    return execute?.(args, {
+      signal: new AbortController().signal,
+      toolCallId: 'biz_1',
+    }) as Promise<{
+      ok: boolean;
+      message: string;
+      traceId: string;
+      confirmation?: { defaultAction: string };
+    }>;
+  }
+
+  it('query_approvals 无权限时拒绝且不调用 business', async () => {
+    const { calls, runtime } = businessRuntime(() => false);
+    const tools = createAiTools(runtime);
+    const result = await call(tools.queryApprovals.execute, { status: 'pending' });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('无权执行');
+    expect(calls.queryApprovals).toHaveLength(0);
+    expect(runtime.audits).toMatchObject([{ result: 'error', tool: 'query_approvals' }]);
+  });
+
+  it('query_approvals 成功时透传白名单参数并写成功审计', async () => {
+    const { calls, runtime } = businessRuntime();
+    const tools = createAiTools(runtime);
+    const result = await call(tools.queryApprovals.execute, {
+      keyword: '采购',
+      limit: 3,
+      status: 'pending',
+      injected: 'ignored',
+    });
+    expect(result.ok).toBe(true);
+    expect(calls.queryApprovals).toEqual([
+      { keyword: '采购', limit: 3, status: 'pending' },
+    ]);
+    expect(runtime.audits).toMatchObject([{ result: 'success', tool: 'query_approvals' }]);
+  });
+
+  it('business 抛错时统一 ok:false 并写 error 审计', async () => {
+    const { runtime } = businessRuntime();
+    runtime.business!.queryStats = async () => {
+      throw new Error('监控服务不可用');
+    };
+    const tools = createAiTools(runtime);
+    const result = await call(tools.querySystemStats.execute, { metric: 'system' });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('监控服务不可用');
+    expect(runtime.audits).toMatchObject([{ result: 'error', tool: 'query_system_stats' }]);
+  });
+
+  it('submit_approval_action 只登记待执行动作，不调用 business 写接口', async () => {
+    const { calls, pendingActions, runtime } = businessRuntime();
+    const tools = createAiTools(runtime);
+    const result = (await call(tools.submitApprovalAction.execute, {
+      action: 'approve',
+      id: 42,
+      reason: '同意',
+    })) as { confirmation?: { defaultAction: string }; traceId: string };
+    expect(result.confirmation?.defaultAction).toBe('cancel');
+    expect(calls.submitApprovalAction).toHaveLength(0);
+    expect(pendingActions.get(result.traceId)).toMatchObject({
+      args: { action: 'approve', id: 42, reason: '同意' },
+      tool: 'submit_approval_action',
+    });
+  });
+
+  it('危险工具无审批权限时连确认卡片都不返回', async () => {
+    const { calls, pendingActions, runtime } = businessRuntime(
+      (code) => code !== 'approval:mine:action',
+    );
+    const tools = createAiTools(runtime);
+    const result = (await call(tools.submitApprovalAction.execute, {
+      action: 'reject',
+      id: 7,
+    })) as { confirmation?: unknown };
+    expect(result.confirmation).toBeUndefined();
+    expect(pendingActions.size).toBe(0);
+    expect(calls.submitApprovalAction).toHaveLength(0);
+  });
+});

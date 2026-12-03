@@ -1,49 +1,16 @@
 import dayjs from 'dayjs';
-import { z } from 'zod';
 
 import { PermissionCode } from '../../../contracts/permissions';
 import { validate } from '../../../contracts/validation';
 import {
+  approvalTemplateSchema as templateSchema,
   TEMPLATE_DB,
+  validateApprovalGraph,
   type ApprovalNodeDef,
   type ApprovalTemplate,
 } from '../../../utils/db/approval-template';
 import { bizError, success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
-
-const nodeSchema = z.object({
-  approverRule: z
-    .enum(['fixed', 'initiator', 'leader', 'role'])
-    .optional()
-    .default('fixed'),
-  assignee: z.string().trim().min(1, '节点审批人不能为空').max(64),
-  dueHours: z.coerce
-    .number()
-    .min(1, '处理时限至少 1 小时')
-    .max(720, '处理时限不能超过 720 小时')
-    .optional()
-    .default(24),
-  id: z.string().trim().min(1, '节点ID不能为空').max(64),
-  mode: z.enum(['parallel', 'sequential']).optional().default('sequential'),
-  name: z.string().trim().min(1, '节点名称不能为空').max(64),
-  required: z.boolean().optional().default(true),
-  type: z.enum(['approval', 'archive', 'cc']),
-});
-
-const templateSchema = z
-  .object({
-    code: z.string().trim().max(64).optional(),
-    description: z.string().max(500).optional().default(''),
-    mode: z.enum(['parallel', 'sequential']).optional().default('sequential'),
-    name: z.string().trim().min(1, '模板名称不能为空').max(64),
-    nodes: z.array(nodeSchema).min(1, '至少配置一个流程节点'),
-    owner: z.string().trim().max(64).optional(),
-    status: z.enum(['disabled', 'enabled']).optional().default('enabled'),
-  })
-  .refine((data) => data.nodes.some((node) => node.type === 'approval'), {
-    message: '至少需要一个审批节点',
-    path: ['nodes'],
-  });
 
 /** 编辑审批模板：版本自增，已有单据的节点快照不受影响 */
 export default defineRoute({
@@ -58,6 +25,8 @@ export default defineRoute({
     const nodeIds = data.nodes.map((node) => node.id);
     if (new Set(nodeIds).size !== nodeIds.length)
       return bizError(400, '节点ID不能重复');
+    const graph = validateApprovalGraph(data.nodes, data.edges);
+    if (!graph.valid) return bizError(400, graph.errors.join('；'));
     const previous = TEMPLATE_DB[index]!;
     const duplicate = TEMPLATE_DB.find(
       (row) => row.id !== id && data.code && row.code === data.code,

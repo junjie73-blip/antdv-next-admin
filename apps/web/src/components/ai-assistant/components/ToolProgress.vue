@@ -16,7 +16,25 @@ defineOptions({ name: 'CopilotToolProgress' });
 
 const props = defineProps<ToolComponentProps & { class?: string }>();
 
-const open = ref(false);
+/** 业务结果工具默认展开，便于 e2e 直接读到返回数据 */
+const open = ref(
+  ['query_approvals', 'query_system_stats'].includes(props.toolName),
+);
+
+const outcome = computed(() => {
+  const value = props.result as
+    | { data?: unknown; message?: string }
+    | undefined;
+  return {
+    data: value?.data,
+    message: String(value?.message ?? ''),
+  };
+});
+const isDenied = computed(
+  () =>
+    outcome.value.message.includes('无权执行') ||
+    String(props.error ?? '').includes('无权'),
+);
 
 const STATUS: Record<string, { icon: string; label: string; tone: string }> = {
   error: { icon: 'carbon:error', label: '失败', tone: 'text-destructive' },
@@ -41,6 +59,9 @@ const steps = computed(() => {
     fill_form_fields: '读取上下文并推断字段',
     generate_form: '生成表单 Schema',
     navigate_to: '定位目标页面',
+    query_approvals: '读取审批单 → 按状态/关键词筛选 → 汇总返回',
+    query_system_stats: '读取系统监控快照 → 汇总指标',
+    submit_approval_action: '校验审批权限 → 等待人工确认',
     search_table: '读取当前页数据 → 发现匹配项 → 生成筛选视图',
   };
   return (label[props.toolName] ?? '执行工具').split(' → ');
@@ -59,6 +80,11 @@ const json = (value: unknown) => {
 <template>
   <Collapsible
     v-model:open="open"
+    :data-testid="
+      toolName === 'query_approvals' || toolName === 'query_system_stats'
+        ? 'copilot-business-result'
+        : undefined
+    "
     :class="cn('w-full rounded-lg border bg-card/80 text-sm', props.class)"
   >
     <CollapsibleTrigger
@@ -122,7 +148,25 @@ const json = (value: unknown) => {
       <pre
         class="max-h-28 overflow-auto rounded-md bg-muted/60 p-2 text-[11px] leading-relaxed"
         >{{ json(args) }}</pre>
-      <p v-if="error" class="text-xs text-destructive">{{ error }}</p>
+      <pre
+        v-if="outcome.data !== undefined"
+        data-testid="copilot-business-data"
+        class="max-h-40 overflow-auto rounded-md bg-muted/60 p-2 text-[11px] leading-relaxed"
+        >{{ json(outcome.data) }}</pre>
+      <p
+        v-if="outcome.message"
+        :data-testid="isDenied ? 'copilot-denied' : undefined"
+        :class="cn('text-xs', isDenied ? 'text-destructive' : 'text-muted-foreground')"
+      >
+        {{ outcome.message }}
+      </p>
+      <p
+        v-else-if="error"
+        :data-testid="isDenied ? 'copilot-denied' : undefined"
+        class="text-xs text-destructive"
+      >
+        {{ error }}
+      </p>
     </CollapsibleContent>
   </Collapsible>
 </template>

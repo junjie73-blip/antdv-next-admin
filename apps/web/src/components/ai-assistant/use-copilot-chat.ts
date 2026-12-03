@@ -7,7 +7,8 @@ import { useChat } from 'vue-llm';
 export interface UseCopilotChatOptions {
   provider: LLMProvider;
   system: ComputedRef<string>;
-  tools: ChatTool[];
+  /** 传 computed 时由 vue-llm 逐轮求值，权限变化后下一轮自动生效 */
+  tools: ChatTool[] | ComputedRef<ChatTool[]>;
 }
 
 export function useCopilotChat(options: UseCopilotChatOptions) {

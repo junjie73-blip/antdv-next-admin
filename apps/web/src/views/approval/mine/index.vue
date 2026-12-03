@@ -751,3 +751,22 @@ onMounted(() => {
     />
   </BasicModal>
 </template>
+<route lang="json">
+{
+  "name": "ApprovalMine",
+  "meta": {
+    "title": "我的审批",
+    "aiContext": {
+      "entity": "approval",
+      "title": "我的审批",
+      "tools": ["query_approvals", "navigate_to", "submit_approval_action"],
+      "fields": [
+        { "key": "status", "label": "审批状态" },
+        { "key": "applicant", "label": "申请人" },
+        { "key": "amount", "label": "金额" }
+      ],
+      "prompts": ["有哪些待我审批的单据", "列出金额最高的3张单据"]
+    }
+  }
+}
+</route>

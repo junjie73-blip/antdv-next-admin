@@ -1,4 +1,4 @@
-import { del, get, post } from './request';
+import { del, get, post, put } from './request';
 
 /**
  * 审批流接口层（对应 后端服务 的 `server/api/approval/**`）。
@@ -238,4 +238,97 @@ export function getApprovalInstanceList(params?: Params) {
 }
 export function getApprovalMonitorSummary() {
   return get<ApprovalInstanceSummary>('/approval/monitor/summary');
+}
+
+/* ------------------------------ 审批流程模板编排 ------------------------------ */
+
+export type ApprovalNodeType = 'approval' | 'cc' | 'archive';
+export type ApprovalNodeMode = 'parallel' | 'sequential';
+export type ApproverRule = 'fixed' | 'initiator' | 'leader' | 'role';
+export type ApprovalTemplateStatus = 'disabled' | 'enabled';
+
+export interface ApprovalNodePosition {
+  x: number;
+  y: number;
+}
+
+export interface ApprovalEdge {
+  source: string;
+  target: string;
+}
+
+/** 模板节点定义；position 可选，旧模板按数组顺序自动布局 */
+export interface ApprovalNodeDef {
+  approverRule: ApproverRule;
+  assignee: string;
+  dueHours: number;
+  id: string;
+  mode: ApprovalNodeMode;
+  name: string;
+  position?: ApprovalNodePosition;
+  required: boolean;
+  type: ApprovalNodeType;
+}
+
+export interface ApprovalTemplate {
+  code: string;
+  description: string;
+  edges?: ApprovalEdge[];
+  id: number;
+  mode: ApprovalNodeMode;
+  name: string;
+  nodes: ApprovalNodeDef[];
+  owner: string;
+  status: ApprovalTemplateStatus;
+  updatedAt: string;
+  version: number;
+}
+
+/** 模拟样本：只影响审批人解析，不落库 */
+export interface ApprovalSimulationSample {
+  amount?: string;
+  applicant?: string;
+  approver?: string;
+  code?: string;
+  currentRound?: number;
+  date?: string;
+  reason?: string;
+  status?: ApprovalStatus;
+  title?: string;
+}
+
+export interface ApprovalSimulationStep {
+  approverRule: ApproverRule;
+  assignee: string;
+  dueHours: number;
+  mode: ApprovalNodeMode;
+  name: string;
+  nodeId: string;
+  step: number;
+  type: ApprovalNodeType;
+}
+
+export interface ApprovalSimulationResult {
+  errors: string[];
+  steps: ApprovalSimulationStep[];
+  valid: boolean;
+}
+
+export function getApprovalTemplateList(params?: Params) {
+  return get<ListResult<ApprovalTemplate>>('/approval/template', params);
+}
+export function getApprovalTemplate(id: number) {
+  return get<ApprovalTemplate>(`/approval/template/${id}`);
+}
+/** 新增走 POST，编辑走 PUT；payload 必须带完整 nodes/edges */
+export function saveApprovalTemplate(data: Params) {
+  return data.id
+    ? put<ApprovalTemplate>(`/approval/template/${data.id}`, data)
+    : post<ApprovalTemplate>('/approval/template', data);
+}
+export function deleteApprovalTemplate(id: number) {
+  return del<null>(`/approval/template/${id}`);
+}
+export function simulateApprovalTemplate(data: Params) {
+  return post<ApprovalSimulationResult>('/approval/template/simulate', data);
 }

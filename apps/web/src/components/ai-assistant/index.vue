@@ -17,7 +17,6 @@ import {
 import { usePrompt } from 'vue-llm';
 import { useRoute, useRouter } from 'vue-router';
 
-import { createAiTools } from '@antdv/ai-tools';
 import {
   Button,
   ChatMessage,
@@ -32,13 +31,8 @@ import {
 import { Icon } from '@iconify/vue';
 import { uploadFile } from '~/api/system';
 import { FilePreviewDialog } from '@antdv/common-ui/file-preview';
-import {
-  metaOf,
-  pageForm,
-  pageTable,
-  promptsOf,
-  snapshotOf,
-} from '~/composables/ai';
+import { metaOf, promptsOf, snapshotOf } from '~/composables/ai';
+import { useCopilotActions } from '~/composables/ai/use-copilot-actions';
 
 import ConfirmActionCard from './components/ConfirmActionCard.vue';
 import ToolProgress from './components/ToolProgress.vue';
@@ -353,16 +347,9 @@ const system = usePrompt(
   }),
 );
 
-const runtime = {
+const copilot = useCopilotActions({
   context: () => snapshot.value,
-  table: (target?: string) =>
-    target ? pageTable(target) : pageTable(String(route.name ?? '')),
-  form: (target?: string) =>
-    target ? pageForm(target) : pageForm(String(route.name ?? '')),
-  navigate: async (intent: {
-    routeName: string;
-    query?: Record<string, string>;
-  }) => {
+  navigate: async (intent) => {
     await router.push({ name: intent.routeName as never, query: intent.query });
     return {
       ok: true,
@@ -370,23 +357,28 @@ const runtime = {
       traceId: `nav_${Date.now()}`,
     };
   },
-  audit: (event: unknown) => {
-    // Control Plane 的 Trace 接口就绪后在这里上报；当前保留本地事件便于调试。
-    window.dispatchEvent(
-      new CustomEvent('copilot:tool-trace', { detail: event }),
-    );
-  },
-};
+});
 
-const tools = createAiTools(runtime);
 const chat = useCopilotChat({
   provider: createCopilotProvider(),
   system,
-  tools: tools.all,
+  tools: copilot.chatTools,
 });
+
+/** HITL：卡片只回传决策，真正的写操作由动作层按 traceId 幂等执行 */
+copilot.setResultResolver((toolCallId, result) =>
+  chat.addToolResult({ toolCallId, result }),
+);
+
+function onToolResult(payload: { toolCallId: string; result: unknown }) {
+  void copilot.onToolResult(payload);
+}
 
 const generativeComponents = {
   confirm_action: ConfirmActionCard,
+  submit_approval_action: ConfirmActionCard,
+  query_approvals: ToolProgress,
+  query_system_stats: ToolProgress,
   search_table: ToolProgress,
   generate_form: ToolProgress,
   fill_form_fields: ToolProgress,
@@ -564,6 +556,7 @@ onBeforeUnmount(() => {
           :key="message.id"
           :message="message"
           :components="generativeComponents"
+          @tool-result="onToolResult"
         />
       </div>
 
@@ -617,6 +610,7 @@ onBeforeUnmount(() => {
           </button>
           <Textarea
             v-model="draft"
+            data-testid="copilot-input"
             rows="2"
             placeholder="描述你的意图，如：总结当前页面数据"
             class="max-h-24 min-h-14 resize-none border-0 bg-transparent py-2.5 pr-3 pl-10 text-xs leading-relaxed shadow-none focus-visible:ring-0"
@@ -624,6 +618,7 @@ onBeforeUnmount(() => {
           />
           <Button
             size="sm"
+            data-testid="copilot-send"
             class="absolute right-2 bottom-2 size-7 rounded-lg px-0"
             :disabled="!draft.trim() || chat.isLoading.value"
             aria-label="发送"

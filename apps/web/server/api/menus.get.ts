@@ -501,6 +501,12 @@ const list: BackendMenu[] = [
         icon: 'carbon:activity',
         path: '/approval/monitor',
       },
+      {
+        menuName: '流程编排',
+        name: 'ApprovalTemplate',
+        icon: 'carbon:flow',
+        path: '/approval/template',
+      },
     ],
   },
   {

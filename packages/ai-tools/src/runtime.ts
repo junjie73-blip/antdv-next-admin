@@ -6,10 +6,19 @@ import type {
   GenerateFormArgs,
   GenerateFormResult,
   NavigateToArgs,
+  QueryApprovalsArgs,
+  QueryStatsArgs,
   SearchTableArgs,
   SearchTableResult,
+  SubmitApprovalActionArgs,
 } from './tool-types';
-import type { ToolConfirmation, ToolOutcome, ToolRuntime } from './types';
+import { TOOL_PERMISSION_CODES } from './tool-types';
+import type {
+  ToolAuditEvent,
+  ToolConfirmation,
+  ToolOutcome,
+  ToolRuntime,
+} from './types';
 
 /**
  * 工具工厂：把纯推理函数包装成 vue-llm 的 ChatTool。
@@ -60,12 +69,53 @@ const JSON_OBJECT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function auditTool(
+  runtime: ToolRuntime,
+  tool: string,
+  args: Record<string, unknown>,
+  result: ToolAuditEvent['result'],
+  started: number,
+  route: string,
+  traceId: string,
+): void {
+  runtime.audit({
+    tool,
+    args,
+    result,
+    ms: Math.max(0, Math.round(performance.now() - started)),
+    route,
+    traceId,
+  });
+}
+
+/** 业务工具统一权限闸门：can 返回 false 时直接拒绝，绝不触达 business */
+function deniedByPermission(
+  runtime: ToolRuntime,
+  tool: keyof typeof TOOL_PERMISSION_CODES,
+  args: Record<string, unknown>,
+  started: number,
+  route: string,
+): ToolOutcome | undefined {
+  const code = TOOL_PERMISSION_CODES[tool];
+  if (runtime.can?.(code) !== false) return undefined;
+  const result = outcome(false, `无权执行：缺少权限 ${code}`);
+  auditTool(runtime, tool, args, 'error', started, route, result.traceId);
+  return result;
+}
+
 export interface AiTools {
   searchTable: ReturnType<typeof createSearchTable>;
   generateForm: ReturnType<typeof createGenerateForm>;
   fillFormFields: ReturnType<typeof createFillFormFields>;
   navigateTo: ReturnType<typeof createNavigateTo>;
   confirmAction: ReturnType<typeof createConfirmAction>;
+  queryApprovals: ReturnType<typeof createQueryApprovals>;
+  querySystemStats: ReturnType<typeof createQuerySystemStats>;
+  submitApprovalAction: ReturnType<typeof createSubmitApprovalAction>;
   all: Array<ChatTool<any, any>>;
 }
 
@@ -369,6 +419,158 @@ function createConfirmAction(runtime: ToolRuntime) {
   });
 }
 
+function createQueryApprovals(runtime: ToolRuntime) {
+  return defineTool<QueryApprovalsArgs, ToolOutcome>({
+    name: 'query_approvals',
+    description:
+      '查询当前账号待办/已办的审批单，支持状态、关键词与条数限制；只读取，不修改单据。',
+    parameters: {
+      ...JSON_OBJECT_SCHEMA,
+      properties: {
+        status: { type: 'string', description: '审批状态：pending/approved/rejected' },
+        keyword: { type: 'string', description: '单号、标题或申请人关键词' },
+        limit: { type: 'number', description: '最多返回条数，1-100' },
+      },
+    },
+    async execute(args) {
+      const started = performance.now();
+      const ctx = runtime.context();
+      const picked = pickArgs(args, ['status', 'keyword', 'limit']);
+      const denied = deniedByPermission(
+        runtime,
+        'query_approvals',
+        picked,
+        started,
+        ctx.route,
+      );
+      if (denied) return denied;
+      if (!runtime.business) {
+        const result = outcome(false, '当前环境未接入审批查询能力。');
+        auditTool(runtime, 'query_approvals', picked, 'error', started, ctx.route, result.traceId);
+        return result;
+      }
+      try {
+        const data = await runtime.business.queryApprovals(picked);
+        const result = outcome(true, '已查询审批单。', data);
+        auditTool(runtime, 'query_approvals', picked, 'success', started, ctx.route, result.traceId);
+        return result;
+      } catch (error) {
+        const result = outcome(false, `查询审批单失败：${errorMessage(error)}`);
+        auditTool(runtime, 'query_approvals', picked, 'error', started, ctx.route, result.traceId);
+        return result;
+      }
+    },
+  });
+}
+
+function createQuerySystemStats(runtime: ToolRuntime) {
+  return defineTool<QueryStatsArgs, ToolOutcome>({
+    name: 'query_system_stats',
+    description:
+      '查询系统运行概览或审批统计；只读取监控快照，不访问任何业务写接口。',
+    parameters: {
+      ...JSON_OBJECT_SCHEMA,
+      properties: {
+        metric: { type: 'string', description: '指标域：system / approval' },
+      },
+    },
+    async execute(args) {
+      const started = performance.now();
+      const ctx = runtime.context();
+      const picked = pickArgs(args, ['metric']);
+      const denied = deniedByPermission(
+        runtime,
+        'query_system_stats',
+        picked,
+        started,
+        ctx.route,
+      );
+      if (denied) return denied;
+      if (!runtime.business) {
+        const result = outcome(false, '当前环境未接入统计查询能力。');
+        auditTool(runtime, 'query_system_stats', picked, 'error', started, ctx.route, result.traceId);
+        return result;
+      }
+      try {
+        const data = await runtime.business.queryStats(picked);
+        const result = outcome(true, '已获取系统概览数据。', data);
+        auditTool(runtime, 'query_system_stats', picked, 'success', started, ctx.route, result.traceId);
+        return result;
+      } catch (error) {
+        const result = outcome(false, `查询统计失败：${errorMessage(error)}`);
+        auditTool(runtime, 'query_system_stats', picked, 'error', started, ctx.route, result.traceId);
+        return result;
+      }
+    },
+  });
+}
+
+function createSubmitApprovalAction(runtime: ToolRuntime) {
+  return defineTool<SubmitApprovalActionArgs, ToolOutcome>({
+    name: 'submit_approval_action',
+    description:
+      '审批通过/驳回单据。Human-in-the-loop：只返回确认卡片并登记待执行动作，绝不在此执行写操作。',
+    parameters: {
+      ...JSON_OBJECT_SCHEMA,
+      properties: {
+        id: { type: ['number', 'string'], description: '审批单 ID' },
+        action: { type: 'string', description: 'approve 通过 / reject 驳回' },
+        reason: { type: 'string', description: '审批意见' },
+      },
+      required: ['id', 'action'],
+    },
+    async execute(args) {
+      const started = performance.now();
+      const ctx = runtime.context();
+      const action = args.action === 'approve' || args.action === 'reject' ? args.action : undefined;
+      const hasId = args.id !== undefined && args.id !== null && String(args.id).trim() !== '';
+      const picked: Record<string, unknown> = {
+        ...(hasId ? { id: args.id } : {}),
+        ...(action ? { action } : {}),
+        ...(args.reason !== undefined ? { reason: String(args.reason).slice(0, 500) } : {}),
+      };
+      const denied = deniedByPermission(
+        runtime,
+        'submit_approval_action',
+        picked,
+        started,
+        ctx.route,
+      );
+      if (denied) return denied;
+      if (!hasId || !action) {
+        const result = outcome(false, '缺少审批单 ID 或无效的审批动作（approve/reject）。');
+        auditTool(runtime, 'submit_approval_action', picked, 'error', started, ctx.route, result.traceId);
+        return result;
+      }
+
+      const pendingArgs = {
+        id: args.id,
+        action,
+        reason: String(args.reason ?? '').slice(0, 500),
+      };
+      const label = action === 'approve' ? '通过' : '驳回';
+      const result = outcome(false, `此操作需要人工确认，尚未执行「${label}」。`, pendingArgs, {
+        title: `确认${label}审批单 #${args.id}`,
+        impact: `审批单 #${args.id} 将变为${action === 'approve' ? '已通过' : '已驳回'}，并通知发起人。`,
+        risks: [
+          '该操作不可撤销，请核对单号与审批意见。',
+          '只有当前节点审批人具备处理权限。',
+        ],
+        defaultAction: 'cancel',
+      });
+      runtime.pendingActions?.set(result.traceId, {
+        tool: 'submit_approval_action',
+        args: pendingArgs,
+        actor: runtime.actor?.(),
+        createdAt: Date.now(),
+      });
+      // 此时只是挂起，尚未落库；终态（success/cancelled）由应用层在人工决策后补记。
+      auditTool(runtime, 'submit_approval_action', pendingArgs, 'cancelled', started, ctx.route, result.traceId);
+      return result;
+    },
+  });
+}
+
 /** 创建工具集。每次调用返回独立实例，避免跨会话状态串线。 */
 export function createAiTools(runtime: ToolRuntime): AiTools {
   const searchTable = createSearchTable(runtime);
@@ -376,12 +578,27 @@ export function createAiTools(runtime: ToolRuntime): AiTools {
   const fillFormFields = createFillFormFields(runtime);
   const navigateTo = createNavigateTo(runtime);
   const confirmAction = createConfirmAction(runtime);
+  const queryApprovals = createQueryApprovals(runtime);
+  const querySystemStats = createQuerySystemStats(runtime);
+  const submitApprovalAction = createSubmitApprovalAction(runtime);
   return {
-    all: [searchTable, generateForm, fillFormFields, navigateTo, confirmAction],
+    all: [
+      searchTable,
+      generateForm,
+      fillFormFields,
+      navigateTo,
+      confirmAction,
+      queryApprovals,
+      querySystemStats,
+      submitApprovalAction,
+    ],
     confirmAction,
     fillFormFields,
     generateForm,
     navigateTo,
+    queryApprovals,
+    querySystemStats,
     searchTable,
+    submitApprovalAction,
   };
 }
