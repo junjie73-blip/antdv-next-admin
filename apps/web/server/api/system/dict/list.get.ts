@@ -1,4 +1,4 @@
-import { DICT_TYPE_DB } from '../../../utils/db/dict';
+import { queryCachedDictTypes } from '../../../foundation/cache';
 import { success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
 
@@ -8,16 +8,7 @@ export default defineRoute({
     const page = Number(query.pageNum ?? query.page) || 1;
     const pageSize = Number(query.pageSize) || 10;
 
-    let filtered = [...DICT_TYPE_DB];
-
-    if (keyword) {
-      const kw = String(keyword).toLowerCase();
-      filtered = filtered.filter(
-        (d) =>
-          d.typeName.toLowerCase().includes(kw) ||
-          d.typeCode.toLowerCase().includes(kw),
-      );
-    }
+    const filtered = queryCachedDictTypes(keyword);
 
     const total = filtered.length;
     const start = (page - 1) * pageSize;

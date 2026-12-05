@@ -52,6 +52,7 @@ const PAGES = [
   'src/views/system/captcha-log/index.vue',
   'src/views/system/trace/index.vue',
   'src/views/system/slow-sql/index.vue',
+  'src/views/system/foundation/index.vue',
   'src/views/system/config/index.vue',
   'src/views/system/org-chart/index.vue',
   'src/views/security/dashboard/index.vue',

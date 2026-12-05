@@ -1,5 +1,6 @@
 import { DICT_TYPE_DB } from '../../../../utils/db/dict';
 import { bizError, success } from '../../../../utils/response';
+import { invalidateDictCache } from '../../../../foundation/cache';
 import { defineRoute } from '../../../../runtime';
 
 export default defineRoute({
@@ -9,6 +10,7 @@ export default defineRoute({
     for (const dictType of DICT_TYPE_DB) {
       const itemIdx = dictType.items.findIndex((i) => i.id === id);
       if (itemIdx !== -1) {
+        invalidateDictCache();
         dictType.items[itemIdx] = {
           ...dictType.items[itemIdx]!,
           ...(data.dictLabel !== undefined && {

@@ -1,5 +1,6 @@
 import type { ConfigValue } from '../../../utils/db/monitor';
 
+import { encryptFields } from '../../../foundation/field-crypto';
 import { CONFIG_VALUES, getConfigPanels } from '../../../utils/db/monitor';
 import { bizError, success } from '../../../utils/response';
 import { defineRoute } from '../../../runtime';
@@ -17,7 +18,11 @@ export default defineRoute({
     for (const [key, value] of Object.entries(incoming)) {
       if (allowed.has(key)) next[key] = value;
     }
-    CONFIG_VALUES[panelKey] = next;
+    // 密码型配置静态加密：密钥未配置时原样保存，不阻断演示环境
+    const sensitiveFields = panel.fields
+      .filter((field) => field.type === 'password')
+      .map((field) => field.key);
+    CONFIG_VALUES[panelKey] = encryptFields(next, sensitiveFields);
     return success({ panel: panelKey, values: next }, `${panel.title}已保存`);
   },
   method: 'PUT',

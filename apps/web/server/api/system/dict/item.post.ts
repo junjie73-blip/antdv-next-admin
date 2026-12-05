@@ -2,6 +2,7 @@ import type { DictItem } from '../../../utils/db/dict';
 
 import { DICT_TYPE_DB, nextDictItemId } from '../../../utils/db/dict';
 import { bizError, success } from '../../../utils/response';
+import { invalidateDictCache } from '../../../foundation/cache';
 import { defineRoute } from '../../../runtime';
 
 export default defineRoute({
@@ -25,6 +26,7 @@ export default defineRoute({
     };
 
     dictType.items.push(newItem);
+    invalidateDictCache();
 
     return success(newItem, '新增字典项成功');
   },

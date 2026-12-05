@@ -179,6 +179,8 @@ export default defineConfig({
                 { text: '编辑器与文件上传', link: '/components/editor-upload' },
                 { text: '图表与 Cron', link: '/components/chart-cron' },
                 { text: '指令与拖拽布局', link: '/components/directive-drag' },
+                { text: '后台底座组件', link: '/components/foundation' },
+                { text: '底座实现报告', link: '/components/foundation-implementation-report' },
               ],
             },
           ],

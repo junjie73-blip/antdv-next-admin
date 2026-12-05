@@ -54,7 +54,8 @@
     "system:log:remove",
     "system:log:assign",
     "system:trace:list",
-    "system:slow-sql:list"
+    "system:slow-sql:list",
+    "system:foundation:list"
   ],
   "chart_widgets": [
     {

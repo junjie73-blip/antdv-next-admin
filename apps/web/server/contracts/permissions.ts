@@ -45,6 +45,7 @@ export const PermissionCode = {
   LOG_LIST: 'system:log:list',
   TRACE_LIST: 'system:trace:list',
   SLOW_SQL_LIST: 'system:slow-sql:list',
+  FOUNDATION_LIST: 'system:foundation:list',
   JOB_LIST: 'job:list',
   JOB_ADD: 'job:add',
   JOB_EDIT: 'job:edit',

@@ -25,6 +25,7 @@ import {
   type JobRunStatus,
 } from '../db/job';
 
+import { jobDeadLetters } from '../../foundation/runtime';
 import { parseCron } from './cron';
 import { getJobHandler } from './registry';
 
@@ -259,6 +260,15 @@ async function executeCore(job: JobRecord, trigger: string): Promise<RunJobResul
       : {}),
     updatedAt: finishedAt,
   }));
+
+  if (status === 'failed' || status === 'timeout') {
+    jobDeadLetters.push({
+      error,
+      key: `job:${jobId}:${run.id}`,
+      payload: { jobCode: job.code, trigger, runId: run.id },
+      retries: 0,
+    });
+  }
 
   const messages: Record<JobRunStatus, string> = {
     success: '任务执行成功',

@@ -13,7 +13,7 @@
  */
 
 /** 播种版本戳：DDL 或种子规则变更后 +1，服务启动检测不匹配会自动重建 */
-export const SEED_VERSION = 13;
+export const SEED_VERSION = 14;
 
 /** 元数据表：存放 seed_version 等 */
 export const META_TABLE = '__meta';

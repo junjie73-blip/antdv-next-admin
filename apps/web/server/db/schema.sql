@@ -2,7 +2,7 @@
 -- 单一真源：server/utils/db/sqlite/schema.ts
 -- 执行方式：Hono 启动时由 db-init.ts 执行 SCHEMA_SQL
 -- 全部语句可重复执行（CREATE IF NOT EXISTS / INSERT OR REPLACE）
--- seed_version = 13
+-- seed_version = 14
 
 -- ========== 建库级 PRAGMA ==========
 PRAGMA journal_mode = WAL;

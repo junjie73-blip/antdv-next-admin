@@ -1,7 +1,15 @@
 import { loginRequestSchema } from '../../contracts/models';
 import { validate } from '../../contracts/validation';
 import { authenticate, issueToken } from '../../utils/accounts';
+import { LOGIN_LOG_DB, nextLoginLogId } from '../../utils/db/login-log';
 import { bizError, success } from '../../utils/response';
+import {
+  attemptKey,
+  inspectLockState,
+  registerFailure,
+  registerSuccess,
+} from '../../foundation/password-policy';
+import { loginAttemptStore } from '../../foundation/runtime';
 import { defineRoute } from '../../runtime';
 
 /**
@@ -28,11 +36,35 @@ import { defineRoute } from '../../runtime';
  * ```
  */
 export default defineRoute({
-  handler({ data }) {
-    const input = validate(loginRequestSchema, data, 'body');
+  handler(context) {
+    const input = validate(loginRequestSchema, context.data, 'body');
+    const key = attemptKey(input.username, context.clientIp);
+    const lock = inspectLockState(key, loginAttemptStore, Date.now());
+    if (lock.locked) {
+      return bizError(429, `登录失败次数过多，请 ${lock.remaining} 秒后重试`);
+    }
 
     const account = authenticate(input.username, input.password);
-    if (!account) return bizError(400, '用户名或密码错误');
+    if (!account) {
+      const state = registerFailure(key, loginAttemptStore, Date.now());
+      LOGIN_LOG_DB.push({
+        browser: 'unknown',
+        duration: 0,
+        id: nextLoginLogId(),
+        ip: context.clientIp ?? '',
+        location: '-',
+        loginAccount: input.username,
+        loginTime: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        message: state.locked ? '失败次数过多，账号已锁定' : '用户名或密码错误',
+        os: '-',
+        status: 'fail',
+        userAgent: context.userAgent ?? '',
+        username: input.username,
+      });
+      return bizError(400, '用户名或密码错误');
+    }
+
+    registerSuccess(key, loginAttemptStore, Date.now());
 
     return success(
       {

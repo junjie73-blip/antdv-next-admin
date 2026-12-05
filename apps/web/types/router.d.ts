@@ -507,6 +507,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/system/foundation/': RouteRecordInfo<
+      '/system/foundation/',
+      '/system/foundation',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/system/log/': RouteRecordInfo<
       '/system/log/',
       '/system/log',
@@ -1164,6 +1171,14 @@ declare module 'vue-router/auto-routes' {
     'src/views/system/file/index.vue': {
       routes:
         | '/system/file/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/system/foundation/index.vue': {
+      routes:
+        | '/system/foundation/'
       views:
         | never
       pathParamNames:

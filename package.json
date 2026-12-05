@@ -66,6 +66,7 @@
     "@changesets/cli": "catalog:",
     "@commitlint/cli": "catalog:",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "cross-env": "catalog:",
     "cz-git": "catalog:",
     "eslint": "catalog:",

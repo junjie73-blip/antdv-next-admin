@@ -15,7 +15,8 @@
     "test:unit": "pnpm vitest run",
     "test:e2e": "pnpm playwright test",
     "test:e2e:install": "pnpm playwright install chromium firefox webkit",
-    "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.vitest.json && tsc --noEmit -p server/tsconfig.json"
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.vitest.json && tsc --noEmit -p server/tsconfig.json",
+    "test:foundation": "vitest run test/foundation.spec.ts --coverage --coverage.include='server/foundation/**' --coverage.reporter=text --coverage.thresholds.lines=85 --coverage.thresholds.functions=85 --coverage.thresholds.branches=85 --coverage.thresholds.statements=85"
   },
   "dependencies": {
     "@antdv/ai-tools": "workspace:*",

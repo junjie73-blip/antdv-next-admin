@@ -1,5 +1,6 @@
 import { DICT_TYPE_DB } from '../../../utils/db/dict';
 import { bizError, success } from '../../../utils/response';
+import { invalidateDictCache } from '../../../foundation/cache';
 import { defineRoute } from '../../../runtime';
 
 export default defineRoute({
@@ -12,6 +13,7 @@ export default defineRoute({
     }
 
     DICT_TYPE_DB.splice(idx, 1);
+    invalidateDictCache();
 
     return success(null, '删除字典类型成功');
   },

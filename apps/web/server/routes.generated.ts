@@ -1,6 +1,6 @@
 /**
  * 路由注册清单（由 server/generate-routes.mjs 生成，勿手改）。
- * 共 177 个 handler，按各自 __route 元信息注册。
+ * 共 187 个 handler，按各自 __route 元信息注册。
  * 注册器内部按路径 specificity 排序，保证静态路径优先于 /:id 动态段。
  */
 import type { Hono } from 'hono';
@@ -131,6 +131,16 @@ import api_system_file_storage_get from './api/system/file/storage.get';
 import api_system_file_tree_get from './api/system/file/tree.get';
 import api_system_file_upload_binary_post from './api/system/file/upload-binary.post';
 import api_system_file_upload_post from './api/system/file/upload.post';
+import api_system_foundation_alerts_get from './api/system/foundation/alerts.get';
+import api_system_foundation_confirm_token_post from './api/system/foundation/confirm-token.post';
+import api_system_foundation_dead_letters_get from './api/system/foundation/dead-letters.get';
+import api_system_foundation_import_preview_post from './api/system/foundation/import-preview.post';
+import api_system_foundation_import_template_get from './api/system/foundation/import-template.get';
+import api_system_foundation_password_evaluate_post from './api/system/foundation/password-evaluate.post';
+import api_system_foundation_quota_get from './api/system/foundation/quota.get';
+import api_system_foundation_recycle_bin_restore_post from './api/system/foundation/recycle-bin-restore.post';
+import api_system_foundation_recycle_bin_get from './api/system/foundation/recycle-bin.get';
+import api_system_foundation_status_get from './api/system/foundation/status.get';
 import api_system_log__id__delete from './api/system/log/[id].delete';
 import api_system_log_list_get from './api/system/log/list.get';
 import api_system_log_search_get from './api/system/log/search.get';
@@ -311,6 +321,16 @@ export function registerRoutes(app: Hono): void {
   api_system_file_tree_get,
   api_system_file_upload_binary_post,
   api_system_file_upload_post,
+  api_system_foundation_alerts_get,
+  api_system_foundation_confirm_token_post,
+  api_system_foundation_dead_letters_get,
+  api_system_foundation_import_preview_post,
+  api_system_foundation_import_template_get,
+  api_system_foundation_password_evaluate_post,
+  api_system_foundation_quota_get,
+  api_system_foundation_recycle_bin_restore_post,
+  api_system_foundation_recycle_bin_get,
+  api_system_foundation_status_get,
   api_system_log__id__delete,
   api_system_log_list_get,
   api_system_log_search_get,

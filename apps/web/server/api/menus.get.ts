@@ -203,6 +203,13 @@ const list: BackendMenu[] = [
         path: '/system/slow-sql',
         keepAlive: true,
       },
+      {
+        menuName: '底座能力',
+        name: 'SystemFoundation',
+        icon: 'carbon:3d-cursor',
+        path: '/system/foundation',
+        permission: 'system:foundation:list',
+      },
     ],
   },
   {

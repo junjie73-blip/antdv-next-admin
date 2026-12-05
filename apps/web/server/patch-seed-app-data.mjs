@@ -26,7 +26,7 @@ function sql(value) {
 
 let seed = readFileSync(seedPath, 'utf8');
 // 移除旧版本戳与旧 tb_app_data 段落（幂等）
-seed = seed.replace(/^-- seed_version = \d+$/m, '-- seed_version = 13');
+seed = seed.replace(/^-- seed_version = \d+$/m, '-- seed_version = 14');
 // 逐行删除所有 tb_app_data 注释段与 INSERT 行（正则跨行匹配易漏，按行过滤最稳）
 seed = seed
   .split('\n')
@@ -38,7 +38,7 @@ seed = seed
   .join('\n');
 seed = seed.replace(
   /INSERT OR REPLACE INTO __meta \(key, value\) VALUES \('seed_version', '\d+'\);/,
-  "INSERT OR REPLACE INTO __meta (key, value) VALUES ('seed_version', '13');",
+  "INSERT OR REPLACE INTO __meta (key, value) VALUES ('seed_version', '14');",
 );
 
 const now = '2026-01-01 00:00:00';

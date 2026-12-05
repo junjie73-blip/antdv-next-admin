@@ -8,7 +8,8 @@
     "build": "vite build",
     "clean": "rimraf dist .turbo",
     "test:unit": "vitest run --passWithNoTests",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "test:foundation": "vitest run __tests__/foundation.test.ts --coverage --coverage.include='src/components/foundation/**' --coverage.reporter=text --coverage.thresholds.lines=85 --coverage.thresholds.functions=85 --coverage.thresholds.branches=85 --coverage.thresholds.statements=85"
   },
   "files": [
     "dist",
@@ -29,6 +30,7 @@
     "./chunk-upload": "./src/components/chunk-upload/index.ts",
     "./chunk-upload/upload.worker": "./src/components/chunk-upload/upload.worker.ts",
     "./file-preview": "./src/components/file-preview/index.ts",
+    "./foundation": "./src/components/foundation/index.ts",
     "./import-export": "./src/components/import-export/index.ts",
     "./package.json": "./package.json",
     "./style.css": "./src/index.css"

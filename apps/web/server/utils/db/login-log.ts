@@ -5,7 +5,7 @@
  * 后续登录行为持续累积日志。
  */
 
-import { defineCollection } from './sqlite';
+import { defineCollection, nextBizId } from './sqlite';
 
 export interface LoginLogRecord {
   browser: string;
@@ -25,3 +25,8 @@ export interface LoginLogRecord {
 export const LOGIN_LOG_DB: LoginLogRecord[] = defineCollection<LoginLogRecord>({
   table: 'tb_login_log',
 });
+
+/** 登录日志下一个业务 id（运行期写入使用，重启后不撞号） */
+export function nextLoginLogId(): number {
+  return nextBizId('tb_login_log');
+}

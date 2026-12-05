@@ -1,5 +1,6 @@
 import { DICT_TYPE_DB } from '../../../utils/db/dict';
 import { bizError, success } from '../../../utils/response';
+import { invalidateDictCache } from '../../../foundation/cache';
 import { defineRoute } from '../../../runtime';
 
 export default defineRoute({
@@ -11,6 +12,7 @@ export default defineRoute({
       return bizError(404, '字典类型不存在');
     }
 
+    invalidateDictCache();
     DICT_TYPE_DB[idx] = {
       ...DICT_TYPE_DB[idx]!,
       ...(data.typeName !== undefined && { typeName: String(data.typeName) }),
